@@ -87,6 +87,7 @@
     html.large-ui .tab-btn { min-height: 66px !important; }
     html.large-ui .touch-pill { min-height: 44px !important; padding-left: 14px !important; padding-right: 14px !important; }
     html.large-ui .sheet-open { height: 78% !important; }
+    html.large-ui .sheet-riding { height: 32% !important; }
 
     /* =========================================================
        MODE SOMBRE / NUIT (☾) — PALETTE ASPHALTE, OCRE & BRIQUE GREG
@@ -142,7 +143,7 @@
       transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
     }
     .sheet-open { height: 72%; }
-    .sheet-riding { height: 34%; }
+    .sheet-riding { height: 26%; min-height: 184px; }
 
     /* Bouton DMD2 remonté pour Android */
     .dmd-footer {
@@ -314,7 +315,38 @@
     </section>
 
     <!-- =========================================================
-         ÉCRAN 4 : LECTEUR DU GUIDE (LA RGA ALLER-RETOUR v2027-1)
+         ÉCRAN 3B : CHOIX DE LA JOURNÉE DU GUIDE (EN AMONT DU LECTEUR)
+         ========================================================= -->
+    <section id="screen-guide-days" class="hidden flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="showScreen('library')" aria-label="Retour à Mes Guides" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
+              ←
+            </button>
+            <div class="min-w-0">
+              <h2 id="gd-title" class="font-display text-base font-extrabold text-ink truncate leading-tight">Chargement…</h2>
+              <p id="gd-meta" class="text-xs text-muted truncate">Choisissez votre journée</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">A+</button>
+            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
+            <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 flex-wrap">
+          <label for="j1-start-date" class="text-xs font-semibold text-muted">Date du Jour 1 (J1) :</label>
+          <input id="j1-start-date" type="date" onchange="setJ1StartDate(this.value)" title="Choisir la date du Jour 1 (J1) pour calculer automatiquement les dates de toutes les étapes" class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink focus:outline-none focus:border-sign" />
+        </div>
+      </header>
+
+      <div id="guide-days-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 4 : LECTEUR DU GUIDE (JOURNÉE VERROUILLÉE + CARTE)
          ========================================================= -->
     <section id="screen-reader" class="hidden flex-1 relative overflow-hidden">
       <!-- Carte Leaflet plein fond -->
@@ -323,27 +355,34 @@
       <!-- Bandeau flottant du haut sur 2 lignes -->
       <div class="absolute top-2.5 left-2.5 right-2.5 z-[450] space-y-2 pointer-events-none">
         <div class="bg-white/95 rounded-2xl shadow-md border border-slate-200/90 p-2.5 pointer-events-auto space-y-2">
-          <!-- Ligne 1 : Retour + Titre complet + En roulant -->
+          <!-- Ligne 1 : Retour choix jour + Badge jour figé + Titre + Bouton Carte/Fiche -->
           <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="showScreen('library')" aria-label="Retour aux guides" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
+            <button type="button" onclick="showScreen('guide-days')" aria-label="Changer de journée" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
               ←
             </button>
+            <span id="reader-day-badge" class="px-2.5 py-1 rounded-xl text-white text-xs font-extrabold shrink-0" style="background:#1D6FD8">J1</span>
             <div class="min-w-0 flex-1">
               <h2 id="reader-title" class="font-display font-extrabold text-sm text-ink truncate leading-tight">Chargement du guide…</h2>
               <p id="reader-subtitle" class="text-[11px] text-muted truncate">—</p>
             </div>
             <button type="button" id="btn-riding-mode" onclick="toggleRidingMode()" class="px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0 shadow-sm active:scale-95">
-              En roulant
+              Carte
             </button>
           </div>
-          <!-- Ligne 2 : État réseau + Choix date J1 + Outils rapides -->
+          <!-- Ligne 2 : Sélecteur trace carte (Jour / Tout le trip) + Outils rapides -->
           <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100 flex-wrap">
-            <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[11px] font-bold">
-              ● Prêt hors-ligne
-            </span>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl">
+              <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm">
+                Jour J1
+              </button>
+              <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted">
+                Tout le trip
+              </button>
+            </div>
             <div class="flex items-center gap-1 flex-wrap">
-              <label for="j1-start-date" class="sr-only">Date de départ J1</label>
-              <input id="j1-start-date" type="date" onchange="setJ1StartDate(this.value)" title="Choisir la date du Jour 1 (J1) pour extrapoler J0 à J7" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold text-ink focus:outline-none focus:border-sign" />
+              <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[10px] font-bold">
+                ● Hors-ligne OK
+              </span>
               <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold">A+</button>
               <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
               <button type="button" onclick="toggleFullscreen()" class="px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold" title="Plein écran">⛶</button>
@@ -352,28 +391,28 @@
           </div>
         </div>
 
-        <!-- Sélecteur des jours J0 à J7 -->
-        <div id="day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5"></div>
+        <!-- Légende couleurs (visible uniquement en mode "Tout le trip", non cliquable pour éviter tout changement involontaire) -->
+        <div id="map-legend" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-none pb-0.5"></div>
       </div>
 
-      <!-- FICHE COULISSANTE DU BAS (ARRÊT / EN ROULANT) -->
+      <!-- FICHE COULISSANTE DU BAS (FICHE DÉPLIÉE / VUE CARTE REPLIÉE) -->
       <div id="reader-sheet" class="reader-sheet sheet-open absolute bottom-0 left-0 right-0 z-[500] bg-white rounded-t-[26px] shadow-[0_-10px_30px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden">
-        <!-- Zone poignée élargie pour le swipe vers le bas -->
-        <div id="sheet-drag-zone" class="w-full pt-2.5 pb-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none shrink-0" title="Glisser vers le bas pour passer en mode En roulant">
+        <!-- Zone poignée élargie pour le swipe bas/haut -->
+        <div id="sheet-drag-zone" class="w-full pt-2.5 pb-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none shrink-0" title="Glisser vers le bas pour afficher la carte en grand">
           <div class="w-12 h-1.5 rounded-full bg-slate-300"></div>
         </div>
 
-        <!-- MODE À L'ARRÊT : 4 onglets + contenu + bouton DMD2 -->
+        <!-- VUE FICHE DÉPLIÉE : 4 onglets + contenu + bouton DMD2 -->
         <div id="panel-stopped" class="flex-1 flex flex-col overflow-hidden">
-          <!-- 4 onglets principaux -->
+          <!-- 4 onglets principaux : Repas, Nuit, Carburant, Étapes -->
           <div class="grid grid-cols-4 gap-1.5 px-3 pb-2.5 shrink-0">
             <button type="button" onclick="selectTab('resto')" id="tab-resto" class="tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-sign text-ink">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v7a2 2 0 0 1-4 0V3m2 0v18m10-18v8a2 2 0 0 0 2 2h1V3h-1a2 2 0 0 0-2 2zm3 8v8"/></svg>
-              <span>Resto</span>
+              <span>Repas</span>
             </button>
             <button type="button" onclick="selectTab('logement')" id="tab-logement" class="tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-white text-ink border border-slate-200">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2m3-4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
-              <span>Logement</span>
+              <span>Nuit</span>
             </button>
             <button type="button" onclick="selectTab('carburant')" id="tab-carburant" class="tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-white text-ink border border-slate-200">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15M3 20h15M8 7h5v5H8V7zm8 3h1a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0v-6l-2-2"/></svg>
@@ -396,35 +435,28 @@
           </div>
         </div>
 
-        <!-- MODE EN ROULANT : Prochaine étape + 3 gros boutons + DMD2 -->
-        <div id="panel-riding" class="hidden flex-1 flex flex-col justify-between px-4 pb-5">
-          <div id="riding-next-box" class="bg-amber-50 border border-sign rounded-2xl p-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800">Prochaine étape</p>
-              <p id="riding-next-title" class="text-sm font-extrabold text-ink truncate">Col des Aravis · Repas du midi</p>
-              <p id="riding-next-sub" class="text-xs text-muted truncate">"La Porte Des Aravis" · +33 4 50 02 47 15</p>
-            </div>
-            <button type="button" onclick="toggleRidingMode()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink shrink-0">
-              Détails ↑
+        <!-- VUE CARTE (INFOS REPLIÉES) : 4 accès rapides (Repas, Nuit, Carburant, Étapes) + DMD2 -->
+        <div id="panel-riding" class="hidden flex-1 flex flex-col justify-between px-3.5 pb-5 pt-0.5">
+          <div class="grid grid-cols-4 gap-2 my-1">
+            <button type="button" onclick="openTabFromRiding('resto')" class="py-2.5 px-1 rounded-2xl bg-sign text-ink font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v7a2 2 0 0 1-4 0V3m2 0v18m10-18v8a2 2 0 0 0 2 2h1V3h-1a2 2 0 0 0-2 2zm3 8v8"/></svg>
+              <span>Repas</span>
+            </button>
+            <button type="button" onclick="openTabFromRiding('logement')" class="py-2.5 px-1 rounded-2xl bg-ink text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2m3-4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+              <span>Nuit</span>
+            </button>
+            <button type="button" onclick="openTabFromRiding('carburant')" class="py-2.5 px-1 rounded-2xl bg-route text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15M3 20h15M8 7h5v5H8V7zm8 3h1a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0v-6l-2-2"/></svg>
+              <span>Carburant</span>
+            </button>
+            <button type="button" onclick="openTabFromRiding('etapes')" class="py-2.5 px-1 rounded-2xl bg-slate-100 border border-slate-200 text-ink font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+              <span>Étapes</span>
             </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 my-2">
-            <button type="button" onclick="openTabFromRiding('resto')" class="py-4 rounded-2xl bg-sign text-ink font-extrabold text-sm flex flex-col items-center gap-1 shadow-sm active:scale-95">
-              <span class="text-xl">🍽️</span>
-              <span>Manger</span>
-            </button>
-            <button type="button" onclick="openTabFromRiding('logement')" class="py-4 rounded-2xl bg-ink text-white font-extrabold text-sm flex flex-col items-center gap-1 shadow-sm active:scale-95">
-              <span class="text-xl">🛏️</span>
-              <span>Dormir</span>
-            </button>
-            <button type="button" onclick="openTabFromRiding('carburant')" class="py-4 rounded-2xl bg-route text-white font-extrabold text-sm flex flex-col items-center gap-1 shadow-sm active:scale-95">
-              <span class="text-xl">⛽</span>
-              <span>Plein</span>
-            </button>
-          </div>
-
-          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="w-full py-3 px-4 rounded-2xl bg-ink text-white font-bold text-xs shadow-sm active:scale-[0.99] transition">
+          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="w-full py-3 px-4 rounded-2xl bg-ink text-white font-bold text-xs shadow-sm active:scale-[0.99] transition mt-2">
             Envoyer ma trace J1 + POI vers DMD2
           </button>
         </div>
@@ -528,31 +560,6 @@
       </div>
     </div>
 
-    <div id="modal-gpx-warn" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-end sm:items-center justify-center p-3">
-      <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <img src="./logo-greg.webp" alt="Greg" class="w-9 h-9 rounded-full object-contain border border-sign" onerror="this.style.display='none';" />
-            <h3 class="font-display font-extrabold text-base text-ink">Télécharger mes fichiers GPX</h3>
-          </div>
-          <button type="button" onclick="closeModal('modal-gpx-warn')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold">✕</button>
-        </div>
-        <div class="bg-amber-50 border border-sign rounded-2xl p-3 space-y-1.5 text-xs text-ink">
-          <p class="font-bold">Pour protéger mon travail (usage strictement personnel)</p>
-          <p>Votre numéro de commande <strong>#LAV-2027-4812</strong> est inscrit dans les métadonnées du fichier GPX.</p>
-          <p>Compatible TomTom, Garmin, OsmAnd et DMD2. Notez qu'un fichier GPX exporté ne reçoit plus mes mises à jour en direct (contrairement à l'application).</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="closeModal('modal-gpx-warn')" class="py-3 rounded-xl bg-slate-100 text-ink font-bold text-xs">
-            Annuler
-          </button>
-          <button type="button" onclick="confirmDownloadFullGPX()" class="py-3 rounded-xl bg-ink text-white font-bold text-xs">
-            Télécharger le GPX
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Toast discret -->
     <div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-24 left-1/2 -translate-x-1/2 z-[999] bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90%] text-center"></div>
   </div>
@@ -569,6 +576,7 @@
       largeUI: false,
       darkUI: false,
       ridingMode: false,
+      mapScope: 'day',
       activeGuideId: 'rga',
       j1StartDate: '',
       dayIndex: 1,
@@ -597,11 +605,37 @@
     let mapInstance = null;
     let mapLayerGroup = null;
     let deferredInstallPrompt = null;
-    let pendingGpxGuideId = 'rga';
-    let pendingGpxGuideTitle = 'La RGA Aller-Retour (v2027-1)';
     let expandAllNotes = false;
     let activeGuide = null;
     let loadedGuidesCache = {};
+
+    const DAY_COLORS = [
+      '#1D6FD8', // J1 Bleu route
+      '#EA580C', // J2 Orange
+      '#15803D', // J3 Vert
+      '#7C3AED', // J4 Violet
+      '#DC2626', // J5 Rouge
+      '#0891B2', // J6 Cyan
+      '#CA8A04', // J7 Ocre
+      '#DB2777', // J8 Magenta
+      '#4F46E5', // J9 Indigo
+      '#0D9488', // J10 Sarcelle
+      '#B45309', // J11 Ambre
+      '#65A30D'  // J12 Olive
+    ];
+
+    function getDayColor(day, idx) {
+      if (!day || !day.encodedTrack) return '#64748B';
+      const days = getActiveDays();
+      let ridingRank = 0;
+      for (let i = 0; i <= idx && i < days.length; i++) {
+        if (days[i] && days[i].encodedTrack) {
+          if (i === idx) return DAY_COLORS[ridingRank % DAY_COLORS.length];
+          ridingRank++;
+        }
+      }
+      return DAY_COLORS[idx % DAY_COLORS.length];
+    }
 
     function loadLocal() {
       try {
@@ -637,10 +671,15 @@
     function setJ1StartDate(val) {
       state.j1StartDate = val || '';
       saveLocal();
-      if (document.getElementById('screen-reader') && !document.getElementById('screen-reader').classList.contains('hidden')) {
+      const gd = document.getElementById('screen-guide-days');
+      if (gd && !gd.classList.contains('hidden')) {
+        renderGuideDays();
+      }
+      const rdr = document.getElementById('screen-reader');
+      if (rdr && !rdr.classList.contains('hidden')) {
         renderReader();
       }
-      showToast(state.j1StartDate ? 'Dates J0 à J7 mises à jour depuis J1' : 'Dates réinitialisées');
+      showToast(state.j1StartDate ? 'Dates des étapes calculées depuis J1' : 'Dates réinitialisées');
     }
 
     /* =========================================================
@@ -854,6 +893,15 @@
         state.lastFillKm = null;
       }
       saveLocal();
+      showScreen('guide-days');
+    }
+
+    function openGuideDay(idx) {
+      const days = getActiveDays();
+      if (!days.length) return;
+      state.dayIndex = Math.max(0, Math.min(days.length - 1, idx));
+      state.lastFillKm = null;
+      saveLocal();
       showScreen('reader');
     }
 
@@ -991,7 +1039,7 @@
     }
 
     function showScreen(name) {
-      ['login', 'library', 'catalog', 'reader'].forEach(s => {
+      ['login', 'library', 'catalog', 'guide-days', 'reader'].forEach(s => {
         const el = document.getElementById('screen-' + s);
         if (el) el.classList.toggle('hidden', s !== name);
       });
@@ -1000,6 +1048,13 @@
         precacheReadyGuides();
       }
       if (name === 'catalog') renderCatalog();
+      if (name === 'guide-days') {
+        if (!activeGuide) {
+          openGuide(state.activeGuideId || 'rga');
+          return;
+        }
+        renderGuideDays();
+      }
       if (name === 'reader') {
         if (!activeGuide) {
           openGuide(state.activeGuideId || 'rga');
@@ -1063,11 +1118,8 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="${g.ready ? `openGuide('${escHtml(g.id)}')` : "showToast('Dans cette démo, ouvrez La RGA Aller-Retour (v2027-1) pour tester le lecteur complet.')"}" class="flex-1 py-3 px-3 rounded-xl ${g.ready ? 'bg-ink text-white' : 'bg-slate-100 text-ink'} font-bold text-xs active:scale-[0.99]">
+            <button type="button" onclick="${g.ready ? `openGuide('${escHtml(g.id)}')` : "showToast('Ouvrez un guide disponible (Vercors, RGA ou Cévennes) pour tester le lecteur complet.')"}" class="w-full py-3 px-3 rounded-xl ${g.ready ? 'bg-ink text-white' : 'bg-slate-100 text-ink'} font-bold text-xs active:scale-[0.99]">
               ${g.ready ? 'Ouvrir mon guide →' : 'Aperçu bientôt relié'}
-            </button>
-            <button type="button" onclick="openGpxWarn('${escHtml(g.id)}', '${escHtml(g.title).replace(/'/g, "\\'")}')" class="py-3 px-3.5 rounded-xl bg-slate-100 text-ink font-bold text-xs shrink-0">
-              GPX ↓
             </button>
           </div>
         </article>
@@ -1121,12 +1173,73 @@
     }
 
     /* =========================================================
-       6. LECTEUR DE GUIDE DYNAMIQUE (ONGLETS, BUDGET, CARBURANT, EN ROULANT)
+       5B. ÉCRAN CHOIX DE LA JOURNÉE (EN AMONT DU LECTEUR)
+       ========================================================= */
+    function renderGuideDays() {
+      if (!activeGuide) return;
+      const days = getActiveDays();
+
+      const titleEl = document.getElementById('gd-title');
+      const metaEl = document.getElementById('gd-meta');
+      if (titleEl) titleEl.textContent = activeGuide.title;
+      if (metaEl) metaEl.textContent = `${activeGuide.ridingDays || days.length} étapes · ${activeGuide.totalKm || 0} km · Sélectionnez votre journée`;
+
+      const dateInput = document.getElementById('j1-start-date');
+      if (dateInput) dateInput.value = state.j1StartDate || '';
+
+      const totals = computeGlobalBudget();
+      const budgetBanner = totals.total > 0 ? `
+        <div class="bg-amber-50 border border-sign/70 rounded-2xl p-3 text-xs flex items-center justify-between gap-2">
+          <span class="font-bold text-ink">Budget saisi sur ce guide</span>
+          <span class="font-extrabold text-ink">${totals.total} €${state.budgetDuo ? ` (${(totals.total / 2).toFixed(0)} €/pers.)` : ''}</span>
+        </div>
+      ` : '';
+
+      const list = document.getElementById('guide-days-list');
+      list.innerHTML = `
+        <p class="text-xs text-muted px-0.5">
+          La journée choisie reste verrouillée dans le lecteur pour éviter tout changement involontaire.
+        </p>
+        ${budgetBanner}
+        ${days.map((d, idx) => {
+          const color = getDayColor(d, idx);
+          const dDate = getExtrapolatedDateForGuide(idx);
+          const isLastActive = idx === state.dayIndex;
+          const kmLabel = d.km ? `${d.km} km` : (d.dur || 'Liaison');
+          const metaLine = [dDate, kmLabel, d.km && d.dur ? d.dur : ''].filter(Boolean).join(' · ');
+          return `
+            <button type="button" onclick="openGuideDay(${idx})" class="w-full text-left bg-white rounded-2xl p-3.5 border ${isLastActive ? 'border-sign shadow-sm' : 'border-slate-200'} flex items-center gap-3 active:scale-[0.99] transition">
+              <span class="w-11 h-11 rounded-2xl text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm" style="background:${color}">
+                ${escHtml(d.code)}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-muted">${escHtml(metaLine)}</span>
+                  ${isLastActive ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">Dernière ouverte</span>' : ''}
+                </div>
+                <h3 class="font-bold text-sm text-ink leading-snug mt-0.5">${escHtml(d.route)}</h3>
+              </div>
+              <span class="text-muted font-bold text-base shrink-0">→</span>
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    /* =========================================================
+       6. LECTEUR DE GUIDE DYNAMIQUE (JOURNÉE VERROUILLÉE + CARTE)
        ========================================================= */
     function renderReader() {
       const days = getActiveDays();
       const day = getActiveDay();
       if (!activeGuide || !day) return;
+
+      const dayColor = getDayColor(day, state.dayIndex);
+      const badgeEl = document.getElementById('reader-day-badge');
+      if (badgeEl) {
+        badgeEl.textContent = day.code;
+        badgeEl.style.background = dayColor;
+      }
 
       const titleEl = document.getElementById('reader-title');
       if (titleEl) titleEl.textContent = activeGuide.title;
@@ -1143,22 +1256,47 @@
       const btnRidingDmd = document.getElementById('btn-send-dmd2-riding');
       if (btnRidingDmd) btnRidingDmd.textContent = dmdLabel;
 
-      const dateInput = document.getElementById('j1-start-date');
-      if (dateInput) dateInput.value = state.j1StartDate || '';
+      // Sélecteur carte : Jour Jx / Tout le trip
+      const scope = state.mapScope === 'all' ? 'all' : 'day';
+      const btnScopeDay = document.getElementById('map-scope-day');
+      const btnScopeAll = document.getElementById('map-scope-all');
+      if (btnScopeDay) {
+        btnScopeDay.textContent = `Jour ${day.code}`;
+        btnScopeDay.className = scope === 'day'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted';
+      }
+      if (btnScopeAll) {
+        btnScopeAll.className = scope === 'all'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted';
+      }
 
-      const pills = document.getElementById('day-pills');
-      pills.innerHTML = days.map((d, idx) => {
-        const dDate = getExtrapolatedDateForGuide(idx);
-        return `
-          <button type="button" onclick="selectDay(${idx})" class="day-pill px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap shadow-sm border transition ${
-            idx === state.dayIndex
-              ? 'bg-sign text-ink font-extrabold border-sign'
-              : 'bg-white/95 text-ink font-semibold border-slate-200'
-          }">
-            <strong>${escHtml(d.code)}</strong>${dDate ? ` <span class="opacity-80">${escHtml(dDate)}</span>` : ''}
-          </button>
-        `;
-      }).join('');
+      // Légende couleurs (non cliquable, uniquement en mode Tout le trip)
+      const legendEl = document.getElementById('map-legend');
+      if (legendEl) {
+        if (scope === 'all') {
+          legendEl.classList.remove('hidden');
+          const ridingDays = days
+            .map((d, idx) => ({ d, idx }))
+            .filter(x => x.d.mapCoords && x.d.mapCoords.length > 1);
+          legendEl.innerHTML = ridingDays.map(({ d, idx }) => {
+            const c = getDayColor(d, idx);
+            const active = idx === state.dayIndex;
+            return `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shadow-sm border ${
+                active ? 'bg-sign text-ink font-extrabold border-sign' : 'bg-white/95 text-ink font-semibold border-slate-200'
+              }">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c}"></span>
+                <span>${escHtml(d.code)}</span>
+              </span>
+            `;
+          }).join('');
+        } else {
+          legendEl.classList.add('hidden');
+          legendEl.innerHTML = '';
+        }
+      }
 
       const sheet = document.getElementById('reader-sheet');
       const btnRiding = document.getElementById('btn-riding-mode');
@@ -1170,13 +1308,10 @@
       panelStopped.classList.toggle('hidden', state.ridingMode);
       panelRiding.classList.toggle('hidden', !state.ridingMode);
 
-      btnRiding.textContent = state.ridingMode ? "À l'arrêt" : 'En roulant';
+      btnRiding.textContent = state.ridingMode ? 'Fiche' : 'Carte';
       btnRiding.className = state.ridingMode
         ? 'px-3.5 py-2.5 rounded-xl bg-sign text-ink text-xs font-extrabold shrink-0 shadow-sm active:scale-95'
         : 'px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0 shadow-sm active:scale-95';
-
-      document.getElementById('riding-next-title').textContent = (day.nextStop && day.nextStop.title) || day.route;
-      document.getElementById('riding-next-sub').textContent = (day.nextStop && day.nextStop.sub) || '';
 
       ['resto', 'logement', 'carburant', 'etapes'].forEach(t => {
         const b = document.getElementById('tab-' + t);
@@ -1187,12 +1322,16 @@
       });
 
       renderTabContent();
-      if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 260);
+      if (mapInstance) {
+        setTimeout(() => {
+          mapInstance.invalidateSize();
+          drawDayOnMap();
+        }, 260);
+      }
     }
 
-    function selectDay(idx) {
-      state.dayIndex = idx;
-      state.lastFillKm = null;
+    function setMapScope(scope) {
+      state.mapScope = scope === 'all' ? 'all' : 'day';
       saveLocal();
       renderReader();
       drawDayOnMap();
@@ -1724,21 +1863,52 @@
     function drawDayOnMap() {
       if (!mapInstance || !mapLayerGroup || !window.L) return;
       mapLayerGroup.clearLayers();
+      const days = getActiveDays();
       const day = getActiveDay();
       if (!day) return;
 
-      const coords = day.mapCoords || [];
+      const scope = state.mapScope === 'all' ? 'all' : 'day';
+      const padTop = scope === 'all' ? 148 : 118;
+      const padBottom = state.ridingMode ? 200 : 340;
       const boundsPts = [];
 
-      if (coords.length > 1) {
-        L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(mapLayerGroup);
-        const line = L.polyline(coords, { color: '#1D6FD8', weight: 4.5, opacity: 1 }).addTo(mapLayerGroup);
-        mapInstance.fitBounds(line.getBounds(), { paddingTopLeft: [20, 140], paddingBottomRight: [20, 320] });
+      if (scope === 'all') {
+        // 1. Tracer d'abord tous les autres jours avec leur propre couleur
+        days.forEach((d, idx) => {
+          if (idx === state.dayIndex) return;
+          const c = d.mapCoords || [];
+          if (c.length <= 1) return;
+          const col = getDayColor(d, idx);
+          L.polyline(c, { color: '#ffffff', weight: 6.5, opacity: 0.85 }).addTo(mapLayerGroup);
+          L.polyline(c, { color: col, weight: 3.8, opacity: 0.9 })
+            .bindPopup(`<strong>${escHtml(d.code)}</strong> · ${escHtml(d.route)}`)
+            .addTo(mapLayerGroup);
+          c.forEach(pt => boundsPts.push(pt));
+        });
+
+        // 2. Tracer le jour actif au premier plan, plus épais pour se situer immédiatement
+        const activeCoords = day.mapCoords || [];
+        if (activeCoords.length > 1) {
+          const activeCol = getDayColor(day, state.dayIndex);
+          L.polyline(activeCoords, { color: '#ffffff', weight: 9.5, opacity: 0.95 }).addTo(mapLayerGroup);
+          L.polyline(activeCoords, { color: activeCol, weight: 6, opacity: 1 })
+            .bindPopup(`<strong>${escHtml(day.code)} (jour actif)</strong> · ${escHtml(day.route)}`)
+            .addTo(mapLayerGroup);
+          activeCoords.forEach(pt => boundsPts.push(pt));
+        }
+      } else {
+        const coords = day.mapCoords || [];
+        if (coords.length > 1) {
+          const activeCol = getDayColor(day, state.dayIndex);
+          L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(mapLayerGroup);
+          L.polyline(coords, { color: activeCol, weight: 4.8, opacity: 1 }).addTo(mapLayerGroup);
+          coords.forEach(pt => boundsPts.push(pt));
+        }
       }
 
       const addPin = (lat, lng, label, bg, title, sub) => {
         if (typeof lat !== 'number' || typeof lng !== 'number') return;
-        boundsPts.push([lat, lng]);
+        if (scope === 'day') boundsPts.push([lat, lng]);
         const icon = L.divIcon({
           className: '',
           html: `<div class="custom-pin" style="background:${bg}">${label}</div>`,
@@ -1754,9 +1924,12 @@
       (day.fuel || []).forEach(f => addPin(f.lat, f.lng, '⛽', '#1D6FD8', f.name, `Km ${f.km}`));
       (day.steps || []).filter(s => s.type === 'poi' && s.lat && s.lng).forEach(s => addPin(s.lat, s.lng, '⛰', '#15803D', s.title, s.time || ''));
 
-      if (coords.length <= 1 && boundsPts.length > 1) {
-        mapInstance.fitBounds(L.latLngBounds(boundsPts), { paddingTopLeft: [30, 150], paddingBottomRight: [30, 320] });
-      } else if (coords.length <= 1 && boundsPts.length === 1) {
+      if (boundsPts.length > 1) {
+        mapInstance.fitBounds(L.latLngBounds(boundsPts), {
+          paddingTopLeft: [20, padTop],
+          paddingBottomRight: [20, padBottom]
+        });
+      } else if (boundsPts.length === 1) {
         mapInstance.setView(boundsPts[0], 13);
       }
     }
@@ -1853,41 +2026,6 @@ ${trkBlock}
 </gpx>`;
     }
 
-    function buildFullGuideGpxXml(guide) {
-      const seenWpts = new Set();
-      const allWpts = [];
-      const allTracks = [];
-
-      (guide.days || []).forEach(d => {
-        collectDayWaypoints(d).forEach(w => {
-          const key = `${w.lat.toFixed(5)}_${w.lng.toFixed(5)}_${w.name.toLowerCase()}`;
-          if (!seenWpts.has(key)) {
-            seenWpts.add(key);
-            allWpts.push(w);
-          }
-        });
-
-        const fullPts = d.encodedTrack ? decodePolyline(d.encodedTrack) : [];
-        if (fullPts.length > 1) {
-          const segs = fullPts.map(c => `      <trkpt lat="${c[0].toFixed(5)}" lon="${c[1].toFixed(5)}"></trkpt>`).join('\n');
-          allTracks.push(`  <trk>\n    <name>${escXml(d.trackName || `${d.code} — ${d.route}`)}</name>\n    <trkseg>\n${segs}\n    </trkseg>\n  </trk>`);
-        }
-      });
-
-      const wptXml = allWpts.map(w => {
-        const descTag = w.desc ? `<desc>${escXml(w.desc)}</desc>` : '';
-        const symTag = w.sym ? `<sym>${escXml(w.sym)}</sym>` : '';
-        return `  <wpt lat="${escXml(w.lat)}" lon="${escXml(w.lng)}"><name>${escXml(w.name)}</name>${descTag}${symTag}</wpt>`;
-      }).join('\n');
-
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Les Apprentis Voyageurs — Commande #LAV-2027-4812" xmlns="http://www.topografix.com/GPX/1/1">
-  <metadata><name>${escXml(`${guide.title} — Intégrale`)}</name></metadata>
-${wptXml}
-${allTracks.join('\n')}
-</gpx>`;
-    }
-
     function triggerDownload(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -1910,25 +2048,6 @@ ${allTracks.join('\n')}
       triggerDownload(`LAV_${slug}_${day.code}_Trace_POI.gpx`, gpx, 'application/gpx+xml');
       const ptsInfo = day.trackPointsCount ? ` (${day.trackPointsCount} pts GPS)` : '';
       showToast(`Trace ${day.code}${ptsInfo} + POI prête : touchez "Ouvrir" dans DMD2.`);
-    }
-
-    function openGpxWarn(guideId, title) {
-      pendingGpxGuideId = guideId;
-      pendingGpxGuideTitle = title;
-      document.getElementById('modal-gpx-warn').classList.remove('hidden');
-    }
-
-    async function confirmDownloadFullGPX() {
-      closeModal('modal-gpx-warn');
-      const guide = await loadGuideData(pendingGpxGuideId || 'rga');
-      if (!guide) {
-        showToast('Ce guide n\'est pas encore relié en JSON dans cette démo.');
-        return;
-      }
-      const gpx = buildFullGuideGpxXml(guide);
-      const safe = pendingGpxGuideTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      triggerDownload(`LAV_${safe}_Complet_LAV20274812.gpx`, gpx, 'application/gpx+xml');
-      showToast(`Fichier GPX intégral (${guide.ridingDays} traces + POI) téléchargé`);
     }
 
     /* =========================================================
