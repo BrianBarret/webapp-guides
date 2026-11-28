@@ -9,34 +9,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Apprentis Moto" />
-  <link rel="icon" type="image/webp" href="./logo-greg.webp" />
-  <link rel="apple-touch-icon" href="./logo-greg.webp" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" media="print" onload="this.media='all'" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
-          },
-          colors: {
-            sign: '#F5B800',
-            ink: '#182026',
-            paper: '#F6F7F9',
-            muted: '#64748B',
-            route: '#1D6FD8',
-            ok: '#15803D',
-            danger: '#DC2626'
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="./app.css" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -323,7 +302,7 @@
       <div class="my-auto py-4">
         <div class="flex flex-col items-center text-center mb-6">
           <div class="w-24 h-24 rounded-full bg-white shadow-md border-2 border-sign/70 p-1 flex items-center justify-center overflow-hidden mb-3">
-            <img src="./logo-greg.webp" alt="Testé et approuvé par Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <img src="./icons/logo-app.webp" alt="Testé et approuvé par Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-full h-full rounded-full bg-ink text-sign font-display font-extrabold text-sm flex-col items-center justify-center leading-tight">
               <span>GREG</span>
               <span class="text-[9px] text-white font-semibold">APPROUVÉ</span>
@@ -366,7 +345,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 rounded-full bg-paper border border-sign/70 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
-              <img src="./logo-greg.webp" alt="Logo Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <img src="./icons/logo-app.webp" alt="Logo Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
               <div style="display:none" class="w-full h-full rounded-full bg-ink text-sign font-bold text-[10px] items-center justify-center">GREG</div>
             </div>
             <div class="min-w-0">
@@ -402,7 +381,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 rounded-full bg-paper border border-sign/70 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
-              <img src="./logo-greg.webp" alt="Logo Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <img src="./icons/logo-app.webp" alt="Logo Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
               <div style="display:none" class="w-full h-full rounded-full bg-ink text-sign font-bold text-[10px] items-center justify-center">GREG</div>
             </div>
             <div class="min-w-0">
@@ -678,7 +657,7 @@
       <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl max-h-[85dvh] overflow-y-auto">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <img src="./logo-greg.webp" alt="Greg" class="w-9 h-9 rounded-full object-contain border border-sign" onerror="this.style.display='none';" />
+            <img src="./icons/logo-app.webp" alt="Greg" class="w-9 h-9 rounded-full object-contain border border-sign" onerror="this.style.display='none';" />
             <div>
               <h3 class="font-display font-extrabold text-base text-ink leading-tight">Espace Modération Greg</h3>
               <p class="text-[11px] text-muted">Validation en 1 clic pour tous les guides</p>
@@ -2234,7 +2213,7 @@
     function initMapIfNeeded() {
       if (mapInstance || !window.L) return;
       try {
-        mapInstance = L.map('rga-map', { zoomControl: false, attributionControl: true }).setView([45.8, 6.6], 9);
+        mapInstance = L.map('rga-map', { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([45.8, 6.6], 9);
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 17,
           attribution: 'Esri Topo'
@@ -2547,9 +2526,9 @@ ${trkBlock}
         theme_color: '#182026',
         orientation: 'portrait',
         icons: [
-          { src: './logo-greg.webp', sizes: '192x192', type: 'image/webp', purpose: 'any' },
-          { src: './logo-greg.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
-          { src: './logo-greg.webp', sizes: '512x512', type: 'image/webp', purpose: 'maskable' }
+          { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       };
       triggerDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/json');

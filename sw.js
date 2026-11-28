@@ -1,18 +1,19 @@
-const CACHE_NAME = 'lav-pwa-v18';
+const CACHE_NAME = 'lav-pwa-v19';
 const APP_ASSETS = [
   './',
   './index.html',
+  './app.css',
   './manifest.json',
-  './logo-greg.webp',
+  './icons/logo-app.webp',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
   './vendor/leaflet/leaflet.min.css',
   './vendor/leaflet/leaflet.min.js',
   './guides/rga/guide.json',
   './guides/vercors/guide.json',
   './guides/cevennes/guide.json'
 ];
-const EXTERNAL_ASSETS = [
-  'https://cdn.tailwindcss.com'
-];
+const EXTERNAL_ASSETS = [];
 const HTML_NET_TIMEOUT_MS = 1500;
 
 self.addEventListener('install', e => {
@@ -121,14 +122,14 @@ self.addEventListener('fetch', e => {
   const isSameOrigin = reqUrl.origin === self.location.origin;
   const path = reqUrl.pathname;
 
-  // Bibliothèques locales, images, manifeste, polices et CDN -> Cache-First (instantané)
+  // Bibliothèques locales, CSS compilé, images, manifeste et polices -> Cache-First (instantané)
   const isImmutableAsset =
     path.includes('/vendor/') ||
+    path.endsWith('/app.css') ||
     path.endsWith('.webp') ||
     path.endsWith('.png') ||
     path.endsWith('.svg') ||
     path.endsWith('manifest.json') ||
-    reqUrl.hostname === 'cdn.tailwindcss.com' ||
     reqUrl.hostname.endsWith('fonts.googleapis.com') ||
     reqUrl.hostname.endsWith('fonts.gstatic.com');
 
