@@ -137,12 +137,44 @@
     }
     html.dark-ui .leaflet-tile-pane { filter: brightness(0.74) contrast(1.08) sepia(0.18) saturate(0.9); }
 
-    /* Fiche coulissante */
+    /* Fiche coulissante (tiroir Maquette 2) */
     .reader-sheet {
-      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s ease;
     }
-    .sheet-open { height: 72%; }
-    .sheet-riding { height: auto; }
+    .sheet-open { height: 74%; transform: translateY(0%); }
+    .sheet-closed { height: 74%; transform: translateY(105%); pointer-events: none; }
+
+    /* Animation vague lumineuse douce (étape horodatée en cours) */
+    @keyframes lavWaveShimmer {
+      0% {
+        background-position: -140% 0;
+        box-shadow: 0 0 0 1.5px rgba(245, 184, 0, 0.50), 0 4px 14px rgba(245, 184, 0, 0.14);
+      }
+      50% {
+        background-position: 140% 0;
+        box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.90), 0 6px 22px rgba(245, 184, 0, 0.28);
+      }
+      100% {
+        background-position: -140% 0;
+        box-shadow: 0 0 0 1.5px rgba(245, 184, 0, 0.50), 0 4px 14px rgba(245, 184, 0, 0.14);
+      }
+    }
+    .step-active-wave {
+      border-color: #F5B800 !important;
+      background: linear-gradient(110deg, #FFFBEB 18%, #FEF3C7 42%, #FDE68A 50%, #FEF3C7 58%, #FFFBEB 82%) !important;
+      background-size: 260% 100% !important;
+      animation: lavWaveShimmer 4.2s ease-in-out infinite;
+    }
+    html.dark-ui .step-active-wave {
+      border-color: #F5B800 !important;
+      background: linear-gradient(110deg, #221C0F 18%, #352910 42%, #4C3A13 50%, #352910 58%, #221C0F 82%) !important;
+      background-size: 260% 100% !important;
+      animation: lavWaveShimmer 4.2s ease-in-out infinite;
+    }
+    html.dark-ui .floating-dock {
+      background-color: rgba(18, 22, 20, 0.96) !important;
+      border-color: rgba(245, 184, 0, 0.35) !important;
+    }
 
     /* Bouton DMD2 remonté pour Android */
     .dmd-footer {
@@ -345,63 +377,98 @@
     </section>
 
     <!-- =========================================================
-         ÉCRAN 4 : LECTEUR DU GUIDE (JOURNÉE VERROUILLÉE + CARTE)
+         ÉCRAN 4 : LECTEUR DU GUIDE (MAQUETTE 2 : CARTE PLEIN ÉCRAN + DOCK FLOTTANT)
          ========================================================= -->
     <section id="screen-reader" class="hidden flex-1 relative overflow-hidden">
-      <!-- Carte Leaflet plein fond -->
+      <!-- Carte Leaflet 100 % plein fond -->
       <div id="rga-map"></div>
 
-      <!-- Bandeau flottant du haut sur 2 lignes -->
-      <div class="absolute top-2.5 left-2.5 right-2.5 z-[450] space-y-2 pointer-events-none">
-        <div class="bg-white/95 rounded-2xl shadow-md border border-slate-200/90 p-2.5 pointer-events-auto space-y-2">
-          <!-- Ligne 1 : Retour choix jour + Badge jour figé + Titre + Bouton Carte/Fiche -->
-          <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="showScreen('guide-days')" aria-label="Changer de journée" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
-              ←
-            </button>
-            <span id="reader-day-badge" class="px-2.5 py-1 rounded-xl text-white text-xs font-extrabold shrink-0" style="background:#1D6FD8">J1</span>
-            <div class="min-w-0 flex-1">
-              <h2 id="reader-title" class="font-display font-extrabold text-sm text-ink truncate leading-tight">Chargement du guide…</h2>
-              <p id="reader-subtitle" class="text-[11px] text-muted truncate">—</p>
-            </div>
-            <button type="button" id="btn-riding-mode" onclick="toggleRidingMode()" class="px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0 shadow-sm active:scale-95">
-              Carte
-            </button>
+      <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip -->
+      <div class="absolute top-2.5 left-2.5 right-2.5 z-[450] space-y-1.5 pointer-events-none">
+        <!-- Pilule 1 ligne : Retour choix jour + Badge jour figé + Titre/Sous-titre + Réglages ⚙ -->
+        <div class="bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/90 px-2 py-1.5 pointer-events-auto flex items-center gap-2">
+          <button type="button" onclick="showScreen('guide-days')" aria-label="Changer de journée" class="w-9 h-9 rounded-full bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-base active:scale-95">
+            ←
+          </button>
+          <span id="reader-day-badge" class="px-2.5 py-1 rounded-full text-white text-xs font-extrabold shrink-0" style="background:#1D6FD8">J1</span>
+          <div class="min-w-0 flex-1">
+            <h2 id="reader-title" class="font-display font-extrabold text-xs text-ink truncate leading-tight">Chargement…</h2>
+            <p id="reader-subtitle" class="text-[11px] text-muted truncate leading-tight">—</p>
           </div>
-          <!-- Ligne 2 : Sélecteur trace carte (Jour / Tout le trip) + Outils rapides -->
-          <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100 flex-wrap">
-            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl">
-              <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm">
-                Jour J1
-              </button>
-              <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted">
-                Tout le trip
-              </button>
-            </div>
-            <div class="flex items-center gap-1 flex-wrap">
-              <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[10px] font-bold">
-                ● Hors-ligne OK
-              </span>
-              <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold">A+</button>
-              <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
-              <button type="button" onclick="toggleFullscreen()" class="px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold" title="Plein écran">⛶</button>
-              <button type="button" onclick="openDemoModal()" class="px-2 py-1.5 rounded-lg bg-slate-100 text-ink text-xs font-bold">Démo</button>
-            </div>
-          </div>
+          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-9 h-9 rounded-full bg-slate-100 text-ink text-sm font-bold flex items-center justify-center shrink-0 active:scale-95" title="A+, Mode nuit, Plein écran, Démo">
+            ⚙
+          </button>
         </div>
 
-        <!-- Légende couleurs (visible uniquement en mode "Tout le trip", non cliquable pour éviter tout changement involontaire) -->
-        <div id="map-legend" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-none pb-0.5"></div>
+        <!-- Switch centré Jour Jx / Tout le trip + légende couleurs non cliquable -->
+        <div class="flex items-center justify-center gap-1.5 flex-wrap pointer-events-auto">
+          <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200/90 p-0.5 rounded-full shadow-sm">
+            <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm">
+              Jour J1
+            </button>
+            <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-3 py-1 rounded-full text-[11px] font-semibold text-muted">
+              Tout le trip
+            </button>
+          </div>
+          <div id="map-legend" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pointer-events-none"></div>
+        </div>
+
+        <!-- Popover Réglages ⚙ (regroupe Hors-ligne, A+, Nuit, Plein écran, Démo) -->
+        <div id="reader-settings-pop" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-xl space-y-2.5 pointer-events-auto max-w-[260px] ml-auto">
+          <div class="flex items-center justify-between gap-2">
+            <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[11px] font-bold">
+              ● Prêt hors-ligne
+            </span>
+            <button type="button" onclick="toggleReaderSettings(false)" class="w-7 h-7 rounded-full bg-slate-100 text-ink text-xs font-bold flex items-center justify-center">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">A+</button>
+            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
+            <button type="button" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
+            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
+          </div>
+        </div>
       </div>
 
-      <!-- FICHE COULISSANTE DU BAS (FICHE DÉPLIÉE / VUE CARTE REPLIÉE) -->
-      <div id="reader-sheet" class="reader-sheet sheet-open absolute bottom-0 left-0 right-0 z-[500] bg-white rounded-t-[26px] shadow-[0_-10px_30px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden">
-        <!-- Zone poignée élargie pour le swipe bas/haut -->
-        <div id="sheet-drag-zone" class="w-full pt-2.5 pb-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none shrink-0" title="Glisser vers le bas pour afficher la carte en grand">
-          <div class="w-12 h-1.5 rounded-full bg-slate-300"></div>
+      <!-- DOCK FLOTTANT SOMBRE EN BAS + BOUTON OCRE DMD2 (visible en vue Carte plein écran) -->
+      <div id="map-floating-controls" class="absolute left-3 right-3 z-[450] space-y-2 pointer-events-none" style="bottom: calc(14px + env(safe-area-inset-bottom, 0px));">
+        <div class="flex justify-end">
+          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="pointer-events-auto px-3.5 py-2.5 rounded-full bg-sign text-ink font-extrabold text-xs shadow-lg border-2 border-white flex items-center gap-1.5 active:scale-95 transition">
+            Envoyer J1 → DMD2 ↗
+          </button>
         </div>
 
-        <!-- VUE FICHE DÉPLIÉE : 4 onglets + contenu + bouton DMD2 -->
+        <div class="floating-dock pointer-events-auto bg-ink/95 backdrop-blur-md text-white rounded-[24px] p-1.5 shadow-2xl border border-white/10 grid grid-cols-4 gap-1">
+          <button type="button" onclick="openTabFromRiding('resto')" class="py-2 rounded-2xl hover:bg-white/10 active:scale-95 flex flex-col items-center justify-center gap-1 transition">
+            <svg class="w-5 h-5 text-sign" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v7a2 2 0 0 1-4 0V3m2 0v18m10-18v8a2 2 0 0 0 2 2h1V3h-1a2 2 0 0 0-2 2zm3 8v8"/></svg>
+            <span class="text-[11px] font-bold text-white">Repas</span>
+          </button>
+          <button type="button" onclick="openTabFromRiding('logement')" class="py-2 rounded-2xl hover:bg-white/10 active:scale-95 flex flex-col items-center justify-center gap-1 transition">
+            <svg class="w-5 h-5 text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2m3-4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+            <span class="text-[11px] font-bold text-white">Nuit</span>
+          </button>
+          <button type="button" onclick="openTabFromRiding('carburant')" class="py-2 rounded-2xl hover:bg-white/10 active:scale-95 flex flex-col items-center justify-center gap-1 transition">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15M3 20h15M8 7h5v5H8V7zm8 3h1a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0v-6l-2-2"/></svg>
+            <span class="text-[11px] font-bold text-white">Carburant</span>
+          </button>
+          <button type="button" onclick="openTabFromRiding('etapes')" class="py-2 rounded-2xl hover:bg-white/10 active:scale-95 flex flex-col items-center justify-center gap-1 transition">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span class="text-[11px] font-bold text-white">Étapes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TIROIR COULISSANT DE DÉTAILS (s'ouvre au clic sur Repas / Nuit / Carburant / Étapes) -->
+      <div id="reader-sheet" class="reader-sheet sheet-closed absolute bottom-0 left-0 right-0 z-[500] bg-white rounded-t-[26px] shadow-[0_-12px_35px_rgba(15,23,42,0.20)] flex flex-col overflow-hidden">
+        <!-- Zone poignée + bouton fermer vers Carte -->
+        <div id="sheet-drag-zone" class="w-full pt-2 pb-1.5 px-4 flex items-center justify-between cursor-grab active:cursor-grabbing select-none shrink-0" title="Glisser vers le bas pour revenir à la carte">
+          <span class="w-16"></span>
+          <div class="w-12 h-1.5 rounded-full bg-slate-300"></div>
+          <button type="button" onclick="closeReaderSheet()" class="w-16 text-right text-xs font-extrabold text-muted hover:text-ink py-1">
+            Carte ✕
+          </button>
+        </div>
+
         <div id="panel-stopped" class="flex-1 flex flex-col overflow-hidden">
           <!-- 4 onglets principaux : Repas, Nuit, Carburant, Étapes -->
           <div class="grid grid-cols-4 gap-1.5 px-3 pb-2.5 shrink-0">
@@ -432,32 +499,6 @@
               Envoyer ma trace J1 + POI vers DMD2
             </button>
           </div>
-        </div>
-
-        <!-- VUE CARTE (INFOS REPLIÉES) : 4 accès rapides (Repas, Nuit, Carburant, Étapes) + DMD2 -->
-        <div id="panel-riding" class="hidden flex flex-col gap-2.5 px-3.5 pt-0.5" style="padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));">
-          <div class="grid grid-cols-4 gap-2">
-            <button type="button" onclick="openTabFromRiding('resto')" class="py-2.5 px-1 rounded-2xl bg-sign text-ink font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v7a2 2 0 0 1-4 0V3m2 0v18m10-18v8a2 2 0 0 0 2 2h1V3h-1a2 2 0 0 0-2 2zm3 8v8"/></svg>
-              <span>Repas</span>
-            </button>
-            <button type="button" onclick="openTabFromRiding('logement')" class="py-2.5 px-1 rounded-2xl bg-ink text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2m3-4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
-              <span>Nuit</span>
-            </button>
-            <button type="button" onclick="openTabFromRiding('carburant')" class="py-2.5 px-1 rounded-2xl bg-route text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15M3 20h15M8 7h5v5H8V7zm8 3h1a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0v-6l-2-2"/></svg>
-              <span>Carburant</span>
-            </button>
-            <button type="button" onclick="openTabFromRiding('etapes')" class="py-2.5 px-1 rounded-2xl bg-slate-100 border border-slate-200 text-ink font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
-              <span>Étapes</span>
-            </button>
-          </div>
-
-          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="w-full py-3 px-4 rounded-2xl bg-ink text-white font-bold text-xs shadow-sm active:scale-[0.99] transition">
-            Envoyer ma trace J1 + POI vers DMD2
-          </button>
         </div>
       </div>
     </section>
@@ -574,7 +615,7 @@
       offline: false,
       largeUI: false,
       darkUI: false,
-      ridingMode: false,
+      ridingMode: true,
       mapScope: 'day',
       activeGuideId: 'rga',
       j1StartDate: '',
@@ -586,6 +627,7 @@
       lastFillKm: null,
       budgetDuo: false,
       budgets: {},
+      timeOffsets: {},
       reports: [
         {
           id: 'rep-init-1',
@@ -900,6 +942,7 @@
       if (!days.length) return;
       state.dayIndex = Math.max(0, Math.min(days.length - 1, idx));
       state.lastFillKm = null;
+      state.ridingMode = true; // Ouvre sur la carte plein écran Maquette 2
       saveLocal();
       showScreen('reader');
     }
@@ -1253,7 +1296,11 @@
         : `Exporter les POI ${day.code} vers DMD2`;
       document.getElementById('btn-send-dmd2').textContent = dmdLabel;
       const btnRidingDmd = document.getElementById('btn-send-dmd2-riding');
-      if (btnRidingDmd) btnRidingDmd.textContent = dmdLabel;
+      if (btnRidingDmd) {
+        btnRidingDmd.textContent = day.encodedTrack
+          ? `Envoyer ${day.code} → DMD2 ↗`
+          : `POI ${day.code} → DMD2 ↗`;
+      }
 
       // Sélecteur carte : Jour Jx / Tout le trip
       const scope = state.mapScope === 'all' ? 'all' : 'day';
@@ -1262,13 +1309,13 @@
       if (btnScopeDay) {
         btnScopeDay.textContent = `Jour ${day.code}`;
         btnScopeDay.className = scope === 'day'
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted';
+          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm'
+          : 'px-3 py-1 rounded-full text-[11px] font-semibold text-muted';
       }
       if (btnScopeAll) {
         btnScopeAll.className = scope === 'all'
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-ink shadow-sm'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted';
+          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm'
+          : 'px-3 py-1 rounded-full text-[11px] font-semibold text-muted';
       }
 
       // Légende couleurs (non cliquable, uniquement en mode Tout le trip)
@@ -1283,10 +1330,10 @@
             const c = getDayColor(d, idx);
             const active = idx === state.dayIndex;
             return `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shadow-sm border ${
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] whitespace-nowrap shadow-sm border ${
                 active ? 'bg-sign text-ink font-extrabold border-sign' : 'bg-white/95 text-ink font-semibold border-slate-200'
               }">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c}"></span>
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${c}"></span>
                 <span>${escHtml(d.code)}</span>
               </span>
             `;
@@ -1297,20 +1344,16 @@
         }
       }
 
+      // État tiroir (Maquette 2 : ridingMode=true -> carte plein écran + dock sombre)
       const sheet = document.getElementById('reader-sheet');
-      const btnRiding = document.getElementById('btn-riding-mode');
-      const panelStopped = document.getElementById('panel-stopped');
-      const panelRiding = document.getElementById('panel-riding');
-
-      sheet.classList.toggle('sheet-riding', state.ridingMode);
-      sheet.classList.toggle('sheet-open', !state.ridingMode);
-      panelStopped.classList.toggle('hidden', state.ridingMode);
-      panelRiding.classList.toggle('hidden', !state.ridingMode);
-
-      btnRiding.textContent = state.ridingMode ? 'Fiche' : 'Carte';
-      btnRiding.className = state.ridingMode
-        ? 'px-3.5 py-2.5 rounded-xl bg-sign text-ink text-xs font-extrabold shrink-0 shadow-sm active:scale-95'
-        : 'px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0 shadow-sm active:scale-95';
+      const floatingDock = document.getElementById('map-floating-controls');
+      if (sheet) {
+        sheet.classList.toggle('sheet-closed', !!state.ridingMode);
+        sheet.classList.toggle('sheet-open', !state.ridingMode);
+      }
+      if (floatingDock) {
+        floatingDock.classList.toggle('hidden', !state.ridingMode);
+      }
 
       ['resto', 'logement', 'carburant', 'etapes'].forEach(t => {
         const b = document.getElementById('tab-' + t);
@@ -1329,6 +1372,23 @@
       }
     }
 
+    function toggleReaderSettings(forceState) {
+      const pop = document.getElementById('reader-settings-pop');
+      if (!pop) return;
+      if (typeof forceState === 'boolean') {
+        pop.classList.toggle('hidden', !forceState);
+      } else {
+        pop.classList.toggle('hidden');
+      }
+    }
+
+    function closeReaderSheet() {
+      state.ridingMode = true;
+      toggleReaderSettings(false);
+      saveLocal();
+      renderReader();
+    }
+
     function setMapScope(scope) {
       state.mapScope = scope === 'all' ? 'all' : 'day';
       saveLocal();
@@ -1338,12 +1398,15 @@
 
     function selectTab(tab) {
       state.activeTab = tab;
+      state.ridingMode = false;
+      toggleReaderSettings(false);
       saveLocal();
       renderReader();
     }
 
     function toggleRidingMode() {
       state.ridingMode = !state.ridingMode;
+      toggleReaderSettings(false);
       saveLocal();
       renderReader();
     }
@@ -1351,6 +1414,7 @@
     function openTabFromRiding(tab) {
       state.ridingMode = false;
       state.activeTab = tab;
+      toggleReaderSettings(false);
       saveLocal();
       renderReader();
     }
@@ -1575,6 +1639,13 @@
         `;
 
         box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display font-extrabold text-base text-ink">Carburant &amp; autonomie</h3>
+            <button type="button" onclick="openReportModal()" class="touch-pill px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">
+              Signaler
+            </button>
+          </div>
+
           ${alerts.length ? `
             <div class="bg-red-50 border-2 border-danger/70 rounded-2xl p-3.5 text-xs text-red-800 space-y-1">
               <p class="font-extrabold">⚠️ Alerte carburant (${escHtml(day.code)})</p>
@@ -1628,7 +1699,7 @@
         return;
       }
 
-      // ONGLET ÉTAPES (ROADBOOK COMPLET + DEMI-JOURNÉES + ALERTES ROUGES + NOTES DÉPLIABLES + BUDGET)
+      // ONGLET ÉTAPES (ROADBOOK COMPLET + VAGUE HORAIRE OPTION 2 + DEMI-JOURNÉES + ALERTES + NOTES + BUDGET)
       const b = getDayBudget(day.code);
       const dayTotal = b.hotel + b.food + b.fuel + b.other;
       const totals = computeGlobalBudget();
@@ -1637,8 +1708,12 @@
       const days = getActiveDays();
       const spanLabel = days.length > 1 ? `${days[0].code}–${days[days.length - 1].code}` : day.code;
 
+      const paceKey = getPaceKey(day.code);
+      const hasCustomPace = state.timeOffsets && typeof state.timeOffsets[paceKey] === 'number';
+      const activeStepIdx = computeActiveStepIndex(day, steps, paceKey);
+
       let lastSectionTitle = '';
-      const stepsHtml = steps.map(s => {
+      const stepsHtml = steps.map((s, sIdx) => {
         let bannerHtml = '';
         if (s.sectionTitle && s.sectionTitle !== lastSectionTitle) {
           lastSectionTitle = s.sectionTitle;
@@ -1669,13 +1744,29 @@
           ? `<div class="rounded-xl bg-red-50 border border-danger/60 px-2.5 py-2 text-xs font-bold text-red-800">⚠️ ${escHtml(s.alerts.join(' '))}</div>`
           : '';
 
+        const isCurrentStep = sIdx === activeStepIdx;
+        const stepMin = getStepTargetMinutes(s);
+        const canAnchor = stepMin !== null;
+
         return `
           ${bannerHtml}
-          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+          <div class="${isCurrentStep ? 'step-active-wave border-2' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
             <div class="flex gap-2.5 items-start">
-              <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-extrabold text-ink shrink-0">${escHtml(s.time || '—')}</span>
+              ${canAnchor ? `
+                <button type="button" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-sign text-ink border border-sign' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
+                  ${escHtml(s.time || '—')}
+                </button>
+              ` : `
+                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-extrabold text-ink shrink-0">${escHtml(s.time || '—')}</span>
+              `}
               <div class="min-w-0 flex-1">
-                <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
+                  ${isCurrentStep
+                    ? `<span class="px-2 py-0.5 rounded-full bg-sign text-ink text-[10px] font-extrabold shrink-0">〰 En cours</span>`
+                    : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${sIdx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted shrink-0">Je suis ici</button>` : '')
+                  }
+                </div>
                 ${metaParts.length ? `<p class="text-[11px] font-semibold text-route mt-0.5">${escHtml(metaParts.join(' · '))}</p>` : ''}
                 ${s.infos ? `<p class="text-xs text-muted mt-0.5 whitespace-pre-line">${escHtml(s.infos)}</p>` : ''}
               </div>
@@ -1697,7 +1788,7 @@
       box.innerHTML = `
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <h3 class="font-display font-extrabold text-base text-ink">${escHtml(day.route)}</h3>
               <p class="text-[11px] text-muted">
                 ${day.km ? `Trace GPX : ${escHtml(day.km)} km · ` : ''}Total cumulé : ${escHtml(day.totalKm)} km
@@ -1709,6 +1800,13 @@
               </button>
             ` : ''}
           </div>
+
+          ${hasCustomPace ? `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/90 border border-sign/70 text-[11px]">
+              <span class="font-semibold text-ink">〰 Repère calé sur votre rythme du jour</span>
+              <button type="button" onclick="resetStepPaceAnchor()" class="font-extrabold text-ink underline shrink-0">Réinitialiser</button>
+            </div>
+          ` : ''}
 
           <div class="space-y-2">
             ${stepsHtml || `<div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Journée libre / retour maison (${escHtml(day.code)}).</div>`}
@@ -1768,6 +1866,109 @@
           </div>
         </div>
       `;
+    }
+
+    /* --- Repère horaire doux (Option 2 : recalage silencieux au rythme réel) --- */
+    function parseTimeMinutes(t) {
+      if (!t) return null;
+      const m = String(t).match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function getStepTargetMinutes(s) {
+      const startM = parseTimeMinutes(s.timeStart);
+      const endM = parseTimeMinutes(s.timeEnd);
+      if (startM !== null && endM !== null) return startM;
+      if (endM !== null) return endM;
+      if (startM !== null) return startM;
+      return null;
+    }
+
+    function getPaceKey(dayCode) {
+      return `${getBudgetStoreKey()}_${dayCode}`;
+    }
+
+    function isTodayMatchingDay(dayIndex) {
+      if (!state.j1StartDate) return true;
+      const parts = String(state.j1StartDate).split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return true;
+      const days = getActiveDays();
+      const j1Idx = days.findIndex(d => d.code === 'J1');
+      const offset = j1Idx >= 0 ? (dayIndex - j1Idx) : dayIndex;
+      const target = new Date(parts[0], parts[1] - 1, parts[2] + offset);
+      const now = new Date();
+      return (
+        target.getFullYear() === now.getFullYear() &&
+        target.getMonth() === now.getMonth() &&
+        target.getDate() === now.getDate()
+      );
+    }
+
+    function computeActiveStepIndex(day, steps, paceKey) {
+      if (!steps || !steps.length) return -1;
+      const timed = [];
+      steps.forEach((s, idx) => {
+        const sMin = parseTimeMinutes(s.timeStart);
+        const eMin = parseTimeMinutes(s.timeEnd);
+        if (sMin !== null || eMin !== null) {
+          timed.push({
+            idx,
+            start: sMin !== null ? sMin : eMin,
+            end: eMin !== null ? eMin : sMin
+          });
+        }
+      });
+      if (!timed.length) return -1;
+
+      const hasManual = state.timeOffsets && typeof state.timeOffsets[paceKey] === 'number';
+      if (!hasManual && !isTodayMatchingDay(state.dayIndex)) return -1;
+
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const offsetMin = hasManual ? state.timeOffsets[paceKey] : 0;
+      const effMin = nowMin - offsetMin;
+
+      const firstMin = timed[0].start;
+      const lastMin = timed[timed.length - 1].end;
+      if (effMin < firstMin - 30 || effMin > lastMin + 75) return -1;
+
+      // 1. Créneau exact [start, end]
+      for (let i = 0; i < timed.length; i++) {
+        if (effMin >= timed[i].start && effMin <= timed[i].end) {
+          return timed[i].idx;
+        }
+      }
+      // 2. Étape vers laquelle on roule (prochaine étape à venir)
+      for (let i = 0; i < timed.length; i++) {
+        if (effMin < timed[i].start) {
+          return timed[i].idx;
+        }
+      }
+      return timed[timed.length - 1].idx;
+    }
+
+    function setStepPaceAnchor(stepIdx) {
+      const day = getActiveDay();
+      if (!day || !day.steps || !day.steps[stepIdx]) return;
+      const targetMin = getStepTargetMinutes(day.steps[stepIdx]);
+      if (targetMin === null) return;
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      if (!state.timeOffsets || typeof state.timeOffsets !== 'object') state.timeOffsets = {};
+      state.timeOffsets[getPaceKey(day.code)] = nowMin - targetMin;
+      saveLocal();
+      renderTabContent();
+      showToast('Repère calé sur votre rythme actuel');
+    }
+
+    function resetStepPaceAnchor() {
+      const day = getActiveDay();
+      if (!day || !state.timeOffsets) return;
+      delete state.timeOffsets[getPaceKey(day.code)];
+      saveLocal();
+      renderTabContent();
+      showToast('Repère horaire réinitialisé');
     }
 
     function getBudgetStoreKey() {
@@ -1867,8 +2068,8 @@
       if (!day) return;
 
       const scope = state.mapScope === 'all' ? 'all' : 'day';
-      const padTop = scope === 'all' ? 148 : 118;
-      const padBottom = state.ridingMode ? 155 : 340;
+      const padTop = scope === 'all' ? 114 : 92;
+      const padBottom = state.ridingMode ? 148 : 360;
       const boundsPts = [];
 
       if (scope === 'all') {
@@ -2241,6 +2442,14 @@ ${trkBlock}
        ========================================================= */
     applyPreferences();
     showScreen(state.loggedIn ? 'library' : 'login');
+
+    // Rafraîchit doucement le repère horaire toutes les 60s quand l'onglet Étapes est ouvert
+    setInterval(() => {
+      const rdr = document.getElementById('screen-reader');
+      if (rdr && !rdr.classList.contains('hidden') && !state.ridingMode && state.activeTab === 'etapes') {
+        renderTabContent();
+      }
+    }, 60000);
   </script>
 </body>
 </html>
