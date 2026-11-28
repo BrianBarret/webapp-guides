@@ -42,6 +42,7 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       height: 100%;
       background: #e9edf2;
       color: #182026;
@@ -53,17 +54,24 @@
 
     /* Cadre applicatif mobile / desktop */
     .app-shell {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       max-width: 430px;
+      margin: 0 auto;
       background: #F6F7F9;
-      position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
+    .safe-top-header {
+      padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    }
     @media (min-width: 768px) {
       .app-shell {
+        position: relative;
+        inset: auto;
         height: min(860px, 94dvh);
         border-radius: 34px;
         box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22), 0 0 0 8px #182026;
@@ -115,6 +123,7 @@
     html.dark-ui .bg-amber-50 .bg-sign,
     html.dark-ui .bg-amber-50\/90 .bg-sign { color: #141715 !important; }
     html.dark-ui .bg-emerald-50 { background-color: #12261C !important; color: #DCFCE7 !important; border-color: #2E7D54 !important; }
+    html.dark-ui .bg-blue-50 { background-color: #101E33 !important; color: #DBEAFE !important; border-color: #2563EB !important; }
     html.dark-ui .border-slate-100,
     html.dark-ui .border-slate-200,
     html.dark-ui .border-slate-300 { border-color: #3D453F !important; }
@@ -217,7 +226,7 @@
     <!-- =========================================================
          ÉCRAN 1 : CONNEXION (PRÉ-REMPLI EN 1 TAP)
          ========================================================= -->
-    <section id="screen-login" class="flex-1 flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+    <section id="screen-login" class="safe-top-header flex-1 flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-semibold text-muted">Compagnon Moto PWA</span>
         <div class="flex items-center gap-1.5">
@@ -268,7 +277,7 @@
          ÉCRAN 2 : BIBLIOTHÈQUE ("MES GUIDES")
          ========================================================= -->
     <section id="screen-library" class="hidden flex-1 flex flex-col overflow-hidden">
-      <header class="bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0">
+      <header class="safe-top-header bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 rounded-full bg-paper border border-sign/70 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
@@ -305,7 +314,7 @@
          ÉCRAN 3 : CATALOGUE COMPLET (28 GUIDES -> LIENS BOUTIQUE)
          ========================================================= -->
     <section id="screen-catalog" class="hidden flex-1 flex flex-col overflow-hidden">
-      <header class="bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
+      <header class="safe-top-header bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 rounded-full bg-paper border border-sign/70 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
@@ -349,7 +358,7 @@
          ÉCRAN 3B : CHOIX DE LA JOURNÉE DU GUIDE (EN AMONT DU LECTEUR)
          ========================================================= -->
     <section id="screen-guide-days" class="hidden flex-1 flex flex-col overflow-hidden">
-      <header class="bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
+      <header class="safe-top-header bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <button type="button" onclick="showScreen('library')" aria-label="Retour à Mes Guides" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
@@ -384,7 +393,7 @@
       <div id="rga-map"></div>
 
       <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip -->
-      <div class="absolute top-2.5 left-2.5 right-2.5 z-[450] space-y-1.5 pointer-events-none">
+      <div class="absolute left-2.5 right-2.5 z-[450] space-y-1.5 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
         <!-- Pilule 1 ligne : Retour choix jour + Badge jour figé + Titre/Sous-titre + Réglages ⚙ -->
         <div class="bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/90 px-2 py-1.5 pointer-events-auto flex items-center gap-2">
           <button type="button" onclick="showScreen('guide-days')" aria-label="Changer de journée" class="w-9 h-9 rounded-full bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-base active:scale-95">
@@ -1355,12 +1364,39 @@
         floatingDock.classList.toggle('hidden', !state.ridingMode);
       }
 
+      const TAB_THEMES = {
+        resto: {
+          active: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-sign text-ink shadow-sm',
+          idle: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-amber-50/90 text-ink border border-sign/70',
+          iconIdle: 'text-amber-600'
+        },
+        logement: {
+          active: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-ink text-white shadow-sm',
+          idle: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-slate-100 text-ink border border-slate-300',
+          iconIdle: 'text-ink'
+        },
+        carburant: {
+          active: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-route text-white shadow-sm',
+          idle: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-blue-50 text-ink border border-blue-200',
+          iconIdle: 'text-route'
+        },
+        etapes: {
+          active: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-emerald-600 text-white shadow-sm',
+          idle: 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-emerald-50 text-ink border border-emerald-200',
+          iconIdle: 'text-emerald-600'
+        }
+      };
+
       ['resto', 'logement', 'carburant', 'etapes'].forEach(t => {
         const b = document.getElementById('tab-' + t);
+        if (!b) return;
         const active = t === state.activeTab;
-        b.className = active
-          ? 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-bold bg-sign text-ink shadow-sm'
-          : 'tab-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold bg-white text-ink border border-slate-200';
+        const theme = TAB_THEMES[t];
+        b.className = active ? theme.active : theme.idle;
+        const svg = b.querySelector('svg');
+        if (svg) {
+          svg.setAttribute('class', `w-5 h-5 ${active ? '' : theme.iconIdle}`);
+        }
       });
 
       renderTabContent();
@@ -2436,6 +2472,18 @@ ${trkBlock}
 
     window.addEventListener('online', updateNetworkBadges);
     window.addEventListener('offline', updateNetworkBadges);
+
+    function syncViewportLayout() {
+      if (mapInstance) {
+        mapInstance.invalidateSize({ animate: false });
+      }
+    }
+    window.addEventListener('resize', () => setTimeout(syncViewportLayout, 80));
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportLayout, 180));
+    window.addEventListener('load', () => setTimeout(syncViewportLayout, 120));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => setTimeout(syncViewportLayout, 60));
+    }
 
     /* =========================================================
        12. INITIALISATION AU DÉMARRAGE
