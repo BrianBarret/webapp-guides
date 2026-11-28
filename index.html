@@ -580,7 +580,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils Démo &amp; PWA</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v20</span>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v21</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -690,7 +690,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v20';
+    const APP_VERSION = 'v21';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -1417,8 +1417,13 @@
       const totals = computeGlobalBudget();
       const budgetBanner = totals.total > 0 ? `
         <div class="bg-amber-50 border border-sign/70 rounded-2xl p-3 text-xs flex items-center justify-between gap-2">
-          <span class="font-bold text-ink">Budget saisi sur ce guide</span>
-          <span class="font-extrabold text-ink">${totals.total} €${state.budgetDuo ? ` (${(totals.total / 2).toFixed(0)} €/pers.)` : ''}</span>
+          <div class="min-w-0">
+            <span class="font-bold text-ink">Budget saisi sur ce guide :</span>
+            <span class="font-extrabold text-ink ml-1">${totals.total} €${state.budgetDuo ? ` (${(totals.total / 2).toFixed(0)} €/pers.)` : ''}</span>
+          </div>
+          <button type="button" onclick="resetGuideBudget()" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-danger shrink-0 active:scale-95">
+            Remettre à 0
+          </button>
         </div>
       ` : '';
 
@@ -2074,6 +2079,11 @@
               ${totals.daysFilled ? ' · Moy. ' + Math.round(totals.total / totals.daysFilled) + ' €/j' : ''}
             </p>
           </div>
+          <div id="btn-reset-guide-budget" class="${totals.total > 0 ? '' : 'hidden'} flex justify-end">
+            <button type="button" onclick="resetGuideBudget()" class="text-[11px] font-bold text-danger underline decoration-dotted py-0.5">
+              Remettre le budget du guide à 0
+            </button>
+          </div>
         </div>
       `;
     }
@@ -2223,6 +2233,30 @@
       if (elBreak) {
         elBreak.textContent = `Nuits ${totals.hotel} € · Repas ${totals.food} € · Essence ${totals.fuel} € · Divers ${totals.other} €${totals.daysFilled ? ' · Moy. ' + Math.round(totals.total / totals.daysFilled) + ' €/j' : ''}`;
       }
+
+      const elReset = document.getElementById('btn-reset-guide-budget');
+      if (elReset) {
+        elReset.classList.toggle('hidden', totals.total <= 0);
+      }
+    }
+
+    function resetGuideBudget() {
+      const gid = getBudgetStoreKey();
+      const title = (activeGuide && activeGuide.title) || gid;
+      if (!confirm(`Remettre à 0 tout le budget (jour par jour et total) pour « ${title} » ?`)) return;
+      if (state.budgets && typeof state.budgets === 'object') {
+        delete state.budgets[gid];
+      }
+      saveLocal();
+      const gd = document.getElementById('screen-guide-days');
+      if (gd && !gd.classList.contains('hidden')) {
+        renderGuideDays();
+      }
+      const rdr = document.getElementById('screen-reader');
+      if (rdr && !rdr.classList.contains('hidden') && state.activeTab === 'etapes') {
+        renderTabContent();
+      }
+      showToast('Budget du guide remis à 0');
     }
 
     function updateBudgetField(code, field, val) {
