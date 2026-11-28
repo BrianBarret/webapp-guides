@@ -153,33 +153,64 @@
     .sheet-open { height: 74%; transform: translateY(0%); }
     .sheet-closed { height: 74%; transform: translateY(105%); pointer-events: none; }
 
-    /* Animation vague lumineuse douce (étape horodatée en cours) */
-    @keyframes lavWaveShimmer {
-      0% {
-        background-position: -140% 0;
-        box-shadow: 0 0 0 1.5px rgba(245, 184, 0, 0.50), 0 4px 14px rgba(245, 184, 0, 0.14);
-      }
-      50% {
-        background-position: 140% 0;
-        box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.90), 0 6px 22px rgba(245, 184, 0, 0.28);
-      }
-      100% {
-        background-position: -140% 0;
-        box-shadow: 0 0 0 1.5px rgba(245, 184, 0, 0.50), 0 4px 14px rgba(245, 184, 0, 0.14);
-      }
+    /* Animation vague émeraude douce et lisible en plein jour */
+    @keyframes lavEmeraldSweep {
+      0%   { transform: translateX(-100%); }
+      65%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes lavEmeraldBorderPulse {
+      0%, 100% { box-shadow: 0 2px 10px rgba(16, 185, 129, 0.14); }
+      50%      { box-shadow: 0 4px 18px rgba(5, 150, 105, 0.30); }
     }
     .step-active-wave {
-      border-color: #F5B800 !important;
-      background: linear-gradient(110deg, #FFFBEB 18%, #FEF3C7 42%, #FDE68A 50%, #FEF3C7 58%, #FFFBEB 82%) !important;
-      background-size: 260% 100% !important;
-      animation: lavWaveShimmer 4.2s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF !important;
+      border: 1.5px solid #10B981 !important;
+      border-left: 5px solid #059669 !important;
+      animation: lavEmeraldBorderPulse 2.8s ease-in-out infinite;
+    }
+    .step-active-wave > * {
+      position: relative;
+      z-index: 1;
+    }
+    .step-active-wave::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(
+        105deg,
+        rgba(16, 185, 129, 0) 15%,
+        rgba(16, 185, 129, 0.12) 34%,
+        rgba(16, 185, 129, 0.32) 50%,
+        rgba(16, 185, 129, 0.12) 66%,
+        rgba(16, 185, 129, 0) 85%
+      );
+      pointer-events: none;
+      z-index: 0;
+      transform: translateX(-100%);
+      animation: lavEmeraldSweep 2.8s ease-in-out infinite;
     }
     html.dark-ui .step-active-wave {
-      border-color: #F5B800 !important;
-      background: linear-gradient(110deg, #221C0F 18%, #352910 42%, #4C3A13 50%, #352910 58%, #221C0F 82%) !important;
-      background-size: 260% 100% !important;
-      animation: lavWaveShimmer 4.2s ease-in-out infinite;
+      background: #17231D !important;
+      border: 1.5px solid #34D399 !important;
+      border-left: 5px solid #10B981 !important;
     }
+    html.dark-ui .step-active-wave::after {
+      background: linear-gradient(
+        105deg,
+        rgba(52, 211, 153, 0) 15%,
+        rgba(52, 211, 153, 0.12) 34%,
+        rgba(52, 211, 153, 0.28) 50%,
+        rgba(52, 211, 153, 0.12) 66%,
+        rgba(52, 211, 153, 0) 85%
+      );
+    }
+    html.dark-ui .text-emerald-800 { color: #A7F3D0 !important; }
     html.dark-ui .floating-dock {
       background-color: rgba(18, 22, 20, 0.96) !important;
       border-color: rgba(245, 184, 0, 0.35) !important;
@@ -1786,10 +1817,10 @@
 
         return `
           ${bannerHtml}
-          <div class="${isCurrentStep ? 'step-active-wave border-2' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
+          <div class="${isCurrentStep ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
             <div class="flex gap-2.5 items-start">
               ${canAnchor ? `
-                <button type="button" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-sign text-ink border border-sign' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
+                <button type="button" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
                   ${escHtml(s.time || '—')}
                 </button>
               ` : `
@@ -1799,7 +1830,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
                   ${isCurrentStep
-                    ? `<span class="px-2 py-0.5 rounded-full bg-sign text-ink text-[10px] font-extrabold shrink-0">〰 En cours</span>`
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
                     : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${sIdx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted shrink-0">Je suis ici</button>` : '')
                   }
                 </div>
@@ -1838,9 +1869,9 @@
           </div>
 
           ${hasCustomPace ? `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/90 border border-sign/70 text-[11px]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px]">
               <span class="font-semibold text-ink">〰 Repère calé sur votre rythme du jour</span>
-              <button type="button" onclick="resetStepPaceAnchor()" class="font-extrabold text-ink underline shrink-0">Réinitialiser</button>
+              <button type="button" onclick="resetStepPaceAnchor()" class="font-extrabold text-emerald-800 underline shrink-0">Réinitialiser</button>
             </div>
           ` : ''}
 
