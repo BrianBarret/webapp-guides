@@ -577,9 +577,12 @@
          ========================================================= -->
     <div id="modal-demo" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl max-h-[88dvh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h3 class="font-display font-extrabold text-base text-ink">Outils Démo &amp; PWA</h3>
-          <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold">✕</button>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="font-display font-extrabold text-base text-ink truncate">Outils Démo &amp; PWA</h3>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v20</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
 
         <div class="space-y-2">
@@ -601,6 +604,16 @@
             <span>Forcer la mise à jour (vider le cache)</span>
             <span class="text-xs font-bold">🔄</span>
           </button>
+
+          <button type="button" onclick="copyBetaBugReport()" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-ink font-semibold text-sm flex items-center justify-between gap-2">
+            <span>📋 Copier le rapport de bug</span>
+            <span id="demo-errors-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-ok">0 err.</span>
+          </button>
+
+          <div id="demo-bug-fallback" class="hidden space-y-1.5">
+            <textarea id="demo-bug-text" rows="5" readonly class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] text-ink"></textarea>
+            <p class="text-[11px] text-muted">Copie automatique bloquée : sélectionnez le texte ci-dessus pour l'envoyer par SMS ou WhatsApp.</p>
+          </div>
 
           <button type="button" onclick="closeModal('modal-demo'); openGregModal();" class="w-full py-3 px-4 rounded-xl bg-amber-50 border border-sign text-ink font-bold text-sm flex items-center justify-between">
             <span>Modération Greg (signalements)</span>
@@ -675,9 +688,12 @@
 
   <script>
     /* =========================================================
-       1. ÉTAT GLOBAL & STOCKAGE LOCAL
+       1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
+    const APP_VERSION = 'v20';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
+    const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
+    const MAX_ERROR_LOG = 15;
 
     const DEFAULT_STATE = {
       loggedIn: false,
@@ -760,6 +776,100 @@
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
+
+    function getErrorLog() {
+      try {
+        const raw = localStorage.getItem(ERROR_LOG_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordAppError(kind, msg, src) {
+      try {
+        const list = getErrorLog();
+        const day = (activeGuide && Array.isArray(activeGuide.days) && activeGuide.days[state.dayIndex])
+          ? activeGuide.days[state.dayIndex].code
+          : '-';
+        list.unshift({
+          at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          kind: String(kind || 'error'),
+          msg: String(msg || 'Erreur inconnue').slice(0, 180),
+          src: String(src || '').slice(0, 80),
+          ctx: `${(activeGuide && activeGuide.id) || state.activeGuideId || '-'}/${day}/${state.activeTab || '-'}`
+        });
+        if (list.length > MAX_ERROR_LOG) list.length = MAX_ERROR_LOG;
+        localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(list));
+        updateErrorsBadge();
+      } catch (e) {}
+    }
+
+    function updateErrorsBadge() {
+      const verEl = document.getElementById('demo-app-version');
+      if (verEl) verEl.textContent = APP_VERSION;
+      const pill = document.getElementById('demo-errors-pill');
+      if (!pill) return;
+      const n = getErrorLog().length;
+      pill.textContent = `${n} err.`;
+      pill.className = n > 0
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-ok';
+    }
+
+    function buildBetaBugReport() {
+      const ua = navigator.userAgent || '';
+      const os = /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : (/Android/i.test(ua) ? 'Android' : 'Autre');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const day = getActiveDay();
+      const errs = getErrorLog();
+      const errLines = errs.length
+        ? errs.map((e, i) => `  ${i + 1}. [${e.at}] (${e.kind} · ${e.ctx}) ${e.msg}${e.src ? ' @ ' + e.src : ''}`).join('\n')
+        : '  Aucune erreur enregistrée.';
+
+      return [
+        `=== Rapport Bêta — Les Apprentis Voyageurs ===`,
+        `Version : ${APP_VERSION} | Date : ${new Date().toLocaleString('fr-FR')}`,
+        `Appareil : ${os} | Mode : ${isStandalone ? 'PWA installée' : 'Navigateur'} | Écran : ${window.innerWidth}x${window.innerHeight}`,
+        `Réseau : ${navigator.onLine ? 'En ligne' : 'Hors-ligne'} (simulé: ${state.offline ? 'oui' : 'non'}) | Nuit : ${state.darkUI ? 'oui' : 'non'}`,
+        `Contexte : Guide=${(activeGuide && activeGuide.id) || state.activeGuideId || '-'} | Jour=${day ? day.code : '-'} | Vue=${state.ridingMode ? 'Carte' : 'Fiche (' + state.activeTab + ')'} | Carte=${state.mapScope}`,
+        `Erreurs (${errs.length}) :`,
+        errLines
+      ].join('\n');
+    }
+
+    async function copyBetaBugReport() {
+      const report = buildBetaBugReport();
+      const fallbackBox = document.getElementById('demo-bug-fallback');
+      const fallbackArea = document.getElementById('demo-bug-text');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(report);
+          if (fallbackBox) fallbackBox.classList.add('hidden');
+          showToast('Rapport de bug copié ! Collez-le dans WhatsApp ou SMS.');
+          return;
+        }
+      } catch (e) {}
+
+      if (fallbackBox && fallbackArea) {
+        fallbackArea.value = report;
+        fallbackBox.classList.remove('hidden');
+        fallbackArea.focus();
+        fallbackArea.select();
+        showToast('Sélectionnez et copiez le texte affiché ci-dessous.');
+      }
+    }
+
+    window.addEventListener('error', (ev) => {
+      const loc = ev.filename ? `${ev.filename.split('/').pop()}:${ev.lineno || 0}` : '';
+      recordAppError('js', ev.message || 'Script error', loc);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const reason = ev.reason;
+      const msg = (reason && reason.message) ? reason.message : String(reason || 'Promise rejected');
+      recordAppError('promise', msg, '');
+    });
 
     function saveLocal() {
       try {
@@ -1192,7 +1302,10 @@
     }
 
     async function resetDemoData() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ERROR_LOG_KEY);
+      } catch (e) {}
       await idbClearGuides();
       checkedGuidesThisSession.clear();
       precacheDoneThisSession = false;
@@ -2420,6 +2533,9 @@ ${trkBlock}
     function openDemoModal() {
       updateNetworkBadges();
       updateReportsCount();
+      updateErrorsBadge();
+      const fb = document.getElementById('demo-bug-fallback');
+      if (fb) fb.classList.add('hidden');
       document.getElementById('modal-demo').classList.remove('hidden');
     }
 
