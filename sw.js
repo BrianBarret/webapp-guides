@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lav-pwa-v21';
+const CACHE_NAME = 'lav-pwa-v22';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const APP_ASSETS = [
   './icons/icon-192.png',
   './vendor/leaflet/leaflet.min.css',
   './vendor/leaflet/leaflet.min.js',
+  './vendor/offline-map.json',
   './guides/rga/guide.json',
   './guides/vercors/guide.json',
   './guides/cevennes/guide.json'

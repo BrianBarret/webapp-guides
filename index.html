@@ -258,8 +258,43 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Carte Leaflet */
-    #rga-map { width: 100%; height: 100%; background: #dbe5ee; z-index: 1; }
+    /* Carte Leaflet + Fond vectoriel hors-ligne */
+    #rga-map { width: 100%; height: 100%; background: #D8E7F2; z-index: 1; }
+    html.dark-ui #rga-map { background: #16222B; }
+    .offline-city-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      text-shadow: -1px -1px 0 #FAF8F0, 1px -1px 0 #FAF8F0, -1px 1px 0 #FAF8F0, 1px 1px 0 #FAF8F0, 0 0 3px #FAF8F0;
+    }
+    .offline-city-dot::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #475569;
+      border: 1px solid #FFFFFF;
+      flex-shrink: 0;
+    }
+    .offline-city-major {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+    html.dark-ui .offline-city-dot {
+      color: #E2E8F0;
+      text-shadow: -1px -1px 0 #1E2722, 1px -1px 0 #1E2722, -1px 1px 0 #1E2722, 1px 1px 0 #1E2722;
+    }
+    html.dark-ui .offline-city-dot::before {
+      background: #CBD5E1;
+      border-color: #0F172A;
+    }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.7; }
     .custom-pin {
       display: flex; align-items: center; justify-content: center;
@@ -580,7 +615,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils Démo &amp; PWA</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v21</span>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v22</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -690,7 +725,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v21';
+    const APP_VERSION = 'v22';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -729,6 +764,11 @@
     let leafletLoaded = false;
     let mapInstance = null;
     let mapLayerGroup = null;
+    let esriTileLayer = null;
+    let offlineVectorGroup = null;
+    let offlineLabelsGroup = null;
+    let offlineMapData = null;
+    let offlineMapLoading = false;
     let lastDrawnMapKey = null;
     let mapResizeTimer = null;
     let lastRenderedActiveStepIdx = -1;
@@ -1206,6 +1246,7 @@
       state.darkUI = !state.darkUI;
       saveLocal();
       applyPreferences();
+      renderOfflineVectorBase();
       showToast(state.darkUI ? 'Mode Nuit activé' : 'Mode Jour activé');
     }
 
@@ -1256,7 +1297,10 @@
       state.offline = !state.offline;
       saveLocal();
       updateNetworkBadges();
-      showToast(state.offline ? 'Mode hors-ligne simulé : tout reste consultable !' : 'Réseau rétabli');
+      if (esriTileLayer) {
+        esriTileLayer.setOpacity(state.offline ? 0 : 1);
+      }
+      showToast(state.offline ? 'Mode hors-ligne simulé (fond vectoriel actif) !' : 'Réseau rétabli');
     }
 
     function showScreen(name) {
@@ -2361,14 +2405,124 @@
       if (mapInstance || !window.L) return;
       try {
         mapInstance = L.map('rga-map', { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([45.8, 6.6], 9);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+
+        // Panes dédiés SOUS tilePane (z-index 200) pour le fond vectoriel hors-ligne
+        const vecPane = mapInstance.createPane('offlineBase');
+        vecPane.style.zIndex = 150;
+        vecPane.style.pointerEvents = 'none';
+        const lblPane = mapInstance.createPane('offlineLabels');
+        lblPane.style.zIndex = 160;
+        lblPane.style.pointerEvents = 'none';
+
+        const vecRenderer = L.canvas({ pane: 'offlineBase', padding: 0.4 });
+        offlineVectorGroup = L.layerGroup([], { pane: 'offlineBase' }).addTo(mapInstance);
+        offlineVectorGroup._vecRenderer = vecRenderer;
+        offlineLabelsGroup = L.layerGroup().addTo(mapInstance);
+
+        esriTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 17,
+          opacity: state.offline ? 0 : 1,
           attribution: 'Esri Topo'
         }).addTo(mapInstance);
+
         mapLayerGroup = L.layerGroup().addTo(mapInstance);
+        mapInstance.on('zoomend', renderOfflineCityLabels);
+        ensureOfflineVectorBase();
       } catch (e) {
         /* Repli silencieux si hors-ligne */
       }
+    }
+
+    function ensureOfflineVectorBase() {
+      if (offlineMapData) {
+        renderOfflineVectorBase();
+        return;
+      }
+      if (offlineMapLoading) return;
+      offlineMapLoading = true;
+      fetch('./vendor/offline-map.json')
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          offlineMapLoading = false;
+          if (!data) return;
+          offlineMapData = data;
+          renderOfflineVectorBase();
+        })
+        .catch(() => {
+          offlineMapLoading = false;
+        });
+    }
+
+    function renderOfflineVectorBase() {
+      if (!mapInstance || !offlineVectorGroup || !offlineMapData || !window.L) return;
+      offlineVectorGroup.clearLayers();
+      const renderer = offlineVectorGroup._vecRenderer;
+      const dark = !!state.darkUI;
+
+      const landFill = dark ? '#202923' : '#F4F1E8';
+      const landStroke = dark ? '#38463D' : '#C5C0B0';
+      const deptStroke = dark ? '#2E3A33' : '#DFDACE';
+      const riverColor = dark ? '#2C4B63' : '#A9CBE4';
+
+      (offlineMapData.land || []).forEach(ring => {
+        L.polygon(ring, {
+          renderer,
+          pane: 'offlineBase',
+          color: landStroke,
+          weight: 1,
+          fillColor: landFill,
+          fillOpacity: 1,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
+      (offlineMapData.depts || []).forEach(ring => {
+        L.polygon(ring, {
+          renderer,
+          pane: 'offlineBase',
+          color: deptStroke,
+          weight: 0.9,
+          fill: false,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
+      (offlineMapData.rivers || []).forEach(line => {
+        L.polyline(line, {
+          renderer,
+          pane: 'offlineBase',
+          color: riverColor,
+          weight: 1.6,
+          opacity: 0.9,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
+      renderOfflineCityLabels();
+    }
+
+    function renderOfflineCityLabels() {
+      if (!mapInstance || !offlineLabelsGroup || !offlineMapData || !window.L) return;
+      offlineLabelsGroup.clearLayers();
+      const z = mapInstance.getZoom();
+      const maxRank = z <= 6 ? 3 : (z === 7 ? 5 : 9);
+
+      (offlineMapData.cities || []).forEach(([lat, lng, name, rank]) => {
+        if (rank > maxRank) return;
+        const isMajor = rank <= 4;
+        const icon = L.divIcon({
+          className: '',
+          html: `<span class="offline-city-dot ${isMajor ? 'offline-city-major' : ''}">${escHtml(name)}</span>`,
+          iconSize: null,
+          iconAnchor: [3, 6]
+        });
+        L.marker([lat, lng], {
+          icon,
+          pane: 'offlineLabels',
+          interactive: false,
+          keyboard: false
+        }).addTo(offlineLabelsGroup);
+      });
     }
 
     function drawDayOnMap(forceRedraw = false) {
