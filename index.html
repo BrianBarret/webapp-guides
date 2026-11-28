@@ -87,7 +87,6 @@
     html.large-ui .tab-btn { min-height: 66px !important; }
     html.large-ui .touch-pill { min-height: 44px !important; padding-left: 14px !important; padding-right: 14px !important; }
     html.large-ui .sheet-open { height: 78% !important; }
-    html.large-ui .sheet-riding { height: 32% !important; }
 
     /* =========================================================
        MODE SOMBRE / NUIT (☾) — PALETTE ASPHALTE, OCRE & BRIQUE GREG
@@ -143,7 +142,7 @@
       transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
     }
     .sheet-open { height: 72%; }
-    .sheet-riding { height: 26%; min-height: 184px; }
+    .sheet-riding { height: auto; }
 
     /* Bouton DMD2 remonté pour Android */
     .dmd-footer {
@@ -436,8 +435,8 @@
         </div>
 
         <!-- VUE CARTE (INFOS REPLIÉES) : 4 accès rapides (Repas, Nuit, Carburant, Étapes) + DMD2 -->
-        <div id="panel-riding" class="hidden flex-1 flex flex-col justify-between px-3.5 pb-5 pt-0.5">
-          <div class="grid grid-cols-4 gap-2 my-1">
+        <div id="panel-riding" class="hidden flex flex-col gap-2.5 px-3.5 pt-0.5" style="padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));">
+          <div class="grid grid-cols-4 gap-2">
             <button type="button" onclick="openTabFromRiding('resto')" class="py-2.5 px-1 rounded-2xl bg-sign text-ink font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v7a2 2 0 0 1-4 0V3m2 0v18m10-18v8a2 2 0 0 0 2 2h1V3h-1a2 2 0 0 0-2 2zm3 8v8"/></svg>
               <span>Repas</span>
@@ -456,7 +455,7 @@
             </button>
           </div>
 
-          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="w-full py-3 px-4 rounded-2xl bg-ink text-white font-bold text-xs shadow-sm active:scale-[0.99] transition mt-2">
+          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="w-full py-3 px-4 rounded-2xl bg-ink text-white font-bold text-xs shadow-sm active:scale-[0.99] transition">
             Envoyer ma trace J1 + POI vers DMD2
           </button>
         </div>
@@ -1869,7 +1868,7 @@
 
       const scope = state.mapScope === 'all' ? 'all' : 'day';
       const padTop = scope === 'all' ? 148 : 118;
-      const padBottom = state.ridingMode ? 200 : 340;
+      const padBottom = state.ridingMode ? 155 : 340;
       const boundsPts = [];
 
       if (scope === 'all') {
