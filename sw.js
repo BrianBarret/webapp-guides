@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lav-pwa-v15';
+const CACHE_NAME = 'lav-pwa-v16';
 const APP_ASSETS = [
   './',
   './index.html',

@@ -79,22 +79,17 @@
     }
 
     /* =========================================================
-       MODE GRAND CONFORT (A+) — LISIBILITÉ & GROS DOIGTS
+       TYPOGRAPHIE CONFORTABLE CALIBRÉE PAR DÉFAUT (LISIBLE EN EXTÉRIEUR)
        ========================================================= */
-    html.large-ui body { font-size: 16px; }
-    html.large-ui .text-\[10px\],
-    html.large-ui .text-\[11px\] { font-size: 13px !important; line-height: 1.35 !important; }
-    html.large-ui .text-xs { font-size: 15px !important; line-height: 1.42 !important; }
-    html.large-ui .text-sm { font-size: 16.5px !important; line-height: 1.45 !important; }
-    html.large-ui .text-base { font-size: 18px !important; line-height: 1.4 !important; }
-    html.large-ui .text-lg { font-size: 20px !important; line-height: 1.3 !important; }
-    html.large-ui .text-xl { font-size: 22px !important; line-height: 1.25 !important; }
-    html.large-ui .text-muted { color: #475569 !important; }
-    html.large-ui .phone-btn { width: 52px !important; height: 52px !important; }
-    html.large-ui .day-pill { min-height: 44px !important; padding-left: 14px !important; padding-right: 14px !important; }
-    html.large-ui .tab-btn { min-height: 66px !important; }
-    html.large-ui .touch-pill { min-height: 44px !important; padding-left: 14px !important; padding-right: 14px !important; }
-    html.large-ui .sheet-open { height: 78% !important; }
+    .text-\[10px\] { font-size: 11.5px !important; line-height: 1.32 !important; }
+    .text-\[11px\] { font-size: 12.5px !important; line-height: 1.36 !important; }
+    .text-xs { font-size: 13.5px !important; line-height: 1.4 !important; }
+    .text-sm { font-size: 15px !important; line-height: 1.45 !important; }
+    .text-base { font-size: 17px !important; line-height: 1.4 !important; }
+    .text-lg { font-size: 19px !important; line-height: 1.3 !important; }
+    .text-xl { font-size: 21px !important; line-height: 1.25 !important; }
+    .tab-btn { min-height: 60px; }
+    .touch-pill { min-height: 38px; }
 
     /* =========================================================
        MODE SOMBRE / NUIT (☾) — PALETTE ASPHALTE, OCRE & BRIQUE GREG
@@ -150,8 +145,8 @@
     .reader-sheet {
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s ease;
     }
-    .sheet-open { height: 74%; transform: translateY(0%); }
-    .sheet-closed { height: 74%; transform: translateY(105%); pointer-events: none; }
+    .sheet-open { height: 75%; transform: translateY(0%); }
+    .sheet-closed { height: 75%; transform: translateY(105%); pointer-events: none; }
 
     /* Animation vague émeraude douce et lisible en plein jour */
     @keyframes lavEmeraldSweep {
@@ -321,7 +316,6 @@
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-semibold text-muted">Compagnon Moto PWA</span>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink">A+</button>
           <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Mode nuit">☾</button>
         </div>
       </div>
@@ -381,7 +375,6 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">A+</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
           </div>
@@ -418,7 +411,6 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">A+</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
           </div>
         </div>
@@ -461,7 +453,6 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">A+</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
           </div>
@@ -483,11 +474,11 @@
       <!-- Carte Leaflet 100 % plein fond -->
       <div id="rga-map"></div>
 
-      <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip -->
-      <div class="absolute left-2.5 right-2.5 z-[450] space-y-1.5 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
+      <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip (au-dessus du tiroir) -->
+      <div class="absolute left-2.5 right-2.5 z-[520] space-y-1.5 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
         <!-- Pilule 1 ligne : Retour choix jour + Badge jour figé + Titre/Sous-titre + Réglages ⚙ -->
         <div class="bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/90 px-2 py-1.5 pointer-events-auto flex items-center gap-2">
-          <button type="button" onclick="showScreen('guide-days')" aria-label="Changer de journée" class="w-9 h-9 rounded-full bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-base active:scale-95">
+          <button type="button" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" class="w-9 h-9 rounded-full bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-base active:scale-95">
             ←
           </button>
           <span id="reader-day-badge" class="px-2.5 py-1 rounded-full text-white text-xs font-extrabold shrink-0" style="background:#1D6FD8">J1</span>
@@ -495,13 +486,13 @@
             <h2 id="reader-title" class="font-display font-extrabold text-xs text-ink truncate leading-tight">Chargement…</h2>
             <p id="reader-subtitle" class="text-[11px] text-muted truncate leading-tight">—</p>
           </div>
-          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-9 h-9 rounded-full bg-slate-100 text-ink text-sm font-bold flex items-center justify-center shrink-0 active:scale-95" title="A+, Mode nuit, Plein écran, Démo">
+          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-9 h-9 rounded-full bg-slate-100 text-ink text-sm font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Démo">
             ⚙
           </button>
         </div>
 
-        <!-- Switch centré Jour Jx / Tout le trip + légende couleurs non cliquable -->
-        <div class="flex items-center justify-center gap-1.5 flex-wrap pointer-events-auto">
+        <!-- Switch centré Jour Jx / Tout le trip + légende couleurs non cliquable (masqué quand la fiche est ouverte) -->
+        <div id="reader-map-scope-row" class="flex items-center justify-center gap-1.5 flex-wrap pointer-events-auto">
           <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200/90 p-0.5 rounded-full shadow-sm">
             <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm">
               Jour J1
@@ -513,7 +504,7 @@
           <div id="map-legend" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pointer-events-none"></div>
         </div>
 
-        <!-- Popover Réglages ⚙ (regroupe Hors-ligne, A+, Nuit, Plein écran, Démo) -->
+        <!-- Popover Réglages ⚙ (regroupe Hors-ligne, Nuit, Plein écran, Démo) -->
         <div id="reader-settings-pop" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-xl space-y-2.5 pointer-events-auto max-w-[260px] ml-auto">
           <div class="flex items-center justify-between gap-2">
             <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[11px] font-bold">
@@ -522,10 +513,9 @@
             <button type="button" onclick="toggleReaderSettings(false)" class="w-7 h-7 rounded-full bg-slate-100 text-ink text-xs font-bold flex items-center justify-center">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="toggleLargeUI()" class="btn-a-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">A+</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
             <button type="button" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
-            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
+            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="col-span-2 py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
           </div>
         </div>
       </div>
@@ -713,7 +703,6 @@
     const DEFAULT_STATE = {
       loggedIn: false,
       offline: false,
-      largeUI: false,
       darkUI: false,
       ridingMode: true,
       mapScope: 'day',
@@ -1095,7 +1084,7 @@
     }
 
     function applyPreferences() {
-      document.documentElement.classList.toggle('large-ui', !!state.largeUI);
+      document.documentElement.classList.remove('large-ui');
       document.documentElement.classList.toggle('dark-ui', !!state.darkUI);
 
       const dateInput = document.getElementById('j1-start-date');
@@ -1103,24 +1092,12 @@
         dateInput.value = state.j1StartDate || '';
       }
 
-      document.querySelectorAll('.btn-a-toggle').forEach(btn => {
-        btn.textContent = state.largeUI ? 'A+ actif' : 'A+';
-        btn.classList.toggle('bg-sign', state.largeUI);
-        btn.classList.toggle('text-ink', state.largeUI);
-      });
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
         btn.textContent = state.darkUI ? '☀' : '☾';
       });
 
       updateNetworkBadges();
       updateReportsCount();
-    }
-
-    function toggleLargeUI() {
-      state.largeUI = !state.largeUI;
-      saveLocal();
-      applyPreferences();
-      showToast(state.largeUI ? 'Mode Grand confort (A+) activé' : 'Affichage normal rétabli');
     }
 
     function toggleDarkUI() {
@@ -1447,12 +1424,16 @@
       // État tiroir (Maquette 2 : ridingMode=true -> carte plein écran + dock sombre)
       const sheet = document.getElementById('reader-sheet');
       const floatingDock = document.getElementById('map-floating-controls');
+      const scopeRow = document.getElementById('reader-map-scope-row');
       if (sheet) {
         sheet.classList.toggle('sheet-closed', !!state.ridingMode);
         sheet.classList.toggle('sheet-open', !state.ridingMode);
       }
       if (floatingDock) {
         floatingDock.classList.toggle('hidden', !state.ridingMode);
+      }
+      if (scopeRow) {
+        scopeRow.classList.toggle('hidden', !state.ridingMode);
       }
 
       const TAB_THEMES = {
