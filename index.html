@@ -734,10 +734,14 @@
     let leafletLoaded = false;
     let mapInstance = null;
     let mapLayerGroup = null;
+    let lastDrawnMapKey = null;
+    let mapResizeTimer = null;
+    let lastRenderedActiveStepIdx = -1;
     let deferredInstallPrompt = null;
     let expandAllNotes = false;
     let activeGuide = null;
-    let loadedGuidesCache = {};
+    const checkedGuidesThisSession = new Set();
+    let precacheDoneThisSession = false;
 
     const DAY_COLORS = [
       '#1D6FD8', // J1 Bleu route
@@ -784,18 +788,6 @@
       } catch (e) {
         /* Stockage indisponible */
       }
-    }
-
-    function getExtrapolatedDate(dayIndex) {
-      if (!state.j1StartDate) return '';
-      const parts = String(state.j1StartDate).split('-').map(Number);
-      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return '';
-      // J1 correspond à dayIndex === 1 ; J0 correspond à dayIndex - 1 = -1 jour
-      const baseUtc = Date.UTC(parts[0], parts[1] - 1, parts[2] + (dayIndex - 1));
-      const d = new Date(baseUtc);
-      const dd = String(d.getUTCDate()).padStart(2, '0');
-      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      return `${dd}/${mm}`;
     }
 
     function setJ1StartDate(val) {
@@ -852,10 +844,15 @@
        ========================================================= */
     const IDB_NAME = 'lav_guides_offline_v1';
     const IDB_STORE = 'guides';
+    let _idbPromise = null;
 
     function openGuideDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      if (_idbPromise) return _idbPromise;
+      _idbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          _idbPromise = null;
+          return reject(new Error('No IndexedDB'));
+        }
         const req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -863,9 +860,18 @@
             db.createObjectStore(IDB_STORE, { keyPath: 'id' });
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => { db.close(); _idbPromise = null; };
+          db.onclose = () => { _idbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => {
+          _idbPromise = null;
+          reject(req.error);
+        };
       });
+      return _idbPromise;
     }
 
     async function idbGetGuide(id) {
@@ -943,52 +949,59 @@
       const meta = CATALOG_GUIDES.find(g => g.id === guideId);
       if (!meta || !meta.dataUrl) return null;
 
-      if (!forceNetwork && loadedGuidesCache[guideId]) {
-        return loadedGuidesCache[guideId];
+      // Si c'est déjà le guide actif en mémoire et qu'il a déjà été vérifié cette session
+      if (!forceNetwork && activeGuide && activeGuide.id === guideId && checkedGuidesThisSession.has(guideId)) {
+        return activeGuide;
       }
 
       const cached = await idbGetGuide(guideId);
-      if (cached) {
-        loadedGuidesCache[guideId] = cached;
-      }
-
       const canFetch = !state.offline && navigator.onLine;
+      const alreadyChecked = checkedGuidesThisSession.has(guideId);
+
       if (canFetch && (forceNetwork || !cached)) {
         try {
           const res = await fetch(meta.dataUrl, { cache: 'no-cache' });
           if (res.ok) {
             const fresh = await res.json();
-            loadedGuidesCache[guideId] = fresh;
+            checkedGuidesThisSession.add(guideId);
             await idbSaveGuide(fresh);
             return fresh;
           }
         } catch (e) {
           /* Repli sur le cache IndexedDB si hors-ligne */
         }
-      } else if (canFetch && cached) {
+      } else if (canFetch && cached && !alreadyChecked) {
+        // Vérification silencieuse en arrière-plan 1 seule fois par session et par guide
+        checkedGuidesThisSession.add(guideId);
         fetch(meta.dataUrl, { cache: 'no-cache' })
           .then(r => (r.ok ? r.json() : null))
           .then(async fresh => {
             if (!fresh) return;
             const changed = fresh.generatedAt !== cached.generatedAt;
-            loadedGuidesCache[guideId] = fresh;
-            await idbSaveGuide(fresh);
-            if (changed && activeGuide && activeGuide.id === guideId) {
-              activeGuide = fresh;
-              renderReader();
-              drawDayOnMap();
+            if (changed) {
+              await idbSaveGuide(fresh);
+              if (activeGuide && activeGuide.id === guideId) {
+                activeGuide = fresh;
+                renderReader();
+                drawDayOnMap(true);
+              }
             }
           })
-          .catch(() => {});
+          .catch(() => {
+            checkedGuidesThisSession.delete(guideId);
+          });
       }
 
       return cached || null;
     }
 
     function precacheReadyGuides() {
-      if (state.offline || !navigator.onLine) return;
-      CATALOG_GUIDES.filter(g => g.owned && g.ready && g.dataUrl).forEach(g => {
-        loadGuideData(g.id).catch(() => {});
+      if (precacheDoneThisSession || state.offline || !navigator.onLine) return;
+      precacheDoneThisSession = true;
+      CATALOG_GUIDES.filter(g => g.owned && g.ready && g.dataUrl).forEach(async g => {
+        try {
+          await loadGuideData(g.id);
+        } catch (e) {}
       });
     }
 
@@ -1202,8 +1215,11 @@
     async function resetDemoData() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       await idbClearGuides();
-      loadedGuidesCache = {};
+      checkedGuidesThisSession.clear();
+      precacheDoneThisSession = false;
       activeGuide = null;
+      lastDrawnMapKey = null;
+      lastRenderedActiveStepIdx = -1;
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       state.loggedIn = true;
       expandAllNotes = false;
@@ -1473,9 +1489,10 @@
 
       renderTabContent();
       if (mapInstance) {
-        setTimeout(() => {
-          mapInstance.invalidateSize();
-          drawDayOnMap();
+        drawDayOnMap(false);
+        clearTimeout(mapResizeTimer);
+        mapResizeTimer = setTimeout(() => {
+          if (mapInstance) mapInstance.invalidateSize({ animate: false });
         }, 260);
       }
     }
@@ -1501,19 +1518,11 @@
       state.mapScope = scope === 'all' ? 'all' : 'day';
       saveLocal();
       renderReader();
-      drawDayOnMap();
     }
 
     function selectTab(tab) {
       state.activeTab = tab;
       state.ridingMode = false;
-      toggleReaderSettings(false);
-      saveLocal();
-      renderReader();
-    }
-
-    function toggleRidingMode() {
-      state.ridingMode = !state.ridingMode;
       toggleReaderSettings(false);
       saveLocal();
       renderReader();
@@ -1819,6 +1828,7 @@
       const paceKey = getPaceKey(day.code);
       const hasCustomPace = state.timeOffsets && typeof state.timeOffsets[paceKey] === 'number';
       const activeStepIdx = computeActiveStepIndex(day, steps, paceKey);
+      lastRenderedActiveStepIdx = activeStepIdx;
 
       let lastSectionTitle = '';
       const stepsHtml = steps.map((s, sIdx) => {
@@ -1858,10 +1868,10 @@
 
         return `
           ${bannerHtml}
-          <div class="${isCurrentStep ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
+          <div data-step-idx="${sIdx}" data-can-anchor="${canAnchor ? '1' : '0'}" class="${isCurrentStep ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
             <div class="flex gap-2.5 items-start">
               ${canAnchor ? `
-                <button type="button" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
+                <button type="button" data-step-time="${sIdx}" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
                   ${escHtml(s.time || '—')}
                 </button>
               ` : `
@@ -1870,10 +1880,10 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
                   <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
-                  ${isCurrentStep
-                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
-                    : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${sIdx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted shrink-0">Je suis ici</button>` : '')
-                  }
+                  <span data-step-status="${sIdx}" class="shrink-0">${isCurrentStep
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
+                    : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${sIdx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted">Je suis ici</button>` : '')
+                  }</span>
                 </div>
                 ${metaParts.length ? `<p class="text-[11px] font-semibold text-route mt-0.5">${escHtml(metaParts.join(' · '))}</p>` : ''}
                 ${s.infos ? `<p class="text-xs text-muted mt-0.5 whitespace-pre-line">${escHtml(s.infos)}</p>` : ''}
@@ -1952,22 +1962,22 @@
             ].map(([field, label]) => `
               <div>
                 <label class="block text-[11px] font-semibold text-muted mb-1">${label}</label>
-                <input type="number" min="0" step="1" value="${b[field] || ''}" placeholder="0" onchange="updateBudgetField('${escHtml(day.code)}', '${field}', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-ink" />
+                <input type="number" min="0" step="1" value="${b[field] || ''}" placeholder="0" oninput="updateBudgetField('${escHtml(day.code)}', '${field}', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-ink" />
               </div>
             `).join('')}
           </div>
 
           <div class="flex items-center justify-between text-xs font-bold pt-1 border-t border-slate-100">
-            <span>Total ${escHtml(day.code)} : ${dayTotal} €</span>
-            ${state.budgetDuo ? `<span class="text-route">Soit ${(dayTotal / 2).toFixed(0)} € / pers.</span>` : ''}
+            <span id="budget-day-total">Total ${escHtml(day.code)} : ${dayTotal} €</span>
+            <span id="budget-day-duo" class="text-route ${state.budgetDuo ? '' : 'hidden'}">${state.budgetDuo ? `Soit ${(dayTotal / 2).toFixed(0)} € / pers.` : ''}</span>
           </div>
 
           <div class="bg-amber-50/90 border border-sign/70 rounded-xl p-3 space-y-1 text-xs">
             <div class="flex items-center justify-between font-extrabold text-ink">
               <span>Cumul road trip (${escHtml(spanLabel)})</span>
-              <span>${totals.total} € ${state.budgetDuo ? '(' + (totals.total / 2).toFixed(0) + ' €/pers.)' : ''}</span>
+              <span id="budget-global-total">${totals.total} € ${state.budgetDuo ? '(' + (totals.total / 2).toFixed(0) + ' €/pers.)' : ''}</span>
             </div>
-            <p class="text-[11px] text-muted">
+            <p id="budget-global-breakdown" class="text-[11px] text-muted">
               Nuits ${totals.hotel} € · Repas ${totals.food} € · Essence ${totals.fuel} € · Divers ${totals.other} €
               ${totals.daysFilled ? ' · Moy. ' + Math.round(totals.total / totals.daysFilled) + ' €/j' : ''}
             </p>
@@ -2098,11 +2108,70 @@
       return gb[code];
     }
 
+    function updateBudgetSummaryDOM(code) {
+      const b = getDayBudget(code);
+      const dayTotal = b.hotel + b.food + b.fuel + b.other;
+      const totals = computeGlobalBudget();
+
+      const elDay = document.getElementById('budget-day-total');
+      if (elDay) elDay.textContent = `Total ${code} : ${dayTotal} €`;
+
+      const elDuo = document.getElementById('budget-day-duo');
+      if (elDuo) {
+        elDuo.classList.toggle('hidden', !state.budgetDuo);
+        elDuo.textContent = state.budgetDuo ? `Soit ${(dayTotal / 2).toFixed(0)} € / pers.` : '';
+      }
+
+      const elGlob = document.getElementById('budget-global-total');
+      if (elGlob) {
+        elGlob.textContent = `${totals.total} € ${state.budgetDuo ? '(' + (totals.total / 2).toFixed(0) + ' €/pers.)' : ''}`;
+      }
+
+      const elBreak = document.getElementById('budget-global-breakdown');
+      if (elBreak) {
+        elBreak.textContent = `Nuits ${totals.hotel} € · Repas ${totals.food} € · Essence ${totals.fuel} € · Divers ${totals.other} €${totals.daysFilled ? ' · Moy. ' + Math.round(totals.total / totals.daysFilled) + ' €/j' : ''}`;
+      }
+    }
+
     function updateBudgetField(code, field, val) {
       const b = getDayBudget(code);
       b[field] = Math.max(0, parseFloat(val) || 0);
       saveLocal();
-      renderTabContent();
+      updateBudgetSummaryDOM(code);
+    }
+
+    function refreshActiveStepHighlight() {
+      if (document.visibilityState !== 'visible') return;
+      const rdr = document.getElementById('screen-reader');
+      if (!rdr || rdr.classList.contains('hidden') || state.ridingMode || state.activeTab !== 'etapes') return;
+      const day = getActiveDay();
+      if (!day || !day.steps) return;
+
+      const paceKey = getPaceKey(day.code);
+      const nextIdx = computeActiveStepIndex(day, day.steps, paceKey);
+      if (nextIdx === lastRenderedActiveStepIdx) return;
+
+      const applyCardState = (idx, active) => {
+        if (idx < 0) return;
+        const card = document.querySelector(`[data-step-idx="${idx}"]`);
+        if (!card) return;
+        const canAnchor = card.getAttribute('data-can-anchor') === '1';
+        card.className = `${active ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition`;
+        const timeBtn = card.querySelector(`[data-step-time="${idx}"]`);
+        if (timeBtn) {
+          timeBtn.className = `px-2 py-1 rounded-lg ${active ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95`;
+        }
+        const statusSlot = card.querySelector(`[data-step-status="${idx}"]`);
+        if (statusSlot) {
+          statusSlot.innerHTML = active
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
+            : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${idx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted">Je suis ici</button>` : '');
+        }
+      };
+
+      applyCardState(lastRenderedActiveStepIdx, false);
+      applyCardState(nextIdx, true);
+      lastRenderedActiveStepIdx = nextIdx;
     }
 
     function toggleBudgetDuo() {
@@ -2133,23 +2202,31 @@
     function ensureLeafletAndDraw() {
       if (window.L) {
         initMapIfNeeded();
-        drawDayOnMap();
+        drawDayOnMap(false);
         return;
       }
       if (leafletLoaded) return;
       leafletLoaded = true;
 
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
-      document.head.appendChild(css);
+      if (!document.getElementById('leaflet-css-local')) {
+        const css = document.createElement('link');
+        css.id = 'leaflet-css-local';
+        css.rel = 'stylesheet';
+        css.href = './vendor/leaflet/leaflet.min.css';
+        document.head.appendChild(css);
+      }
 
       const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      script.src = './vendor/leaflet/leaflet.min.js';
       script.defer = true;
       script.onload = () => {
         initMapIfNeeded();
-        drawDayOnMap();
+        drawDayOnMap(true);
+      };
+      script.onerror = () => {
+        leafletLoaded = false;
+        script.remove();
+        showToast('Impossible de charger la carte. Vérifiez votre connexion puis réessayez.');
       };
       document.head.appendChild(script);
     }
@@ -2168,14 +2245,18 @@
       }
     }
 
-    function drawDayOnMap() {
+    function drawDayOnMap(forceRedraw = false) {
       if (!mapInstance || !mapLayerGroup || !window.L) return;
-      mapLayerGroup.clearLayers();
       const days = getActiveDays();
       const day = getActiveDay();
       if (!day) return;
 
       const scope = state.mapScope === 'all' ? 'all' : 'day';
+      const mapKey = `${(activeGuide && activeGuide.id) || ''}|${state.dayIndex}|${scope}`;
+      if (!forceRedraw && mapKey === lastDrawnMapKey) return;
+      lastDrawnMapKey = mapKey;
+
+      mapLayerGroup.clearLayers();
       const padTop = scope === 'all' ? 114 : 92;
       const padBottom = state.ridingMode ? 148 : 360;
       const boundsPts = [];
@@ -2256,13 +2337,7 @@
         const dy = y - startY;
         startY = null;
         if (dy > 32 && !state.ridingMode) {
-          state.ridingMode = true;
-          saveLocal();
-          renderReader();
-        } else if (dy < -28 && state.ridingMode) {
-          state.ridingMode = false;
-          saveLocal();
-          renderReader();
+          closeReaderSheet();
         }
       };
 
@@ -2327,7 +2402,7 @@
         : '';
 
       return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Les Apprentis Voyageurs — Commande #LAV-2027-4812" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Les Apprentis Voyageurs — Compagnon Moto PWA" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${escXml(`${guideTitle} ${day.code} — ${day.route}`)}</name></metadata>
 ${wptXml}
 ${trkBlock}
@@ -2343,9 +2418,11 @@ ${trkBlock}
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
-        document.body.removeChild(a);
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 1000);
+      setTimeout(() => {
         URL.revokeObjectURL(url);
-      }, 300);
+      }, 60000);
     }
 
     function exportDayToDMD2() {
@@ -2484,7 +2561,7 @@ ${trkBlock}
         .then(r => (r.ok ? r.text() : Promise.reject()))
         .then(code => {
           triggerDownload('sw.js', code, 'application/javascript');
-          showToast('sw.js (v4 hors-ligne) téléchargé');
+          showToast('sw.js téléchargé');
         })
         .catch(() => {
           showToast('Le fichier sw.js est déjà dans votre dossier racine.');
@@ -2563,13 +2640,11 @@ ${trkBlock}
     applyPreferences();
     showScreen(state.loggedIn ? 'library' : 'login');
 
-    // Rafraîchit doucement le repère horaire toutes les 60s quand l'onglet Étapes est ouvert
-    setInterval(() => {
-      const rdr = document.getElementById('screen-reader');
-      if (rdr && !rdr.classList.contains('hidden') && !state.ridingMode && state.activeTab === 'etapes') {
-        renderTabContent();
-      }
-    }, 60000);
+    // Rafraîchit doucement le repère horaire toutes les 60s sans détruire le DOM ni interrompre la saisie
+    setInterval(refreshActiveStepHighlight, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshActiveStepHighlight();
+    });
   </script>
 </body>
 </html>

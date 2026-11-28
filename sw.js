@@ -1,19 +1,19 @@
-const CACHE_NAME = 'lav-pwa-v16';
+const CACHE_NAME = 'lav-pwa-v18';
 const APP_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './logo-greg.webp',
+  './vendor/leaflet/leaflet.min.css',
+  './vendor/leaflet/leaflet.min.js',
   './guides/rga/guide.json',
   './guides/vercors/guide.json',
   './guides/cevennes/guide.json'
 ];
 const EXTERNAL_ASSETS = [
-  'https://cdn.tailwindcss.com',
-  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'
+  'https://cdn.tailwindcss.com'
 ];
-const NET_TIMEOUT_MS = 2500;
+const HTML_NET_TIMEOUT_MS = 1500;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -43,6 +43,71 @@ self.addEventListener('activate', e => {
   );
 });
 
+async function putInCache(request, response) {
+  if (!response || (!response.ok && response.type !== 'opaque')) return;
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  } catch (e) { /* Quota ou stockage indisponible */ }
+}
+
+// 1. Cache-First : bibliothèques locales, icônes, polices, CDN statiques -> 0 ms en montagne
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  try {
+    const res = await fetch(request);
+    await putInCache(request, res);
+    return res;
+  } catch (e) {
+    return new Response('', { status: 503, statusText: 'Offline' });
+  }
+}
+
+// 2. Stale-While-Revalidate : guide.json -> instantané + mise à jour silencieuse en arrière-plan
+async function staleWhileRevalidate(request, isSameOrigin) {
+  const cached = await caches.match(request);
+  const netReq = isSameOrigin ? new Request(request, { cache: 'no-cache' }) : request;
+  const networkUpdate = fetch(netReq)
+    .then(async res => {
+      await putInCache(request, res);
+      return res;
+    })
+    .catch(() => null);
+
+  if (cached) return cached;
+  const fresh = await networkUpdate;
+  return fresh || new Response('', { status: 503, statusText: 'Offline' });
+}
+
+// 3. Network-First avec timeout court (1,5 s) : index.html -> mises à jour rapides sans bloquer en col isolé
+function networkFirstShortTimeout(request, isSameOrigin) {
+  const netReq = isSameOrigin ? new Request(request, { cache: 'no-cache' }) : request;
+  const netPromise = fetch(netReq).then(async res => {
+    await putInCache(request, res);
+    return res;
+  });
+
+  const timeoutPromise = new Promise(resolve => {
+    setTimeout(async () => {
+      const cached = await caches.match(request);
+      if (cached) resolve(cached);
+    }, HTML_NET_TIMEOUT_MS);
+  });
+
+  return Promise.race([netPromise, timeoutPromise])
+    .then(r => r || netPromise)
+    .catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (isSameOrigin && request.mode === 'navigate') {
+        const fallback = await caches.match('./index.html');
+        if (fallback) return fallback;
+      }
+      return new Response('', { status: 503, statusText: 'Offline' });
+    });
+}
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const reqUrl = new URL(e.request.url);
@@ -50,40 +115,34 @@ self.addEventListener('fetch', e => {
   // Ne jamais mettre en cache les appels API WordPress/WooCommerce
   if (reqUrl.pathname.includes('/wp-json/')) return;
 
-  // Tuiles carte Esri : réseau seul
+  // Tuiles carte Esri : réseau seul (hors-ligne assumé)
   if (reqUrl.hostname.includes('arcgisonline.com')) return;
 
   const isSameOrigin = reqUrl.origin === self.location.origin;
+  const path = reqUrl.pathname;
 
-  // Pour les fichiers locaux (index.html, guide.json...), contourner le cache HTTP navigateur (max-age GitHub Pages)
-  const netReq = isSameOrigin ? new Request(e.request, { cache: 'no-cache' }) : e.request;
+  // Bibliothèques locales, images, manifeste, polices et CDN -> Cache-First (instantané)
+  const isImmutableAsset =
+    path.includes('/vendor/') ||
+    path.endsWith('.webp') ||
+    path.endsWith('.png') ||
+    path.endsWith('.svg') ||
+    path.endsWith('manifest.json') ||
+    reqUrl.hostname === 'cdn.tailwindcss.com' ||
+    reqUrl.hostname.endsWith('fonts.googleapis.com') ||
+    reqUrl.hostname.endsWith('fonts.gstatic.com');
 
-  const netPromise = fetch(netReq)
-    .then(res => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
-      }
-      return res;
-    });
+  if (isImmutableAsset) {
+    e.respondWith(cacheFirst(e.request));
+    return;
+  }
 
-  const timeoutPromise = new Promise(resolve => {
-    setTimeout(async () => {
-      const cached = await caches.match(e.request);
-      if (cached) resolve(cached);
-    }, NET_TIMEOUT_MS);
-  });
+  // Guides JSON -> Stale-While-Revalidate (immédiat depuis le cache + vérif en fond)
+  if (isSameOrigin && path.endsWith('/guide.json')) {
+    e.respondWith(staleWhileRevalidate(e.request, true));
+    return;
+  }
 
-  e.respondWith(
-    Promise.race([netPromise, timeoutPromise])
-      .then(r => r || netPromise)
-      .catch(async () => {
-        const cached = await caches.match(e.request);
-        if (cached) return cached;
-        if (isSameOrigin && e.request.mode === 'navigate') {
-          return caches.match('./index.html');
-        }
-        return new Response('', { status: 503, statusText: 'Offline' });
-      })
-  );
+  // Document principal (index.html / navigation) -> Network-First avec timeout 1,5 s
+  e.respondWith(networkFirstShortTimeout(e.request, isSameOrigin));
 });
