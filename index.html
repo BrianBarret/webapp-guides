@@ -1010,7 +1010,7 @@
     const CATALOG_GUIDES = [
       { id: 'vercors', wcId: 15901, title: 'Le Vercors sur un weekend (v2)', region: 'france', days: '2 jours (+J0/J3)', km: '504 km', price: 'Offert', owned: true, ready: true, dataUrl: './guides/vercors/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-vercors-sur-un-weekend/' },
       { id: 'rga', wcId: 6440, title: 'La RGA Aller-Retour (v2027-1)', region: 'france', days: '6 jours (+J0/J7)', km: '1 477 km', price: '49,90 €', owned: true, ready: true, dataUrl: './guides/rga/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/la-rga-a-moto-road-trip-de-6-jours-dans-les-alpes/' },
-      { id: 'ardeche', wcId: 5313, title: 'Ardèche : 42 cols sur 3 jours', region: 'france', days: '3 jours', km: '750 km', price: '29,90 €', owned: true, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-moto-ardeche-3-jours/' },
+      { id: 'ardeche', wcId: 5313, title: 'Ardèche : 42 cols sur 3 jours', region: 'france', days: '3 jours', km: '750 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-moto-ardeche-3-jours/' },
       { id: 'cevennes', wcId: 10497, title: 'Le meilleur des Cévennes (v2)', region: 'france', days: '3 jours (+J0/J4)', km: '779 km', price: '29,90 €', owned: true, ready: true, dataUrl: './guides/cevennes/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-meilleur-des-cevennes-a-moto/' },
       { id: 'auvergne', wcId: 17156, title: 'Auvergne sur 3 jours (+Livradois)', region: 'france', days: '3 jours', km: '~800 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-en-auvergne-sur-3-jours-a-moto/' },
       { id: 'drome', wcId: 3644, title: 'Cols de la Drôme', region: 'france', days: '4 jours', km: '~950 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/roadtrip-moto-cols-drome/' },
@@ -1504,7 +1504,8 @@
       state.loggedIn = true;
       saveLocal();
       showScreen('library');
-      showToast('Bienvenue ! Vos 4 guides sont synchronisés.');
+      const ownedCount = CATALOG_GUIDES.filter(g => g.owned).length;
+      showToast(`Bienvenue ! Vos ${ownedCount} guides sont synchronisés.`);
     }
 
     function logoutDemo() {
@@ -1544,12 +1545,11 @@
 
       const list = document.getElementById('library-list');
       list.innerHTML = owned.map(g => `
-        <article class="bg-white rounded-2xl p-4 border ${g.ready ? 'border-sign shadow-sm' : 'border-slate-200'} space-y-3">
+        <article class="bg-white rounded-2xl p-4 border border-sign shadow-sm space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-ok border border-emerald-200">Prêt hors-ligne</span>
-                ${g.ready ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-sign">Guide JSON + GPX réels</span>' : ''}
               </div>
               <h3 class="font-display font-extrabold text-base text-ink leading-snug">${escHtml(g.title)}</h3>
               <p class="text-xs text-muted mt-0.5">${escHtml(g.days)} · ${escHtml(g.km)} · 100 % route</p>
@@ -1557,8 +1557,8 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="${g.ready ? `openGuide('${escHtml(g.id)}')` : "showToast('Ouvrez un guide disponible (Vercors, RGA ou Cévennes) pour tester le lecteur complet.')"}" class="w-full py-3 px-3 rounded-xl ${g.ready ? 'bg-ink text-white' : 'bg-slate-100 text-ink'} font-bold text-xs active:scale-[0.99]">
-              ${g.ready ? 'Ouvrir mon guide →' : 'Aperçu bientôt relié'}
+            <button type="button" onclick="openGuide('${escHtml(g.id)}')" class="w-full py-3 px-3 rounded-xl bg-ink text-white font-bold text-xs active:scale-[0.99]">
+              Ouvrir mon guide →
             </button>
           </div>
         </article>
@@ -1604,7 +1604,7 @@
             <p class="text-xs font-extrabold text-amber-700 mt-0.5">${escHtml(g.price)}</p>
           </div>
           ${g.owned
-            ? `<button type="button" onclick="${g.ready ? `openGuide('${escHtml(g.id)}')` : "showScreen('library')"}" class="px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0">Ouvrir</button>`
+            ? `<button type="button" onclick="openGuide('${escHtml(g.id)}')" class="px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0">Ouvrir</button>`
             : `<a href="${escHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-sign text-ink text-xs font-extrabold shrink-0 text-center">Voir sur ma boutique ↗</a>`
           }
         </article>
