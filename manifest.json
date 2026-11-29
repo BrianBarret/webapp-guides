@@ -2,7 +2,7 @@
   "id": "./",
   "scope": "./",
   "name": "Les Apprentis Voyageurs — Guides Moto",
-  "short_name": "Apprentis Moto",
+  "short_name": "Les Apprentis Voyageurs",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#182026",
