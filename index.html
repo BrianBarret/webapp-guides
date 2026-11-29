@@ -663,7 +663,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils Démo &amp; PWA</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v22</span>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v37</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -671,11 +671,6 @@
         <div class="space-y-2">
           <button type="button" id="btn-pwa-install" onclick="triggerPWAInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-sign text-ink font-bold text-sm">
             📲 Installer l'application sur l'écran d'accueil
-          </button>
-
-          <button type="button" onclick="toggleOfflineMode()" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-ink font-semibold text-sm flex items-center justify-between">
-            <span>Simuler perte de réseau (col isolé)</span>
-            <span id="demo-offline-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-ok">En ligne</span>
           </button>
 
           <button type="button" onclick="toggleFullscreen(); closeModal('modal-demo');" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-ink font-semibold text-sm flex items-center justify-between">
@@ -696,26 +691,6 @@
           <div id="demo-bug-fallback" class="hidden space-y-1.5">
             <textarea id="demo-bug-text" rows="5" readonly class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] text-ink"></textarea>
             <p class="text-[11px] text-muted">Copie automatique bloquée : sélectionnez le texte ci-dessus pour l'envoyer par SMS ou WhatsApp.</p>
-          </div>
-
-          <button type="button" onclick="closeModal('modal-demo'); openGregModal();" class="w-full py-3 px-4 rounded-xl bg-amber-50 border border-sign text-ink font-bold text-sm flex items-center justify-between">
-            <span>Modération Greg (signalements)</span>
-            <span id="demo-reports-count" class="px-2 py-0.5 rounded-full bg-sign text-ink text-xs font-extrabold">1</span>
-          </button>
-        </div>
-
-        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
-          <p class="text-xs font-bold text-ink">Fichiers PWA pour GitHub Pages</p>
-          <p class="text-[11px] text-muted">
-            Déposez ces 2 fichiers dans le même dossier que <code>index.html</code> et <code>logo-greg.webp</code> pour activer l'installation sans barre d'adresse et le mode avion.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="downloadManifestFile()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink">
-              ↓ manifest.json
-            </button>
-            <button type="button" onclick="downloadSwFile()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink">
-              ↓ sw.js
-            </button>
           </div>
         </div>
 
@@ -765,22 +740,6 @@
       </div>
     </div>
 
-    <div id="modal-greg" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-end sm:items-center justify-center p-3">
-      <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl max-h-[85dvh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <img src="./icons/logo-app.webp" alt="Greg" class="w-9 h-9 rounded-full object-contain border border-sign" onerror="this.style.display='none';" />
-            <div>
-              <h3 class="font-display font-extrabold text-base text-ink leading-tight">Espace Modération Greg</h3>
-              <p class="text-[11px] text-muted">Validation en 1 clic pour tous les guides</p>
-            </div>
-          </div>
-          <button type="button" onclick="closeModal('modal-greg')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold">✕</button>
-        </div>
-        <div id="greg-reports-list" class="space-y-2.5"></div>
-      </div>
-    </div>
-
     <!-- Toast discret -->
     <div id="app-banner" class="hidden fixed top-0 left-0 right-0 z-[998] bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 flex items-center gap-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 8px)"></div>
 <div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-24 left-1/2 -translate-x-1/2 z-[999] bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90%] text-center"></div>
@@ -790,7 +749,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v22';
+    const APP_VERSION = 'v37';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -3156,83 +3115,9 @@ ${trkBlock}
       if (el) el.textContent = n;
     }
 
-    function openGregModal() {
-      const list = document.getElementById('greg-reports-list');
-      if (!state.reports.length) {
-        list.innerHTML = '<p class="text-xs text-muted text-center py-4">Aucun signalement en attente.</p>';
-      } else {
-        list.innerHTML = state.reports.map(r => `
-          <div class="rounded-2xl border border-slate-200 p-3 space-y-2 bg-slate-50">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-ink">${escHtml(r.day)} · ${escHtml(r.place)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'approved' ? 'bg-emerald-100 text-ok' : 'bg-amber-100 text-amber-800'}">
-                ${r.status === 'approved' ? 'Publié' : 'En attente'}
-              </span>
-            </div>
-            <p class="text-xs text-ink">${escHtml(r.note)}</p>
-            ${r.status === 'pending' ? `
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="moderateReport('${escHtml(r.id)}', true)" class="py-2 rounded-xl bg-ok text-white text-xs font-bold">✓ Approuver</button>
-                <button type="button" onclick="moderateReport('${escHtml(r.id)}', false)" class="py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold">Ignorer</button>
-              </div>
-            ` : ''}
-          </div>
-        `).join('');
-      }
-      document.getElementById('modal-greg').classList.remove('hidden');
-    }
-
-    function moderateReport(id, approve) {
-      const rep = state.reports.find(r => r.id === id);
-      if (!rep) return;
-      if (approve) {
-        rep.status = 'approved';
-        state.approvedNotes[rep.place] = rep.note;
-        showToast('Validé par mes soins ! Fiche mise à jour.');
-      } else {
-        state.reports = state.reports.filter(r => r.id !== id);
-      }
-      saveLocal();
-      updateReportsCount();
-      openGregModal();
-      renderTabContent();
-    }
-
     /* =========================================================
-       11. FICHIERS PWA (MANIFEST.JSON + SW.JS) & INSTALLATION
+       11. INSTALLATION PWA
        ========================================================= */
-    function downloadManifestFile() {
-      const manifest = {
-        id: './',
-        scope: './',
-        name: 'Les Apprentis Voyageurs — Guides Moto',
-        short_name: 'Apprentis Moto',
-        start_url: './index.html',
-        display: 'standalone',
-        background_color: '#182026',
-        theme_color: '#182026',
-        orientation: 'portrait',
-        icons: [
-          { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-        ]
-      };
-      triggerDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/json');
-      showToast('manifest.json téléchargé');
-    }
-
-    function downloadSwFile() {
-      fetch('./sw.js')
-        .then(r => (r.ok ? r.text() : Promise.reject()))
-        .then(code => {
-          triggerDownload('sw.js', code, 'application/javascript');
-          showToast('sw.js téléchargé');
-        })
-        .catch(() => {
-          showToast('Le fichier sw.js est déjà dans votre dossier racine.');
-        });
-    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
