@@ -130,12 +130,12 @@
     /* Animation vague émeraude douce et lisible en plein jour */
     @keyframes lavEmeraldSweep {
       0%   { transform: translateX(-100%); }
-      65%  { transform: translateX(100%); }
+      75%  { transform: translateX(100%); }
       100% { transform: translateX(100%); }
     }
     @keyframes lavEmeraldBorderPulse {
       0%, 100% { box-shadow: 0 2px 10px rgba(16, 185, 129, 0.14); }
-      50%      { box-shadow: 0 4px 18px rgba(5, 150, 105, 0.30); }
+      50%      { box-shadow: 0 4px 18px rgba(5, 150, 105, 0.28); }
     }
     .step-active-wave {
       position: relative;
@@ -143,7 +143,7 @@
       background: #FFFFFF !important;
       border: 1.5px solid #10B981 !important;
       border-left: 5px solid #059669 !important;
-      animation: lavEmeraldBorderPulse 2.8s ease-in-out infinite;
+      animation: lavEmeraldBorderPulse 6.5s ease-in-out infinite;
     }
     .step-active-wave > * {
       position: relative;
@@ -167,7 +167,7 @@
       pointer-events: none;
       z-index: 0;
       transform: translateX(-100%);
-      animation: lavEmeraldSweep 2.8s ease-in-out infinite;
+      animation: lavEmeraldSweep 6.5s ease-in-out infinite;
     }
     html.dark-ui .step-active-wave {
       background: #17231D !important;
@@ -718,7 +718,8 @@
     </div>
 
     <!-- Toast discret -->
-    <div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-24 left-1/2 -translate-x-1/2 z-[999] bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90%] text-center"></div>
+    <div id="app-banner" class="hidden fixed top-0 left-0 right-0 z-[998] bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 flex items-center gap-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 8px)"></div>
+<div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-24 left-1/2 -translate-x-1/2 z-[999] bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90%] text-center"></div>
   </div>
 
   <script>
@@ -775,7 +776,6 @@
     let deferredInstallPrompt = null;
     let expandAllNotes = false;
     let activeGuide = null;
-    const checkedGuidesThisSession = new Set();
     let precacheDoneThisSession = false;
 
     const DAY_COLORS = [
@@ -1074,64 +1074,154 @@
       return coords;
     }
 
+    /* --- Jeton (token) : utilisé UNIQUEMENT pour les appels réseau. La lecture d'IndexedDB n'en dépend jamais. --- */
+    const TOKEN_KEY = 'lav_token';
+    const TOKEN_EXP_KEY = 'lav_token_exp'; // timestamp ms (optionnel)
+    function getAuthHeaders() {
+      try {
+        const t = localStorage.getItem(TOKEN_KEY);
+        return t ? { Authorization: 'Bearer ' + t } : {};
+      } catch (e) { return {}; }
+    }
+    function isTokenExpired() {
+      try {
+        const exp = Number(localStorage.getItem(TOKEN_EXP_KEY));
+        return !!(localStorage.getItem(TOKEN_KEY) && exp && exp < Date.now());
+      } catch (e) { return false; }
+    }
+
+    /* --- Bandeau d'information (hors-ligne / mise à jour / session) --- */
+    const pendingUpdates = {}; // id -> guide déjà téléchargé, à appliquer sans casser la lecture en cours
+    function showBanner(msg, actionLabel, actionFn) {
+      const el = document.getElementById('app-banner');
+      if (!el) return;
+      el.innerHTML = '<span class="flex-1">' + escHtml(msg) + '</span>' +
+        (actionLabel ? '<button type="button" id="app-banner-btn" class="underline font-extrabold shrink-0">' + escHtml(actionLabel) + '</button>' : '');
+      el.classList.remove('hidden');
+      const btn = document.getElementById('app-banner-btn');
+      if (btn && actionFn) btn.onclick = actionFn;
+    }
+    function hideBanner() {
+      const el = document.getElementById('app-banner');
+      if (el) el.classList.add('hidden');
+    }
+    function refreshBanner() {
+      if (Object.keys(pendingUpdates).length) {
+        showBanner('Mise à jour disponible', 'Appliquer', applyPendingUpdates);
+      } else if (isTokenExpired() && (state.offline || !navigator.onLine)) {
+        showBanner('Reconnecte-toi au retour du réseau pour les mises à jour.');
+      } else {
+        hideBanner();
+      }
+    }
+    function applyPendingUpdates() {
+      Object.keys(pendingUpdates).forEach(id => {
+        if (activeGuide && activeGuide.id === id) {
+          activeGuide = pendingUpdates[id];
+          if (document.getElementById('screen-reader') && !document.getElementById('screen-reader').classList.contains('hidden')) {
+            renderReader();
+            drawDayOnMap(true);
+          }
+        }
+        delete pendingUpdates[id];
+      });
+      refreshBanner();
+      showToast('Guide mis à jour');
+    }
+    function handleUnauthorized() {
+      // 401 en ligne : on demande de se reconnecter, SANS effacer les guides locaux
+      showBanner('Session expirée. Reconnecte-toi pour les mises à jour.', 'Se connecter', () => {
+        state.loggedIn = false;
+        saveLocal();
+        hideBanner();
+        showScreen('login');
+      });
+    }
+
+    /* --- Téléchargement d'un guide, avec progression (premier lancement) --- */
+    async function downloadGuide(meta, onProgress) {
+      const res = await fetch(meta.dataUrl, { cache: 'no-cache', headers: getAuthHeaders() });
+      if (res.status === 401) { handleUnauthorized(); return null; }
+      if (!res.ok) return null;
+      const total = Number(res.headers.get('Content-Length')) || 0;
+      if (!onProgress || !res.body || !res.body.getReader) return res.json();
+      const reader = res.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.length;
+        onProgress(loaded, total);
+      }
+      const buf = new Uint8Array(loaded);
+      let pos = 0;
+      chunks.forEach(c => { buf.set(c, pos); pos += c.length; });
+      return JSON.parse(new TextDecoder('utf-8').decode(buf));
+    }
+
+    /* Lecture : IndexedDB d'abord, toujours. Le réseau n'est utilisé que s'il n'y a rien en local. */
     async function loadGuideData(guideId, forceNetwork = false) {
       const meta = CATALOG_GUIDES.find(g => g.id === guideId);
       if (!meta || !meta.dataUrl) return null;
 
-      // Si c'est déjà le guide actif en mémoire et qu'il a déjà été vérifié cette session
-      if (!forceNetwork && activeGuide && activeGuide.id === guideId && checkedGuidesThisSession.has(guideId)) {
-        return activeGuide;
-      }
-
       const cached = await idbGetGuide(guideId);
-      const canFetch = !state.offline && navigator.onLine;
-      const alreadyChecked = checkedGuidesThisSession.has(guideId);
+      if (cached && !forceNetwork) return cached;
 
-      if (canFetch && (forceNetwork || !cached)) {
-        try {
-          const res = await fetch(meta.dataUrl, { cache: 'no-cache' });
-          if (res.ok) {
-            const fresh = await res.json();
-            checkedGuidesThisSession.add(guideId);
-            await idbSaveGuide(fresh);
-            return fresh;
-          }
-        } catch (e) {
-          /* Repli sur le cache IndexedDB si hors-ligne */
+      if (state.offline || !navigator.onLine) return cached || null;
+      try {
+        const fresh = await downloadGuide(meta, (loaded, total) => {
+          const pct = total ? Math.round(loaded * 100 / total) + ' %' : Math.round(loaded / 1024) + ' Ko';
+          showToast('Téléchargement du guide… ' + pct);
+        });
+        if (fresh) {
+          await idbSaveGuide(fresh);
+          return fresh;
         }
-      } else if (canFetch && cached && !alreadyChecked) {
-        // Vérification silencieuse en arrière-plan 1 seule fois par session et par guide
-        checkedGuidesThisSession.add(guideId);
-        fetch(meta.dataUrl, { cache: 'no-cache' })
-          .then(r => (r.ok ? r.json() : null))
-          .then(async fresh => {
-            if (!fresh) return;
-            const changed = fresh.generatedAt !== cached.generatedAt;
-            if (changed) {
-              await idbSaveGuide(fresh);
-              if (activeGuide && activeGuide.id === guideId) {
-                activeGuide = fresh;
-                renderReader();
-                drawDayOnMap(true);
-              }
-            }
-          })
-          .catch(() => {
-            checkedGuidesThisSession.delete(guideId);
-          });
-      }
-
+      } catch (e) { /* repli sur le cache local */ }
       return cached || null;
+    }
+
+    /* Vérification légère : versions.json (quelques octets), abandonnée au bout de 3 s si réseau faible */
+    async function fetchRemoteVersions() {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 3000);
+      try {
+        const r = await fetch('./guides/versions.json', { cache: 'no-cache', signal: ctrl.signal });
+        return r.ok ? await r.json() : null;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function checkGuideUpdates() {
+      if (state.offline || !navigator.onLine) { refreshBanner(); return; }
+      const versions = await fetchRemoteVersions();
+      if (!versions) { refreshBanner(); return; }
+      for (const g of CATALOG_GUIDES.filter(x => x.owned && x.ready && x.dataUrl)) {
+        const remote = versions[g.id];
+        if (!remote) continue;
+        try {
+          const local = await idbGetGuide(g.id);
+          if (local && local.generatedAt === remote) continue; // à jour : rien à télécharger
+          const fresh = await downloadGuide(g, local ? null : undefined);
+          if (!fresh) continue;
+          await idbSaveGuide(fresh);
+          if (activeGuide && activeGuide.id === g.id && local) {
+            pendingUpdates[g.id] = fresh; // l'écran ne change pas pendant la lecture
+          }
+        } catch (e) { /* on réessaiera au prochain lancement */ }
+      }
+      refreshBanner();
     }
 
     function precacheReadyGuides() {
       if (precacheDoneThisSession || state.offline || !navigator.onLine) return;
       precacheDoneThisSession = true;
-      CATALOG_GUIDES.filter(g => g.owned && g.ready && g.dataUrl).forEach(async g => {
-        try {
-          await loadGuideData(g.id);
-        } catch (e) {}
-      });
+      checkGuideUpdates();
     }
 
     function getActiveDays() {
@@ -1240,6 +1330,7 @@
 
       updateNetworkBadges();
       updateReportsCount();
+      refreshBanner();
     }
 
     function toggleDarkUI() {
@@ -1351,7 +1442,6 @@
         localStorage.removeItem(ERROR_LOG_KEY);
       } catch (e) {}
       await idbClearGuides();
-      checkedGuidesThisSession.clear();
       precacheDoneThisSession = false;
       activeGuide = null;
       lastDrawnMapKey = null;
@@ -2023,7 +2113,7 @@
                   <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
                   <span data-step-status="${sIdx}" class="shrink-0">${isCurrentStep
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
-                    : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${sIdx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted">Je suis ici</button>` : '')
+                    : ''
                   }</span>
                 </div>
                 ${metaParts.length ? `<p class="text-[11px] font-semibold text-route mt-0.5">${escHtml(metaParts.join(' · '))}</p>` : ''}
@@ -2335,7 +2425,7 @@
         if (statusSlot) {
           statusSlot.innerHTML = active
             ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>En cours</span>`
-            : (canAnchor ? `<button type="button" onclick="setStepPaceAnchor(${idx})" class="text-[10px] font-semibold text-muted hover:text-ink underline decoration-dotted">Je suis ici</button>` : '');
+            : '';
         }
       };
 
@@ -2902,8 +2992,8 @@ ${trkBlock}
         .catch(() => {});
     }
 
-    window.addEventListener('online', updateNetworkBadges);
-    window.addEventListener('offline', updateNetworkBadges);
+    window.addEventListener('online', () => { updateNetworkBadges(); precacheDoneThisSession = false; precacheReadyGuides(); refreshBanner(); });
+    window.addEventListener('offline', () => { updateNetworkBadges(); refreshBanner(); });
 
     function syncViewportLayout() {
       if (mapInstance) {

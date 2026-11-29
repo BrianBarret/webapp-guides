@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lav-pwa-v22';
+const CACHE_NAME = 'lav-pwa-v24';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -9,11 +9,9 @@ const APP_ASSETS = [
   './icons/icon-192.png',
   './vendor/leaflet/leaflet.min.css',
   './vendor/leaflet/leaflet.min.js',
-  './vendor/offline-map.json',
-  './guides/rga/guide.json',
-  './guides/vercors/guide.json',
-  './guides/cevennes/guide.json'
+  './vendor/offline-map.json'
 ];
+// Les guides (guide.json) ne passent plus par le service worker : ils vivent dans IndexedDB.
 const EXTERNAL_ASSETS = [];
 const HTML_NET_TIMEOUT_MS = 1500;
 
@@ -66,29 +64,16 @@ async function cacheFirst(request) {
   }
 }
 
-// 2. Stale-While-Revalidate : guide.json -> instantané + mise à jour silencieuse en arrière-plan
-async function staleWhileRevalidate(request, isSameOrigin) {
-  const cached = await caches.match(request);
-  const netReq = isSameOrigin ? new Request(request, { cache: 'no-cache' }) : request;
-  const networkUpdate = fetch(netReq)
-    .then(async res => {
-      await putInCache(request, res);
-      return res;
-    })
-    .catch(() => null);
-
-  if (cached) return cached;
-  const fresh = await networkUpdate;
-  return fresh || new Response('', { status: 503, statusText: 'Offline' });
-}
-
-// 3. Network-First avec timeout court (1,5 s) : index.html -> mises à jour rapides sans bloquer en col isolé
-function networkFirstShortTimeout(request, isSameOrigin) {
+// 2. Network-First avec timeout court (1,5 s) : index.html -> mises à jour rapides sans bloquer en col isolé
+function networkFirstShortTimeout(request, isSameOrigin, event) {
   const netReq = isSameOrigin ? new Request(request, { cache: 'no-cache' }) : request;
   const netPromise = fetch(netReq).then(async res => {
     await putInCache(request, res);
     return res;
   });
+
+  // Garde le SW en vie jusqu'à la fin du téléchargement, même si on a répondu depuis le cache
+  if (event) event.waitUntil(netPromise.catch(() => {}));
 
   const timeoutPromise = new Promise(resolve => {
     setTimeout(async () => {
@@ -139,12 +124,9 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Guides JSON -> Stale-While-Revalidate (immédiat depuis le cache + vérif en fond)
-  if (isSameOrigin && path.endsWith('/guide.json')) {
-    e.respondWith(staleWhileRevalidate(e.request, true));
-    return;
-  }
+  // Guides JSON et versions.json -> jamais gérés par le SW (IndexedDB + vérification applicative)
+  if (isSameOrigin && (path.endsWith('/guide.json') || path.endsWith('/versions.json'))) return;
 
   // Document principal (index.html / navigation) -> Network-First avec timeout 1,5 s
-  e.respondWith(networkFirstShortTimeout(e.request, isSameOrigin));
+  e.respondWith(networkFirstShortTimeout(e.request, isSameOrigin, e));
 });

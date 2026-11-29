@@ -16,6 +16,7 @@ L'application est **100 % autonome hors-ligne** (zéro dépendance JS externe : 
 | `sw.js` | Service Worker hors-ligne (`cacheFirst` / `staleWhileRevalidate` / `networkFirst 1,5 s`) | **Oui** |
 | `icons/` | Icônes PNG iPhone (`icon-180.png`), Android (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) et logo léger in-app (`logo-app.webp`, ~20 Ko) | **Oui** |
 | `vendor/leaflet/` | Bibliothèque de carte Leaflet 1.9.4 hébergée en local (`leaflet.min.js`, `leaflet.min.css`) | **Oui** |
+| `vendor/offline-map.json` | Fond de carte vectoriel hors-ligne (~228 Ko : France, départements, Europe, Maroc, fleuves, villes) | **Oui** |
 | `guides/<id>/guide.json` | Données complètes d'un guide (roadbook + traces GPX encodées pleine résolution + POI) | **Oui** *(GitHub Pages pour bêta, puis dossier privé WordPress)* |
 | `logo-greg.webp` | Logo source haute définition (1000×1000) | **Optionnel** *(conservé comme source)* |
 | `build_guide.py` | Script convertisseur `.xlsm`/`.xlsx` + `.gpx` → `guide.json` (zéro dépendance) | **Non** *(PC local uniquement)* |
@@ -164,7 +165,7 @@ Uniquement si tu ajoutes dans `index.html` une **nouvelle classe Tailwind jamais
 
 ### Phase actuelle : bêta-test sur GitHub Pages
 1. Générer / mettre à jour `guides/<id>/guide.json` via `build_guide.py`.
-2. Si un nouveau guide est prêt : passer son statut à `ready: true` + `dataUrl: './guides/<id>/guide.json'` dans `CATALOG_GUIDES` (`index.html`), et l'ajouter dans `APP_ASSETS` de `sw.js`.
+2. Si un nouveau guide est prêt : passer son statut à `ready: true` + `dataUrl: './guides/<id>/guide.json'` dans `CATALOG_GUIDES` (`index.html`). Les guides ne sont plus dans `APP_ASSETS` : ils sont stockés dans IndexedDB et mis à jour via `guides/versions.json` (régénéré automatiquement par `build_guide.py`).
 3. **Important (cache hors-ligne)** : à chaque modification de `index.html`, `app.css`, `manifest.json` ou d'un `guide.json`, incrémenter `CACHE_NAME` dans `sw.js` (ex. `lav-pwa-v19` → `lav-pwa-v20`) pour que les téléphones installés mettent automatiquement à jour leur cache à la prochaine ouverture en ligne.
 4. Publier sur GitHub Pages :
    - `index.html`
@@ -230,7 +231,9 @@ Légende : `[x]` converti & vérifié · `[ ]` à scanner / convertir
 
 ## 8. Journal des évolutions & prochaines étapes
 
-- **v20 (état actuel — prêt pour bêta-test Android & iPhone)** :
+- **v22 (état actuel — prêt pour bêta-test Android & iPhone)** :
+  - **Fond vectoriel hors-ligne intégré (`vendor/offline-map.json`, ~228 Ko)** : dessiné sous les tuiles Esri (France, 112 départements, Europe & Maroc, rivières, 159 villes adaptatives au zoom, compatible Mode Nuit ; activable en 1 tap via *Simuler perte de réseau* dans `Démo / PWA`).
+  - **Budget réinitialisable par guide (`v21`)** : bouton `Remettre à 0` dans le bandeau de choix de journée et lien `Remettre le budget du guide à 0` dans `Étapes`.
   - **UX Maquette 2 validée** : écran amont de choix de journée (jour verrouillé dans le lecteur), carte plein écran + mode `Jour Jx / Tout le trip` multicolore, dock sombre flottant (`Repas`, `Nuit`, `Carburant`, `Étapes`), tiroir coulissant coloré, bouton DMD2 avec reflet lumineux, vague émeraude douce + calage silencieux `Je suis ici` dans `Étapes`, signalement dans `Repas`/`Nuit`/`Carburant`, taille typographique confortable unique calibrée pour l'extérieur + Mode Nuit `☾`.
   - **3 guides réels intégrés** (`rga`, `vercors`, `cevennes`) + catalogue des 28 guides synchronisé avec les prix/URLs officiels WooCommerce (28/28 HTTP 200).
   - **Lot 1 (stabilité)** : saisie budget sans perte de focus, rafraîchissement 60 s non destructif, zoom carte préservé, Leaflet 1.9.4 hébergé en local (`vendor/leaflet/`), Blob DMD2 conservé 60 s, connexion IndexedDB réutilisée, nettoyage du code mort.
