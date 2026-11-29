@@ -2057,9 +2057,13 @@
       const spanLabel = days.length > 1 ? `${days[0].code}–${days[days.length - 1].code}` : day.code;
 
       const paceKey = getPaceKey(day.code);
-      const hasCustomPace = state.timeOffsets && typeof state.timeOffsets[paceKey] === 'number';
+      const paceEntry = getPaceEntry(paceKey);
+      const hasCustomPace = !!paceEntry;
       const activeStepIdx = computeActiveStepIndex(day, steps, paceKey);
       lastRenderedActiveStepIdx = activeStepIdx;
+      const anchorStartIdx = paceEntry
+        ? (paceEntry.anchorIdx >= 0 ? paceEntry.anchorIdx : activeStepIdx)
+        : -1;
 
       let lastSectionTitle = '';
       const stepsHtml = steps.map((s, sIdx) => {
@@ -2096,18 +2100,24 @@
         const isCurrentStep = sIdx === activeStepIdx;
         const stepMin = getStepTargetMinutes(s);
         const canAnchor = stepMin !== null;
+        const showEstimated = paceEntry && Math.abs(paceEntry.offset) >= 1 && canAnchor && anchorStartIdx >= 0 && sIdx >= anchorStartIdx;
+        const estTimeLabel = showEstimated ? formatEstimatedStepTime(s, paceEntry.offset) : '';
+        const estColorCls = paceEntry && paceEntry.offset < 0 ? 'text-ok' : 'text-amber-700';
 
         return `
           ${bannerHtml}
           <div data-step-idx="${sIdx}" data-can-anchor="${canAnchor ? '1' : '0'}" class="${isCurrentStep ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
             <div class="flex gap-2.5 items-start">
-              ${canAnchor ? `
-                <button type="button" data-step-time="${sIdx}" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95">
-                  ${escHtml(s.time || '—')}
-                </button>
-              ` : `
-                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-extrabold text-ink shrink-0">${escHtml(s.time || '—')}</span>
-              `}
+              <div class="flex flex-col items-start shrink-0">
+                ${canAnchor ? `
+                  <button type="button" data-step-time="${sIdx}" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold active:scale-95">
+                    ${escHtml(s.time || '—')}
+                  </button>
+                ` : `
+                  <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-extrabold text-ink">${escHtml(s.time || '—')}</span>
+                `}
+                ${estTimeLabel ? `<span class="mt-1 text-[10px] font-bold ${estColorCls} leading-tight">${escHtml(estTimeLabel)}</span>` : ''}
+              </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
                   <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(titleWithPlace)}</h4>
@@ -2152,7 +2162,7 @@
 
           ${hasCustomPace ? `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px]">
-              <span class="font-semibold text-ink">〰 Repère calé sur votre rythme du jour</span>
+              <span class="font-semibold text-ink">〰 Rythme : ${escHtml(formatPaceDeltaLabel(paceEntry.offset))}</span>
               <button type="button" onclick="resetStepPaceAnchor()" class="font-extrabold text-emerald-800 underline shrink-0">Réinitialiser</button>
             </div>
           ` : ''}
@@ -2243,6 +2253,38 @@
       return `${getBudgetStoreKey()}_${dayCode}`;
     }
 
+    function getPaceEntry(paceKey) {
+      const raw = state.timeOffsets && state.timeOffsets[paceKey];
+      if (typeof raw === 'number') return { offset: raw, anchorIdx: -1 };
+      if (raw && typeof raw === 'object' && typeof raw.offset === 'number') return raw;
+      return null;
+    }
+
+    function formatMinutesHHMM(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    }
+
+    function formatEstimatedStepTime(s, offsetMin) {
+      const sMin = parseTimeMinutes(s.timeStart);
+      const eMin = parseTimeMinutes(s.timeEnd);
+      if (sMin !== null && eMin !== null && sMin !== eMin) {
+        return `~${formatMinutesHHMM(sMin + offsetMin)}–${formatMinutesHHMM(eMin + offsetMin)} estimé`;
+      }
+      const base = sMin !== null ? sMin : eMin;
+      if (base === null) return '';
+      return `~${formatMinutesHHMM(base + offsetMin)} estimé`;
+    }
+
+    function formatPaceDeltaLabel(offsetMin) {
+      if (Math.abs(offsetMin) < 1) return 'à l’heure';
+      const abs = Math.abs(Math.round(offsetMin));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      const dur = h ? (m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h00`) : `${m} min`;
+      return offsetMin < 0 ? `${dur} d'avance` : `${dur} de décalage`;
+    }
+
     function isTodayMatchingDay(dayIndex) {
       if (!state.j1StartDate) return true;
       const parts = String(state.j1StartDate).split('-').map(Number);
@@ -2275,12 +2317,13 @@
       });
       if (!timed.length) return -1;
 
-      const hasManual = state.timeOffsets && typeof state.timeOffsets[paceKey] === 'number';
+      const pace = getPaceEntry(paceKey);
+      const hasManual = !!pace;
       if (!hasManual && !isTodayMatchingDay(state.dayIndex)) return -1;
 
       const now = new Date();
       const nowMin = now.getHours() * 60 + now.getMinutes();
-      const offsetMin = hasManual ? state.timeOffsets[paceKey] : 0;
+      const offsetMin = pace ? pace.offset : 0;
       const effMin = nowMin - offsetMin;
 
       const firstMin = timed[0].start;
@@ -2310,7 +2353,7 @@
       const now = new Date();
       const nowMin = now.getHours() * 60 + now.getMinutes();
       if (!state.timeOffsets || typeof state.timeOffsets !== 'object') state.timeOffsets = {};
-      state.timeOffsets[getPaceKey(day.code)] = nowMin - targetMin;
+      state.timeOffsets[getPaceKey(day.code)] = { offset: nowMin - targetMin, anchorIdx: stepIdx };
       saveLocal();
       renderTabContent();
       showToast('Repère calé sur votre rythme actuel');
