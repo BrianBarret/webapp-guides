@@ -2318,22 +2318,6 @@
       return offsetMin < 0 ? `${dur} d'avance` : `${dur} de décalage`;
     }
 
-    function isTodayMatchingDay(dayIndex) {
-      if (!state.j1StartDate) return true;
-      const parts = String(state.j1StartDate).split('-').map(Number);
-      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return true;
-      const days = getActiveDays();
-      const j1Idx = days.findIndex(d => d.code === 'J1');
-      const offset = j1Idx >= 0 ? (dayIndex - j1Idx) : dayIndex;
-      const target = new Date(parts[0], parts[1] - 1, parts[2] + offset);
-      const now = new Date();
-      return (
-        target.getFullYear() === now.getFullYear() &&
-        target.getMonth() === now.getMonth() &&
-        target.getDate() === now.getDate()
-      );
-    }
-
     function computeActiveStepIndex(day, steps, paceKey) {
       if (!steps || !steps.length) return -1;
       const timed = [];
@@ -2352,7 +2336,6 @@
 
       const pace = getPaceEntry(paceKey);
       const hasManual = !!pace;
-      if (!hasManual && !isTodayMatchingDay(state.dayIndex)) return -1;
 
       const now = new Date();
       const nowMin = now.getHours() * 60 + now.getMinutes();
