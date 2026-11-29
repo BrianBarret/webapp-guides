@@ -1808,11 +1808,13 @@
       renderTabContent();
     }
 
-    function markFilledHere(km) {
-      state.lastFillKm = (state.lastFillKm === km) ? null : km;
-      saveLocal();
-      renderTabContent();
-      showToast(state.lastFillKm !== null ? `Plein enregistré au km ${km} !` : 'Plein annulé');
+    function focusStationOnMap(lat, lng, name) {
+      if (lat == null || lng == null) return;
+      closeReaderSheet();
+      if (mapInstance) {
+        mapInstance.setView([lat, lng], 14);
+      }
+      if (name) showToast(name);
     }
 
     function toggleAllNotes() {
@@ -1980,45 +1982,61 @@
       }
 
       if (state.activeTab === 'carburant') {
-        const startFill = Number(day.startKmSinceFill) || 0;
         const dayKm = Number(day.km) || 0;
-        const hasFilledToday = state.lastFillKm !== null && state.lastFillKm !== undefined;
-        const remainingToEnd = hasFilledToday
-          ? Math.max(0, dayKm - state.lastFillKm)
-          : (startFill + dayKm);
-        const margin = state.autonomyKm - remainingToEnd;
-        const pct = Math.max(0, Math.min(100, Math.round((Math.max(0, margin) / state.autonomyKm) * 100)));
-
-        const allFuel = day.fuel || [];
+        const allFuel = (day.fuel || []).slice().sort((a, b) => (Number(a.km) || 0) - (Number(b.km) || 0));
         const excelFuel = allFuel.filter(f => f.source !== 'gpx_bonus');
         const bonusFuel = allFuel.filter(f => f.source === 'gpx_bonus');
         const alerts = day.fuelAlerts || [];
 
-        const rangeLabel = hasFilledToday
-          ? `Reste après plein (km ${state.lastFillKm}) : ${remainingToEnd} km`
-          : (startFill > 0 ? `Déjà ${startFill} km + ${dayKm} km = ${remainingToEnd} km` : `Distance étape : ${dayKm} km`);
+        const cleanFuelNote = (f) => {
+          const n = String(f.note || '').trim();
+          if (!n || /^Station supplémentaire repérée sur le fichier Points GPS\.?$/i.test(n)) return '';
+          return n;
+        };
 
-        const renderFuelCard = (f) => `
-          <div class="rounded-2xl border ${f.alerts && f.alerts.length ? 'border-danger/60' : 'border-slate-200'} bg-white p-3.5 space-y-2">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] font-bold text-route">Km ${escHtml(f.km)}</span>
-                ${f.kmSinceFill !== null && f.kmSinceFill !== undefined ? `<span class="text-[11px] font-semibold text-muted">· Compteur plein : ${escHtml(f.kmSinceFill)} km</span>` : ''}
-                ${f.source === 'gpx_bonus' ? '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-muted">Point GPS</span>' : ''}
+        const mapBtn = (f) => (f.lat && f.lng) ? `
+          <button type="button" onclick="focusStationOnMap(${Number(f.lat)}, ${Number(f.lng)}, ${JSON.stringify(f.name || '')})" title="Voir sur la carte" aria-label="Voir ${escHtml(f.name)} sur la carte" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 text-route flex items-center justify-center shrink-0 active:scale-95">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </button>
+        ` : '';
+
+        const renderRecommendedFuel = (f) => {
+          const kmLabel = (Number(f.km) || 0) > 0 ? `Km ${escHtml(f.km)}` : 'Sur place';
+          const note = cleanFuelNote(f);
+          return `
+            <div class="rounded-2xl border ${f.alerts && f.alerts.length ? 'border-danger/60' : 'border-slate-200'} bg-white p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-lg bg-blue-50 text-route text-[11px] font-extrabold">${kmLabel}</span>
+                <h4 class="font-display font-extrabold text-sm text-ink leading-snug">${escHtml(f.name)}</h4>
+                ${note ? `<p class="text-xs text-muted leading-relaxed">${escHtml(note)}</p>` : ''}
               </div>
-              <h4 class="font-bold text-sm text-ink mt-0.5">${escHtml(f.name)}</h4>
-              ${f.note ? `<p class="text-xs text-muted mt-0.5">${escHtml(f.note)}</p>` : ''}
+              ${mapBtn(f)}
             </div>
-            <button type="button" onclick="markFilledHere(${Number(f.km) || 0})" class="w-full py-2.5 rounded-xl ${state.lastFillKm === f.km ? 'bg-emerald-50 text-ok border border-emerald-200' : 'bg-slate-100 text-ink'} text-xs font-bold">
-              ${state.lastFillKm === f.km ? '✓ Plein fait ici (appuyer pour annuler)' : "J'ai fait le plein ici"}
-            </button>
-          </div>
-        `;
+          `;
+        };
+
+        const renderBonusFuel = (f) => {
+          const kmLabel = (Number(f.km) || 0) > 0 ? `Km ${escHtml(f.km)}` : 'Sur place';
+          const note = cleanFuelNote(f);
+          return `
+            <div class="py-3 border-b border-slate-200/80 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-extrabold text-route">${kmLabel}</p>
+                <h4 class="font-bold text-sm text-ink leading-snug">${escHtml(f.name)}</h4>
+                ${note ? `<p class="text-xs text-muted mt-0.5">${escHtml(note)}</p>` : ''}
+              </div>
+              ${mapBtn(f)}
+            </div>
+          `;
+        };
 
         box.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-display font-extrabold text-base text-ink">Carburant &amp; autonomie</h3>
-            <button type="button" onclick="openReportModal()" class="touch-pill px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">
+            <div class="min-w-0">
+              <h3 class="font-display font-extrabold text-base text-ink">Stations carburant (${escHtml(day.code)})</h3>
+              ${dayKm ? `<p class="text-[11px] text-muted">Étape de ${escHtml(dayKm)} km</p>` : ''}
+            </div>
+            <button type="button" onclick="openReportModal()" class="touch-pill px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink shrink-0">
               Signaler
             </button>
           </div>
@@ -2026,50 +2044,23 @@
           ${alerts.length ? `
             <div class="bg-red-50 border-2 border-danger/70 rounded-2xl p-3.5 text-xs text-red-800 space-y-1">
               <p class="font-extrabold">⚠️ Alerte carburant (${escHtml(day.code)})</p>
-              ${alerts.map(a => `<p class="font-semibold">${escHtml(a)}</p>`).join('')}
+              ${alerts.map(a => `<p class="font-semibold leading-relaxed">${escHtml(a)}</p>`).join('')}
             </div>
-          ` : `
-            <div class="bg-amber-50 border border-sign/70 rounded-2xl p-3.5 text-xs text-ink">
-              <p class="font-bold mb-1">💡 Infos &amp; conseils carburant (${escHtml(day.code)})</p>
-              <p>${escHtml(day.fuelAdvice || 'Vérifiez votre niveau de carburant avant de partir.')}</p>
-            </div>
-          `}
-
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-ink">Autonomie de votre moto</span>
-              <span class="text-xs font-extrabold text-route">${state.autonomyKm} km</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">
-              ${[200, 250, 300, 350].map(v => `
-                <button type="button" onclick="setAutonomy(${v})" class="touch-pill py-1.5 rounded-xl text-xs font-bold ${state.autonomyKm === v ? 'bg-ink text-white' : 'bg-white border border-slate-200 text-ink'}">${v}</button>
-              `).join('')}
-            </div>
-            <div class="space-y-1 pt-1">
-              <div class="flex justify-between gap-2 text-[11px] font-semibold flex-wrap">
-                <span>${escHtml(rangeLabel)}</span>
-                <span class="${margin < 40 ? 'text-danger font-bold' : 'text-ok'}">
-                  ${margin < 0 ? 'Plein indispensable !' : 'Marge estimée : +' + margin + ' km'}
-                </span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full rounded-full ${margin < 40 ? 'bg-danger' : 'bg-ok'}" style="width:${pct}%"></div>
-              </div>
-            </div>
-          </div>
+          ` : ''}
 
           <div class="space-y-2.5">
-            <h3 class="font-display font-extrabold text-base text-ink">Stations recommandées (${escHtml(day.code)})</h3>
             ${excelFuel.length
-              ? excelFuel.map(renderFuelCard).join('')
-              : `<div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Aucune station spécifique indiquée dans le tableau sur ${escHtml(day.code)}.</div>`
+              ? excelFuel.map(renderRecommendedFuel).join('')
+              : (!alerts.length && day.fuelAdvice
+                  ? `<div class="bg-amber-50 border border-sign/70 rounded-2xl p-3.5 text-xs text-ink leading-relaxed">${escHtml(day.fuelAdvice)}</div>`
+                  : `<div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Aucune station spécifique indiquée sur ${escHtml(day.code)}.</div>`)
             }
           </div>
 
           ${bonusFuel.length ? `
-            <div class="space-y-2.5 pt-1">
-              <h3 class="font-display font-extrabold text-sm text-muted">📍 Autres stations GPS sur l'étape</h3>
-              ${bonusFuel.map(renderFuelCard).join('')}
+            <div class="pt-1">
+              <h4 class="font-display font-extrabold text-xs text-muted uppercase tracking-wide mb-1">Autres stations GPS sur le tracé</h4>
+              ${bonusFuel.map(renderBonusFuel).join('')}
             </div>
           ` : ''}
         `;
@@ -2371,8 +2362,11 @@
       if (!state.timeOffsets || typeof state.timeOffsets !== 'object') state.timeOffsets = {};
       state.timeOffsets[getPaceKey(day.code)] = { offset: nowMin - targetMin, anchorIdx: stepIdx };
       state.paceTipSeen = true;
+      const box = document.getElementById('tab-content');
+      const prevScroll = box ? box.scrollTop : 0;
       saveLocal();
       renderTabContent();
+      if (box) box.scrollTop = prevScroll;
       showToast('Repère calé sur votre rythme actuel');
     }
 
@@ -2380,8 +2374,11 @@
       const day = getActiveDay();
       if (!day || !state.timeOffsets) return;
       delete state.timeOffsets[getPaceKey(day.code)];
+      const box = document.getElementById('tab-content');
+      const prevScroll = box ? box.scrollTop : 0;
       saveLocal();
       renderTabContent();
+      if (box) box.scrollTop = prevScroll;
       showToast('Repère horaire réinitialisé');
     }
 
