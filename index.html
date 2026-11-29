@@ -392,6 +392,22 @@
             Mode démonstration pré-rempli : appuyez simplement sur le bouton ci-dessus.
           </p>
         </form>
+
+        <!-- Bloc Installer l'application (masqué si déjà en mode PWA installée) -->
+        <div id="login-install-box" class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-2" style="margin-top:12px">
+          <p class="text-[11px] font-extrabold text-muted text-center">Installer l'application sur votre téléphone</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="handleInstallChoice('android')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.86-.5l-1.88 3.25a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.7 10.7 0 0 0 1.2 18h21.6a10.7 10.7 0 0 0-5.2-8.52zM7.5 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+              <span>Android</span>
+            </button>
+            <button type="button" onclick="handleInstallChoice('ios')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.29-.13-2.52.76-3.18.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.26-.87-2.28-3.44zM14.3 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>
+              <span>Apple / iOS</span>
+            </button>
+          </div>
+          <div id="login-install-help" class="hidden rounded-xl bg-amber-50 border border-sign/70 px-3 py-2 text-[11px] text-ink leading-relaxed"></div>
+        </div>
       </div>
 
       <div class="text-center text-[11px] text-muted pb-2">
@@ -730,6 +746,22 @@
             Envoyer mon signalement à Greg
           </button>
         </form>
+
+        <!-- Bloc Installer l'application (masqué si déjà en mode PWA installée) -->
+        <div id="login-install-box" class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-2" style="margin-top:12px">
+          <p class="text-[11px] font-extrabold text-muted text-center">Installer l'application sur votre téléphone</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="handleInstallChoice('android')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.86-.5l-1.88 3.25a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.7 10.7 0 0 0 1.2 18h21.6a10.7 10.7 0 0 0-5.2-8.52zM7.5 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+              <span>Android</span>
+            </button>
+            <button type="button" onclick="handleInstallChoice('ios')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.29-.13-2.52.76-3.18.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.26-.87-2.28-3.44zM14.3 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>
+              <span>Apple / iOS</span>
+            </button>
+          </div>
+          <div id="login-install-help" class="hidden rounded-xl bg-amber-50 border border-sign/70 px-3 py-2 text-[11px] text-ink leading-relaxed"></div>
+        </div>
       </div>
     </div>
 
@@ -3157,6 +3189,36 @@ ${trkBlock}
       const btn = document.getElementById('btn-pwa-install');
       if (btn) btn.classList.add('hidden');
     }
+
+    let activeInstallHelp = null;
+    function handleInstallChoice(platform) {
+      const box = document.getElementById('login-install-help');
+      if (platform === 'android' && deferredInstallPrompt) {
+        triggerPWAInstall();
+        if (box) box.classList.add('hidden');
+        activeInstallHelp = null;
+        return;
+      }
+      if (!box) return;
+      if (activeInstallHelp === platform && !box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        activeInstallHelp = null;
+        return;
+      }
+      activeInstallHelp = platform;
+      if (platform === 'ios') {
+        box.innerHTML = '<strong>Sur iPhone / iPad :</strong> ouvrez ce lien dans <strong>Safari</strong>, touchez le bouton <strong>Partager</strong> (carré avec flèche vers le haut ↑ en bas de l’écran) puis <strong>« Sur l’écran d’accueil »</strong> → <strong>Ajouter</strong>.';
+      } else {
+        box.innerHTML = '<strong>Sur Android (Chrome) :</strong> ouvrez le menu <strong>⋮</strong> en haut à droite puis touchez <strong>« Installer l’application »</strong> (ou <em>« Ajouter à l’écran d’accueil »</em>).';
+      }
+      box.classList.remove('hidden');
+    }
+
+    (function initLoginInstallBox() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const el = document.getElementById('login-install-box');
+      if (el && isStandalone) el.classList.add('hidden');
+    })();
 
     async function forceAppUpdate() {
       showToast('Mise à jour en cours…');
