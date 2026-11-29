@@ -185,6 +185,33 @@
       );
     }
     html.dark-ui .text-emerald-800 { color: #A7F3D0 !important; }
+    .step-time-btn {
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+    }
+    .step-time-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+    html.dark-ui .step-time-btn {
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+    .pace-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .sheet-close-x {
+      font-size: 16px;
+      line-height: 1;
+      font-weight: 900;
+    }
+    html.dark-ui .sheet-close-btn {
+      background-color: #243038 !important;
+      border-color: #475569 !important;
+      color: #F8FAFC !important;
+    }
     html.dark-ui .floating-dock {
       background-color: rgba(18, 22, 20, 0.96) !important;
       border-color: rgba(245, 184, 0, 0.35) !important;
@@ -566,10 +593,11 @@
       <div id="reader-sheet" class="reader-sheet sheet-closed absolute bottom-0 left-0 right-0 z-[500] bg-white rounded-t-[26px] shadow-[0_-12px_35px_rgba(15,23,42,0.20)] flex flex-col overflow-hidden">
         <!-- Zone poignée + bouton fermer vers Carte -->
         <div id="sheet-drag-zone" class="w-full pt-2 pb-1.5 px-4 flex items-center justify-between cursor-grab active:cursor-grabbing select-none shrink-0" title="Glisser vers le bas pour revenir à la carte">
-          <span class="w-16"></span>
+          <span class="w-20"></span>
           <div class="w-12 h-1.5 rounded-full bg-slate-300"></div>
-          <button type="button" onclick="closeReaderSheet()" class="w-16 text-right text-xs font-extrabold text-muted hover:text-ink py-1">
-            Carte ✕
+          <button type="button" onclick="closeReaderSheet()" class="sheet-close-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-ink text-xs font-extrabold shadow-sm active:scale-95" aria-label="Fermer et revenir à la carte">
+            <span>CARTE</span>
+            <span class="sheet-close-x">✕</span>
           </button>
         </div>
 
@@ -748,6 +776,7 @@
       budgetDuo: false,
       budgets: {},
       timeOffsets: {},
+      paceTipSeen: false,
       reports: [
         {
           id: 'rep-init-1',
@@ -2110,8 +2139,8 @@
             <div class="flex gap-2.5 items-start">
               <div class="flex flex-col items-start shrink-0">
                 ${canAnchor ? `
-                  <button type="button" data-step-time="${sIdx}" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold active:scale-95">
-                    ${escHtml(s.time || '—')}
+                  <button type="button" data-step-time="${sIdx}" onclick="setStepPaceAnchor(${sIdx})" title="Caler le repère horaire sur cette étape" class="step-time-btn px-2 py-1 rounded-lg ${isCurrentStep ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-300 text-ink'} text-[11px] font-extrabold active:scale-95">
+                    ⏱ ${escHtml(s.time || '—')}
                   </button>
                 ` : `
                   <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-extrabold text-ink">${escHtml(s.time || '—')}</span>
@@ -2161,11 +2190,15 @@
           </div>
 
           ${hasCustomPace ? `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px]">
+            <div class="pace-sticky-bar flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px]">
               <span class="font-semibold text-ink">〰 Rythme : ${escHtml(formatPaceDeltaLabel(paceEntry.offset))}</span>
               <button type="button" onclick="resetStepPaceAnchor()" class="font-extrabold text-emerald-800 underline shrink-0">Réinitialiser</button>
             </div>
-          ` : ''}
+          ` : (!state.paceTipSeen && steps.some(s => getStepTargetMinutes(s) !== null) ? `
+            <div class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-muted">
+              💡 Astuce : touche une heure (<span class="font-bold text-ink">⏱</span>) pour caler la suite sur ton rythme.
+            </div>
+          ` : '')}
 
           <div class="space-y-2">
             ${stepsHtml || `<div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Journée libre / retour maison (${escHtml(day.code)}).</div>`}
@@ -2354,6 +2387,7 @@
       const nowMin = now.getHours() * 60 + now.getMinutes();
       if (!state.timeOffsets || typeof state.timeOffsets !== 'object') state.timeOffsets = {};
       state.timeOffsets[getPaceKey(day.code)] = { offset: nowMin - targetMin, anchorIdx: stepIdx };
+      state.paceTipSeen = true;
       saveLocal();
       renderTabContent();
       showToast('Repère calé sur votre rythme actuel');
@@ -2462,7 +2496,7 @@
         card.className = `${active ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition`;
         const timeBtn = card.querySelector(`[data-step-time="${idx}"]`);
         if (timeBtn) {
-          timeBtn.className = `px-2 py-1 rounded-lg ${active ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-200 text-ink'} text-[11px] font-extrabold shrink-0 active:scale-95`;
+          timeBtn.className = `step-time-btn px-2 py-1 rounded-lg ${active ? 'bg-emerald-50 text-emerald-800 border border-emerald-400' : 'bg-white border border-slate-300 text-ink'} text-[11px] font-extrabold active:scale-95`;
         }
         const statusSlot = card.querySelector(`[data-step-status="${idx}"]`);
         if (statusSlot) {
