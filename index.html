@@ -564,8 +564,9 @@
       <!-- DOCK FLOTTANT SOMBRE EN BAS + BOUTON OCRE DMD2 (visible en vue Carte plein écran) -->
       <div id="map-floating-controls" class="absolute left-3 right-3 z-[450] space-y-2 pointer-events-none" style="bottom: calc(14px + env(safe-area-inset-bottom, 0px));">
         <div class="flex items-center justify-between gap-2">
-          <button type="button" id="btn-gps-locate" onclick="toggleUserLocation()" title="Ma position GPS sur la carte" aria-label="Afficher ma position GPS" class="pointer-events-auto w-10 h-10 rounded-full bg-white/95 backdrop-blur-md text-ink border border-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+          <button type="button" id="btn-gps-locate" onclick="locateUserOnMap()" title="Ma position GPS sur la carte" aria-label="Ma position GPS" class="pointer-events-auto px-3 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-ink border border-slate-200 shadow-lg flex items-center gap-1.5 text-xs font-extrabold active:scale-95 transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+            <span id="btn-gps-label">Me localiser</span>
           </button>
           <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="dmd-cta-shine dmd-cta-shine-gold pointer-events-auto px-3.5 py-2.5 rounded-full bg-sign text-ink font-extrabold text-xs shadow-lg border-2 border-white flex items-center gap-1.5 active:scale-95 transition">
             Envoyer J1 → DMD2 ↗
@@ -780,6 +781,7 @@
       budgets: {},
       timeOffsets: {},
       paceTipSeen: false,
+      gpsAuthorized: false,
       reports: [
         {
           id: 'rep-init-1',
@@ -801,6 +803,7 @@
     let userLocationLayer = null;
     let gpsWatchId = null;
     let gpsNeedsInitialCenter = false;
+    let lastUserPos = null;
     let esriTileLayer = null;
     let offlineVectorGroup = null;
     let offlineLabelsGroup = null;
@@ -1457,6 +1460,8 @@
         }
         renderReader();
         ensureLeafletAndDraw();
+        updateGpsButtonUI();
+        if (state.gpsAuthorized) startUserLocation(false);
       }
     }
 
@@ -1859,11 +1864,13 @@
 
     function updateGpsButtonUI() {
       const btn = document.getElementById('btn-gps-locate');
+      const lbl = document.getElementById('btn-gps-label');
       if (!btn) return;
-      const active = gpsWatchId !== null;
-      btn.style.backgroundColor = active ? '#1D6FD8' : '';
-      btn.style.color = active ? '#FFFFFF' : '';
-      btn.style.borderColor = active ? '#1D6FD8' : '';
+      const authorized = !!state.gpsAuthorized;
+      btn.style.backgroundColor = authorized ? '#1D6FD8' : '';
+      btn.style.color = authorized ? '#FFFFFF' : '';
+      btn.style.borderColor = authorized ? '#1D6FD8' : '';
+      if (lbl) lbl.textContent = authorized ? 'Recentrer' : 'Me localiser';
     }
 
     function stopUserLocation() {
@@ -1873,27 +1880,26 @@
       }
       gpsNeedsInitialCenter = false;
       if (userLocationLayer) userLocationLayer.clearLayers();
-      updateGpsButtonUI();
     }
 
-    function toggleUserLocation() {
+    function startUserLocation(centerOnFix = false) {
       if (!navigator.geolocation) {
-        showToast('GPS non disponible sur cet appareil.');
+        if (centerOnFix) showToast('GPS non disponible sur cet appareil.');
         return;
       }
-      if (gpsWatchId !== null) {
-        stopUserLocation();
-        showToast('Position GPS masquée');
-        return;
-      }
-      gpsNeedsInitialCenter = true;
-      updateGpsButtonUI();
-      showToast('Recherche de votre position GPS…');
+      if (centerOnFix) gpsNeedsInitialCenter = true;
+      if (gpsWatchId !== null) return;
       gpsWatchId = navigator.geolocation.watchPosition(
         pos => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           const acc = Math.min(pos.coords.accuracy || 30, 500);
+          lastUserPos = [lat, lng];
+          if (!state.gpsAuthorized) {
+            state.gpsAuthorized = true;
+            saveLocal();
+            updateGpsButtonUI();
+          }
           if (userLocationLayer && window.L) {
             userLocationLayer.clearLayers();
             L.circle([lat, lng], {
@@ -1920,14 +1926,26 @@
         err => {
           stopUserLocation();
           if (err && err.code === 1) {
-            showToast('Autorisez la localisation pour voir votre position.');
-          } else {
+            if (state.gpsAuthorized) {
+              state.gpsAuthorized = false;
+              saveLocal();
+              updateGpsButtonUI();
+            }
+            if (centerOnFix) showToast('Autorisez la localisation pour voir votre position.');
+          } else if (centerOnFix) {
             showToast('Position GPS indisponible pour le moment.');
           }
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
       );
-      updateGpsButtonUI();
+    }
+
+    function locateUserOnMap() {
+      if (lastUserPos && gpsWatchId !== null) {
+        focusPointOnMap(lastUserPos[0], lastUserPos[1]);
+        return;
+      }
+      startUserLocation(true);
     }
 
     function toggleAllNotes() {
@@ -3198,7 +3216,15 @@ ${trkBlock}
     // Rafraîchit doucement le repère horaire toutes les 60s sans détruire le DOM ni interrompre la saisie
     setInterval(refreshActiveStepHighlight, 60000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') refreshActiveStepHighlight();
+      if (document.visibilityState === 'visible') {
+        refreshActiveStepHighlight();
+        const rdr = document.getElementById('screen-reader');
+        if (state.gpsAuthorized && rdr && !rdr.classList.contains('hidden')) {
+          startUserLocation(false);
+        }
+      } else {
+        stopUserLocation();
+      }
     });
   </script>
 </body>
