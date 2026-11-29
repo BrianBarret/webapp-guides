@@ -1273,21 +1273,30 @@
     async function checkGuideUpdates() {
       if (state.offline || !navigator.onLine) { refreshBanner(); return; }
       const versions = await fetchRemoteVersions();
-      if (!versions) { refreshBanner(); return; }
       for (const g of CATALOG_GUIDES.filter(x => x.owned && x.ready && x.dataUrl)) {
-        const remote = versions[g.id];
-        if (!remote) continue;
         try {
           const local = await idbGetGuide(g.id);
-          if (local && local.generatedAt === remote) continue; // à jour : rien à télécharger
-          const fresh = await downloadGuide(g, local ? null : undefined);
-          if (!fresh) continue;
+          const remote = versions ? versions[g.id] : null;
+          // Si déjà en local : on ne retélécharge que si versions.json indique une nouvelle version
+          if (local && (!remote || local.generatedAt === remote)) continue;
+          const badgeEl = document.querySelector(`[data-guide-cache-badge="${g.id}"]`);
+          if (!local && badgeEl) {
+            badgeEl.textContent = '● Téléchargement…';
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-sign';
+          }
+          const fresh = await downloadGuide(g, null);
+          if (!fresh) {
+            refreshLibraryCacheBadges();
+            continue;
+          }
           await idbSaveGuide(fresh);
           refreshLibraryCacheBadges();
           if (activeGuide && activeGuide.id === g.id && local) {
             pendingUpdates[g.id] = fresh; // l'écran ne change pas pendant la lecture
           }
-        } catch (e) { /* on réessaiera au prochain lancement */ }
+        } catch (e) {
+          refreshLibraryCacheBadges();
+        }
       }
       refreshBanner();
     }
