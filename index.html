@@ -120,6 +120,46 @@
     }
     html.dark-ui .leaflet-tile-pane { filter: brightness(0.74) contrast(1.08) sepia(0.18) saturate(0.9); }
 
+    /* Bouton lien externe / Booking discret sous la description d'un établissement */
+    .place-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .place-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e3a5f;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .place-link-pill:active { transform: scale(0.96); }
+    .place-link-pill.is-booking {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #003580;
+    }
+    html.dark-ui .place-link-pill {
+      background: #222723;
+      border-color: #444c46;
+      color: #93c5fd;
+    }
+    html.dark-ui .place-link-pill.is-booking {
+      background: #101e33;
+      border-color: #2563eb;
+      color: #dbeafe;
+    }
+
     /* Fiche coulissante (tiroir Maquette 2) */
     .reader-sheet {
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s ease;
@@ -2015,7 +2055,24 @@
         : '';
 
       const gpxBadge = item.gpxDesc
-        ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">${escHtml(item.gpxDesc)}</span>`
+        ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">${escHtml(item.gpxDesc)}</span>`
+        : '';
+
+      const safeUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      let linkPill = '';
+      if (safeUrl) {
+        const isBooking = /booking\.com/i.test(safeUrl);
+        const isRelais = /relais-motards\.com/i.test(safeUrl);
+        const linkLabel = isBooking ? 'Booking · Réserver' : (isRelais ? 'Relais Motards' : 'Site web');
+        linkPill = `
+          <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
+            <span>${escHtml(linkLabel)}</span>
+            <svg width="12" height="12" style="width:12px;height:12px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M10 14 19 5M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
+          </a>
+        `;
+      }
+      const metaRow = (gpxBadge || linkPill)
+        ? `<div class="place-meta-row">${gpxBadge}${linkPill}</div>`
         : '';
 
       const phoneBtn = item.phone ? `
@@ -2041,7 +2098,7 @@
               <p class="text-xs font-bold text-ink">${escHtml(badgePrefix)}${item.time ? ' · ' + escHtml(item.time) : ''}</p>
               <h4 class="font-display font-extrabold text-base text-ink leading-snug mt-0.5">${escHtml(item.name)}</h4>
               ${item.note ? `<p class="text-xs text-muted mt-0.5">${placeMeta}${escHtml(item.note)}</p>` : (placeMeta ? `<p class="text-xs text-muted mt-0.5">${escHtml(item.place)}</p>` : '')}
-              ${gpxBadge}
+              ${metaRow}
               ${extraNote}
             </div>
             ${actionsHtml}
@@ -2055,7 +2112,7 @@
             <p class="text-[11px] font-bold text-muted">${escHtml(item.time || 'Alternative')}${item.source === 'gpx_bonus' ? ' · GPS' : ''}</p>
             <h4 class="font-bold text-sm text-ink">${escHtml(item.name)}</h4>
             ${item.note ? `<p class="text-xs text-muted mt-0.5">${placeMeta}${escHtml(item.note)}</p>` : ''}
-            ${gpxBadge}
+            ${metaRow}
             ${extraNote}
           </div>
           ${actionsHtml}
