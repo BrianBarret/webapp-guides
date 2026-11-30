@@ -600,7 +600,7 @@
         <!-- Barre 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Réglages ⚙ -->
         <div class="bg-white/95 backdrop-blur-md rounded-[24px] shadow-2xl border border-slate-200/90 px-2.5 py-2 pointer-events-auto flex items-center gap-2.5">
           <button type="button" id="reader-day-back-btn" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" title="Changer de journée" class="reader-day-back-btn h-11 px-4 rounded-full text-white flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-sm active:scale-95 transition" style="background:#1D6FD8">
-            <span class="text-base leading-none">←</span>
+            <svg width="16" height="16" style="width:16px;height:16px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
             <span id="reader-day-badge" class="leading-none">J1</span>
           </button>
           <div class="min-w-0 flex-1">
@@ -647,8 +647,11 @@
             <svg width="16" height="16" style="width:16px;height:16px" class="shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
             <span id="btn-gps-label">Me localiser</span>
           </button>
-          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="dmd-cta-shine dmd-cta-shine-gold pointer-events-auto px-3.5 py-2.5 rounded-full bg-sign text-ink font-extrabold text-xs shadow-lg border-2 border-white flex items-center gap-1.5 active:scale-95 transition">
-            GPX J1 → GPS ↗
+          <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="dmd-cta-shine dmd-cta-shine-gold pointer-events-auto px-3.5 py-2.5 rounded-full bg-sign text-ink font-extrabold text-xs shadow-lg border-2 border-white flex items-center gap-1 active:scale-95 transition">
+            <span id="btn-send-dmd2-riding-text" class="leading-none">GPX J1</span>
+            <svg width="13" height="13" style="width:13px;height:13px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            <span class="leading-none">GPS</span>
+            <svg width="12" height="12" style="width:12px;height:12px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg>
           </button>
         </div>
 
@@ -1796,11 +1799,11 @@
         ? `Télécharger le GPX ${day.code} (trace + étapes)`
         : `Télécharger les points GPS ${day.code} (.gpx)`;
       document.getElementById('btn-send-dmd2').textContent = dmdLabel;
-      const btnRidingDmd = document.getElementById('btn-send-dmd2-riding');
-      if (btnRidingDmd) {
-        btnRidingDmd.textContent = day.encodedTrack
-          ? `GPX ${day.code} → GPS ↗`
-          : `Points ${day.code} → GPS ↗`;
+      const btnRidingDmdText = document.getElementById('btn-send-dmd2-riding-text');
+      if (btnRidingDmdText) {
+        btnRidingDmdText.textContent = day.encodedTrack
+          ? `GPX ${day.code}`
+          : `Points ${day.code}`;
       }
 
       // Sélecteur carte : Jour Jx / Tout le trip
