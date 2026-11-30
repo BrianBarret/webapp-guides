@@ -587,14 +587,20 @@
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
           </div>
         </div>
-
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 flex-wrap">
-          <label for="j1-start-date" class="text-xs font-semibold text-muted">Date du Jour 1 (J1) :</label>
-          <input id="j1-start-date" type="date" onchange="setJ1StartDate(this.value)" title="Choisir la date du Jour 1 (J1) pour calculer automatiquement les dates de toutes les étapes" class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink focus:outline-none focus:border-sign" />
-        </div>
       </header>
 
-      <div id="guide-days-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+        <!-- Carte dédiée pour caler la date du Jour 1 (décollée du titre) -->
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-sign/80 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2.5 flex-wrap">
+            <label for="j1-start-date" class="text-sm font-extrabold text-ink">📅 Date du Jour 1 (J1)</label>
+            <input id="j1-start-date" type="date" onchange="setJ1StartDate(this.value)" title="Choisir la date du Jour 1 (J1) pour calculer automatiquement les dates de toutes les étapes" class="px-3 py-2 rounded-xl bg-amber-50 border border-sign text-xs font-extrabold text-ink focus:outline-none focus:border-ink" style="min-width:146px" />
+          </div>
+          <p class="text-xs text-slate-600 leading-snug">Cale automatiquement les dates et jours de la semaine sur toutes les étapes.</p>
+        </div>
+
+        <div id="guide-days-list" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- =========================================================
@@ -644,7 +650,8 @@
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
             <button type="button" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
-            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="col-span-2 py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
+            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
+            <button type="button" onclick="toggleReaderSettings(false); openInfoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">ℹ Infos</button>
           </div>
         </div>
       </div>
@@ -780,6 +787,38 @@
       </div>
     </div>
 
+    <div id="modal-info" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl max-h-[88dvh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v51</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-info')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-1">
+          <p class="text-xs font-extrabold text-ink">Compagnon Moto — Les Apprentis Voyageurs</p>
+          <p id="info-guide-meta" class="text-[11px] text-muted">—</p>
+          <p class="text-[11px] text-slate-600 pt-1">Application conçue par <strong>BW&amp;P pour Greg - Les Apprentis Voyageurs</strong> · Tous droits réservés.</p>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1">
+          <p class="text-xs font-extrabold text-ok">100 % privé · Aucune collecte de données</p>
+          <p class="text-[11px] text-ink leading-snug">Aucun cookie, aucun pistage publicitaire : votre position GPS reste strictement sur votre téléphone, tout comme vos guides, notes et budget.</p>
+        </div>
+
+        <div class="bg-amber-50 border border-sign/70 rounded-2xl p-3 space-y-1">
+          <p class="text-xs font-extrabold text-amber-800">Sécurité &amp; responsabilité</p>
+          <p class="text-[11px] text-ink leading-snug">Ne manipulez pas l'écran en roulant : arrêtez-vous en sécurité. Les itinéraires et points d'intérêt sont fournis à titre indicatif : restez attentif à la route, à la météo, à la signalisation et aux fermetures de cols.</p>
+        </div>
+
+        <a href="https://lesapprentisvoyageurs.fr/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-ink text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.99]">
+          <span>lesapprentisvoyageurs.fr ↗</span>
+        </a>
+      </div>
+    </div>
+
     <div id="modal-report" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
@@ -824,7 +863,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v38';
+    const APP_VERSION = 'v51';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -949,6 +988,23 @@
         localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(list));
         updateErrorsBadge();
       } catch (e) {}
+    }
+
+    function openInfoModal() {
+      const verEl = document.getElementById('info-app-version');
+      if (verEl) verEl.textContent = APP_VERSION;
+      const metaEl = document.getElementById('info-guide-meta');
+      if (metaEl) {
+        if (activeGuide) {
+          const dt = activeGuide.generatedAt
+            ? new Date(activeGuide.generatedAt).toLocaleDateString('fr-FR')
+            : '';
+          metaEl.textContent = `Guide ouvert : ${activeGuide.title}${dt ? ' · MàJ ' + dt : ''}`;
+        } else {
+          metaEl.textContent = 'Aucun guide ouvert';
+        }
+      }
+      openModal('modal-info');
     }
 
     function updateErrorsBadge() {
@@ -1748,7 +1804,7 @@
 
       const list = document.getElementById('guide-days-list');
       list.innerHTML = `
-        <p class="text-xs text-muted px-0.5">
+        <p class="text-xs font-medium text-slate-600 px-0.5">
           La journée choisie reste verrouillée dans le lecteur pour éviter tout changement involontaire.
         </p>
         ${budgetBanner}
