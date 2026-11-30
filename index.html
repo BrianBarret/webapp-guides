@@ -195,6 +195,20 @@
       animation: lavTripFlow 1.6s linear infinite;
       pointer-events: none;
     }
+
+    /* Halo respiration sur la pilule retour/jour actif (← J1) */
+    @keyframes lavDayBackPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1px var(--day-glow, rgba(29, 111, 216, 0.45)), 0 2px 6px rgba(15, 23, 42, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 0 5px var(--day-glow, rgba(29, 111, 216, 0.28)), 0 0 14px 2px var(--day-glow, rgba(29, 111, 216, 0.5));
+      }
+    }
+    .reader-day-back-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      animation: lavDayBackPulse 2s ease-in-out infinite;
+    }
     .step-active-wave > * {
       position: relative;
       z-index: 1;
@@ -583,12 +597,12 @@
 
       <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip (au-dessus du tiroir) -->
       <div class="absolute left-2.5 right-2.5 z-[520] space-y-1.5 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
-        <!-- Pilule 1 ligne : Retour choix jour + Badge jour figé + Titre/Sous-titre + Réglages ⚙ -->
+        <!-- Pilule 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Réglages ⚙ -->
         <div class="bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/90 px-2 py-1.5 pointer-events-auto flex items-center gap-2">
-          <button type="button" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" class="w-9 h-9 rounded-full bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-base active:scale-95">
-            ←
+          <button type="button" id="reader-day-back-btn" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" title="Changer de journée" class="reader-day-back-btn h-9 px-3 rounded-full text-white flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-xs active:scale-95 transition" style="background:#1D6FD8">
+            <span class="text-sm leading-none">←</span>
+            <span id="reader-day-badge" class="leading-none">J1</span>
           </button>
-          <span id="reader-day-badge" class="px-2.5 py-1 rounded-full text-white text-xs font-extrabold shrink-0" style="background:#1D6FD8">J1</span>
           <div class="min-w-0 flex-1">
             <h2 id="reader-title" class="font-display font-extrabold text-xs text-ink truncate leading-tight">Chargement…</h2>
             <p id="reader-subtitle" class="text-[11px] text-muted truncate leading-tight">—</p>
@@ -1353,6 +1367,7 @@
       const days = getActiveDays();
       if (!days.length) return;
       state.dayIndex = Math.max(0, Math.min(days.length - 1, idx));
+      state.mapScope = 'day'; // Toujours revenir à l'affichage du jour choisi
       state.lastFillKm = null;
       state.ridingMode = true; // Ouvre sur la carte plein écran Maquette 2
       saveLocal();
@@ -1760,9 +1775,13 @@
 
       const dayColor = getDayColor(day, state.dayIndex);
       const badgeEl = document.getElementById('reader-day-badge');
+      const dayBackBtn = document.getElementById('reader-day-back-btn');
       if (badgeEl) {
         badgeEl.textContent = day.code;
-        badgeEl.style.background = dayColor;
+      }
+      if (dayBackBtn) {
+        dayBackBtn.style.background = dayColor;
+        dayBackBtn.style.setProperty('--day-glow', /^#[0-9a-f]{6}$/i.test(dayColor) ? `${dayColor}75` : 'rgba(29, 111, 216, 0.45)');
       }
 
       const titleEl = document.getElementById('reader-title');
