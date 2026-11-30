@@ -648,7 +648,7 @@
             <span id="btn-gps-label">Me localiser</span>
           </button>
           <button type="button" id="btn-send-dmd2-riding" onclick="exportDayToDMD2()" class="dmd-cta-shine dmd-cta-shine-gold pointer-events-auto px-3.5 py-2.5 rounded-full bg-sign text-ink font-extrabold text-xs shadow-lg border-2 border-white flex items-center gap-1.5 active:scale-95 transition">
-            Envoyer J1 → DMD2 ↗
+            GPX J1 → GPS ↗
           </button>
         </div>
 
@@ -708,10 +708,10 @@
           <!-- Contenu scrollable de l'onglet actif -->
           <div id="tab-content" class="flex-1 overflow-y-auto px-4 pb-3 space-y-3 no-scrollbar"></div>
 
-          <!-- Bouton fixe DMD2 remonté pour Android -->
+          <!-- Bouton fixe export GPX remonté pour Android -->
           <div class="dmd-footer px-4 pt-2 bg-white border-t border-slate-100 shrink-0">
             <button type="button" id="btn-send-dmd2" onclick="exportDayToDMD2()" class="dmd-cta-shine dmd-cta-shine-dark w-full py-3.5 px-4 rounded-2xl bg-ink text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
-              Envoyer ma trace J1 + POI vers DMD2
+              Télécharger le GPX J1 (trace + étapes)
             </button>
           </div>
         </div>
@@ -1793,14 +1793,14 @@
         : day.route;
 
       const dmdLabel = day.encodedTrack
-        ? `Envoyer ma trace ${day.code} + POI vers DMD2`
-        : `Exporter les POI ${day.code} vers DMD2`;
+        ? `Télécharger le GPX ${day.code} (trace + étapes)`
+        : `Télécharger les points GPS ${day.code} (.gpx)`;
       document.getElementById('btn-send-dmd2').textContent = dmdLabel;
       const btnRidingDmd = document.getElementById('btn-send-dmd2-riding');
       if (btnRidingDmd) {
         btnRidingDmd.textContent = day.encodedTrack
-          ? `Envoyer ${day.code} → DMD2 ↗`
-          : `POI ${day.code} → DMD2 ↗`;
+          ? `GPX ${day.code} → GPS ↗`
+          : `Points ${day.code} → GPS ↗`;
       }
 
       // Sélecteur carte : Jour Jx / Tout le trip
@@ -3145,9 +3145,8 @@ ${trkBlock}
       if (!activeGuide || !day) return;
       const gpx = buildGpxXml(activeGuide.title, day);
       const slug = String(activeGuide.id || 'guide').toUpperCase();
-      triggerDownload(`LAV_${slug}_${day.code}_Trace_POI.gpx`, gpx, 'application/gpx+xml');
-      const ptsInfo = day.trackPointsCount ? ` (${day.trackPointsCount} pts GPS)` : '';
-      showToast(`Trace ${day.code}${ptsInfo} + POI prête : touchez "Ouvrir" dans DMD2.`);
+      triggerDownload(`LAV_${slug}_${day.code}_Trace_Etapes.gpx`, gpx, 'application/gpx+xml');
+      showToast(`Fichier GPX ${day.code} prêt : ouvrez-le avec votre appli GPS.`);
     }
 
     /* =========================================================
