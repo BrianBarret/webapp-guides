@@ -863,7 +863,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v51';
+    const APP_VERSION = 'v52';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -1004,7 +1004,8 @@
           metaEl.textContent = 'Aucun guide ouvert';
         }
       }
-      openModal('modal-info');
+      const modal = document.getElementById('modal-info');
+      if (modal) modal.classList.remove('hidden');
     }
 
     function updateErrorsBadge() {
