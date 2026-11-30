@@ -745,7 +745,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils &amp; Compte</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.52</span>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.53</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -792,7 +792,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.52</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.53</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -863,7 +863,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.52';
+    const APP_VERSION = 'v0.53';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -1971,12 +1971,35 @@
       renderReader();
     }
 
+    function scrollTabOnOpen(tab) {
+      const box = document.getElementById('tab-content');
+      if (!box) return;
+      if (tab !== 'etapes') {
+        box.scrollTop = 0;
+        return;
+      }
+      requestAnimationFrame(() => {
+        const activeStep = box.querySelector('.step-active-wave');
+        if (activeStep) {
+          activeStep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          box.scrollTop = 0;
+        }
+      });
+    }
+
+    function scrollToBudgetCard() {
+      const el = document.getElementById('budget-card');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function selectTab(tab) {
       state.activeTab = tab;
       state.ridingMode = false;
       toggleReaderSettings(false);
       saveLocal();
       renderReader();
+      scrollTabOnOpen(tab);
     }
 
     function openTabFromRiding(tab) {
@@ -1985,6 +2008,7 @@
       toggleReaderSettings(false);
       saveLocal();
       renderReader();
+      scrollTabOnOpen(tab);
     }
 
     function setRestoFilter(f) {
@@ -2507,11 +2531,9 @@
                 ${day.km ? `Trace GPX : ${escHtml(day.km)} km · ` : ''}Total cumulé : ${escHtml(day.totalKm)} km
               </p>
             </div>
-            ${notesCount ? `
-              <button type="button" onclick="toggleAllNotes()" class="touch-pill px-3 py-1.5 rounded-xl bg-amber-50 border border-sign text-xs font-bold text-ink shrink-0">
-                ${expandAllNotes ? 'Tout replier' : `Notes (${notesCount})`}
-              </button>
-            ` : ''}
+            <button type="button" onclick="scrollToBudgetCard()" class="touch-pill px-3 py-1.5 rounded-xl bg-amber-50 border border-sign text-xs font-extrabold text-ink shrink-0 active:scale-95">
+              ${dayTotal > 0 ? `💶 ${dayTotal} €` : '💶 Budget'}
+            </button>
           </div>
 
           ${hasCustomPace ? `
@@ -2541,7 +2563,7 @@
         ` : ''}
 
         <!-- Suivi Budget du jour + Cumul global -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
+        <div id="budget-card" class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h4 class="font-display font-extrabold text-sm text-ink">Mon budget · ${escHtml(day.code)}</h4>
