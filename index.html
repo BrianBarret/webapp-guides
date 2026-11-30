@@ -188,11 +188,11 @@
 
     /* Vague directionnelle animée sur les tracés en mode "Tout le trip" */
     @keyframes lavTripFlow {
-      from { stroke-dashoffset: 56; }
+      from { stroke-dashoffset: 60; }
       to   { stroke-dashoffset: 0; }
     }
     .leaflet-pane svg path.trip-flow-wave {
-      animation: lavTripFlow 1.8s linear infinite;
+      animation: lavTripFlow 1.6s linear infinite;
       pointer-events: none;
     }
     .step-active-wave > * {
@@ -2819,6 +2819,7 @@
         }).addTo(mapInstance);
 
         mapLayerGroup = L.layerGroup().addTo(mapInstance);
+        mapLayerGroup._waveSvgRenderer = L.svg({ padding: 0.5 });
         focusHighlightLayer = L.layerGroup().addTo(mapInstance);
         userLocationLayer = L.layerGroup().addTo(mapInstance);
         mapInstance.on('zoomend', renderOfflineCityLabels);
@@ -2948,10 +2949,11 @@
             .bindPopup(`<strong>${escHtml(d.code)}</strong> · ${escHtml(d.route)}`)
             .addTo(mapLayerGroup);
           L.polyline(c, {
+            renderer: mapLayerGroup._waveSvgRenderer,
             color: '#ffffff',
             weight: 2.2,
-            opacity: 0.72,
-            dashArray: '16, 40',
+            opacity: 0.78,
+            dashArray: '18, 42',
             lineCap: 'round',
             interactive: false,
             className: 'trip-flow-wave'
@@ -2968,10 +2970,11 @@
             .bindPopup(`<strong>${escHtml(day.code)} (jour actif)</strong> · ${escHtml(day.route)}`)
             .addTo(mapLayerGroup);
           L.polyline(activeCoords, {
+            renderer: mapLayerGroup._waveSvgRenderer,
             color: '#ffffff',
             weight: 3.2,
-            opacity: 0.85,
-            dashArray: '16, 40',
+            opacity: 0.88,
+            dashArray: '18, 42',
             lineCap: 'round',
             interactive: false,
             className: 'trip-flow-wave'
