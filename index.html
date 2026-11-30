@@ -12,11 +12,40 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="./app.css" />
   <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('./vendor/fonts/inter-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('./vendor/fonts/inter-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 700 800;
+      font-display: swap;
+      src: url('./vendor/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 700 800;
+      font-display: swap;
+      src: url('./vendor/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -47,6 +76,14 @@
     .safe-top-header {
       padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
     }
+    #app-banner {
+      top: 0;
+      z-index: 998;
+      color: #78350f;
+    }
+    .leading-none {
+      line-height: 1;
+    }
     @media (min-width: 768px) {
       .app-shell {
         position: relative;
@@ -60,9 +97,9 @@
     /* =========================================================
        TYPOGRAPHIE CONFORTABLE CALIBRÉE PAR DÉFAUT (LISIBLE EN EXTÉRIEUR)
        ========================================================= */
-    .text-\[10px\] { font-size: 11.5px !important; line-height: 1.32 !important; }
-    .text-\[11px\] { font-size: 12.5px !important; line-height: 1.36 !important; }
-    .text-xs { font-size: 13.5px !important; line-height: 1.4 !important; }
+    .text-\[10px\] { font-size: 12.5px !important; line-height: 1.32 !important; }
+    .text-\[11px\] { font-size: 13.5px !important; line-height: 1.36 !important; }
+    .text-xs { font-size: 14px !important; line-height: 1.4 !important; }
     .text-sm { font-size: 15px !important; line-height: 1.45 !important; }
     .text-base { font-size: 17px !important; line-height: 1.4 !important; }
     .text-lg { font-size: 19px !important; line-height: 1.3 !important; }
@@ -461,7 +498,7 @@
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2.5">
           <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.5-3.8"/></svg>
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-ok leading-tight">100 % privé · Aucune collecte de données</p>
+            <p class="text-xs font-extrabold text-ok leading-tight">Aucune donnée envoyée à nos serveurs</p>
             <p class="text-[11px] text-ink leading-snug mt-0.5">Aucun cookie ni pistage : votre position GPS, vos notes et votre budget restent uniquement sur votre téléphone.</p>
           </div>
         </div>
@@ -505,7 +542,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
+            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
         </div>
@@ -519,7 +556,7 @@
           <span>Mes Guides (<span id="nav-owned-count">4</span>)</span>
         </button>
         <button type="button" onclick="showScreen('catalog')" class="py-3 rounded-xl bg-slate-100 text-ink font-semibold text-sm flex items-center justify-center gap-1.5">
-          <span>Tous mes guides (28)</span>
+          <span>Découvrir (28)</span>
         </button>
       </nav>
     </section>
@@ -541,7 +578,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
+            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
           </div>
         </div>
 
@@ -562,7 +599,7 @@
           <span>Mes Guides (<span id="nav-owned-count-2">4</span>)</span>
         </button>
         <button type="button" onclick="showScreen('catalog')" class="py-3 rounded-xl bg-sign text-ink font-bold text-sm flex items-center justify-center gap-1.5 shadow-sm">
-          <span>Tous mes guides (28)</span>
+          <span>Découvrir (28)</span>
         </button>
       </nav>
     </section>
@@ -583,7 +620,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
+            <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
         </div>
@@ -645,7 +682,7 @@
             <span id="reader-net-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-ok border border-emerald-200 text-[11px] font-bold">
               ● Prêt hors-ligne
             </span>
-            <button type="button" onclick="toggleReaderSettings(false)" class="w-7 h-7 rounded-full bg-slate-100 text-ink text-xs font-bold flex items-center justify-center">✕</button>
+            <button type="button" onclick="toggleReaderSettings(false)" aria-label="Fermer les réglages" class="w-7 h-7 rounded-full bg-slate-100 text-ink text-xs font-bold flex items-center justify-center">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
@@ -747,7 +784,7 @@
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils &amp; Compte</h3>
             <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.53</span>
           </div>
-          <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
+          <button type="button" onclick="closeModal('modal-demo')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
 
         <div class="space-y-2">
@@ -792,9 +829,9 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.53</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.54</span>
           </div>
-          <button type="button" onclick="closeModal('modal-info')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
+          <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
 
         <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-1">
@@ -804,7 +841,7 @@
         </div>
 
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1">
-          <p class="text-xs font-extrabold text-ok">100 % privé · Aucune collecte de données</p>
+          <p class="text-xs font-extrabold text-ok">Aucune donnée envoyée à nos serveurs</p>
           <p class="text-[11px] text-ink leading-snug">Aucun cookie, aucun pistage publicitaire : votre position GPS reste strictement sur votre téléphone, tout comme vos guides, notes et budget.</p>
         </div>
 
@@ -823,7 +860,7 @@
       <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="font-display font-extrabold text-base text-ink">Me signaler un changement</h3>
-          <button type="button" onclick="closeModal('modal-report')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold">✕</button>
+          <button type="button" onclick="closeModal('modal-report')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold">✕</button>
         </div>
         <p class="text-xs text-muted">
           Un resto fermé, un numéro modifié ou une route barrée ? Dites-le-moi ici : je vérifie et je mets le guide à jour pour tous les motards.
@@ -835,22 +872,6 @@
             Envoyer mon signalement à Greg
           </button>
         </form>
-
-        <!-- Bloc Installer l'application (masqué si déjà en mode PWA installée) -->
-        <div id="login-install-box" class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-2" style="margin-top:12px">
-          <p class="text-[11px] font-extrabold text-muted text-center">Installer l'application sur votre téléphone</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="handleInstallChoice('android')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
-              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.86-.5l-1.88 3.25a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.7 10.7 0 0 0 1.2 18h21.6a10.7 10.7 0 0 0-5.2-8.52zM7.5 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
-              <span>Android</span>
-            </button>
-            <button type="button" onclick="handleInstallChoice('ios')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
-              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.29-.13-2.52.76-3.18.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.26-.87-2.28-3.44zM14.3 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>
-              <span>Apple / iOS</span>
-            </button>
-          </div>
-          <div id="login-install-help" class="hidden rounded-xl bg-amber-50 border border-sign/70 px-3 py-2 text-[11px] text-ink leading-relaxed"></div>
-        </div>
       </div>
     </div>
 
@@ -863,7 +884,8 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.53';
+    const APP_VERSION = 'v0.54';
+    const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
@@ -1099,10 +1121,10 @@
        2. CATALOGUE COMPLET DES 28 GUIDES (LIENS BOUTIQUE OFFICIELS)
        ========================================================= */
     const CATALOG_GUIDES = [
-      { id: 'vercors', wcId: 15901, title: 'Le Vercors sur un weekend (v2)', region: 'france', days: '2 jours (+J0/J3)', km: '504 km', price: 'Offert', owned: true, ready: true, dataUrl: './guides/vercors/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-vercors-sur-un-weekend/' },
-      { id: 'rga', wcId: 6440, title: 'La RGA Aller-Retour (v2027-1)', region: 'france', days: '6 jours (+J0/J7)', km: '1 477 km', price: '49,90 €', owned: true, ready: true, dataUrl: './guides/rga/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/la-rga-a-moto-road-trip-de-6-jours-dans-les-alpes/' },
+      { id: 'vercors', wcId: 15901, title: 'Le Vercors sur un weekend (v2)', region: 'france', days: '2 jours (+J0/J3)', km: '', price: 'Offert', owned: true, ready: true, dataUrl: './guides/vercors/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-vercors-sur-un-weekend/' },
+      { id: 'rga', wcId: 6440, title: 'La RGA Aller-Retour (v2027-1)', region: 'france', days: '6 jours (+J0/J7)', km: '', price: '49,90 €', owned: true, ready: true, dataUrl: './guides/rga/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/la-rga-a-moto-road-trip-de-6-jours-dans-les-alpes/' },
       { id: 'ardeche', wcId: 5313, title: 'Ardèche : 42 cols sur 3 jours', region: 'france', days: '3 jours', km: '750 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-moto-ardeche-3-jours/' },
-      { id: 'cevennes', wcId: 10497, title: 'Le meilleur des Cévennes (v2)', region: 'france', days: '3 jours (+J0/J4)', km: '779 km', price: '29,90 €', owned: true, ready: true, dataUrl: './guides/cevennes/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-meilleur-des-cevennes-a-moto/' },
+      { id: 'cevennes', wcId: 10497, title: 'Le meilleur des Cévennes (v2)', region: 'france', days: '3 jours (+J0/J4)', km: '', price: '29,90 €', owned: true, ready: true, dataUrl: './guides/cevennes/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-meilleur-des-cevennes-a-moto/' },
       { id: 'auvergne', wcId: 17156, title: 'Auvergne sur 3 jours (+Livradois)', region: 'france', days: '3 jours', km: '~800 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-en-auvergne-sur-3-jours-a-moto/' },
       { id: 'drome', wcId: 3644, title: 'Cols de la Drôme', region: 'france', days: '4 jours', km: '~950 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/roadtrip-moto-cols-drome/' },
       { id: 'verdon', wcId: 9944, title: 'Entre Verdon et Ventoux', region: 'france', days: '3 jours', km: '~800 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/entre-verdon-et-ventoux-road-trip-moto/' },
@@ -1179,6 +1201,21 @@
       }
     }
 
+    let storagePersistRequested = false;
+    function requestPersistentStorage() {
+      if (storagePersistRequested) return;
+      storagePersistRequested = true;
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function isGuideSchemaValid(guideObj) {
+      return !!(guideObj && Number(guideObj.schemaVersion) === EXPECTED_GUIDE_SCHEMA_VERSION);
+    }
+
     async function idbSaveGuide(guideObj) {
       try {
         const db = await openGuideDB();
@@ -1188,6 +1225,7 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+        requestPersistentStorage();
       } catch (e) {
         /* Stockage hors-ligne indisponible */
       }
@@ -1329,7 +1367,7 @@
       if (!meta || !meta.dataUrl) return null;
 
       const cached = await idbGetGuide(guideId);
-      if (cached && !forceNetwork) return cached;
+      if (cached && !forceNetwork && isGuideSchemaValid(cached)) return cached;
 
       if (state.offline || !navigator.onLine) return cached || null;
       try {
@@ -1368,8 +1406,8 @@
         try {
           const local = await idbGetGuide(g.id);
           const remote = versions ? versions[g.id] : null;
-          // Si déjà en local : on ne retélécharge que si versions.json indique une nouvelle version
-          if (local && (!remote || local.generatedAt === remote)) continue;
+          // Si déjà en local avec schéma à jour : on ne retélécharge que si versions.json indique une nouvelle version
+          if (local && isGuideSchemaValid(local) && (!remote || local.generatedAt === remote)) continue;
           const badgeEl = document.querySelector(`[data-guide-cache-badge="${g.id}"]`);
           if (!local && badgeEl) {
             badgeEl.textContent = '● Téléchargement…';
@@ -1485,9 +1523,10 @@
       const offset = j1Idx >= 0 ? (dayIndex - j1Idx) : dayIndex;
       const baseUtc = Date.UTC(parts[0], parts[1] - 1, parts[2] + offset);
       const d = new Date(baseUtc);
+      const dayNames = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
       const dd = String(d.getUTCDate()).padStart(2, '0');
       const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      return `${dd}/${mm}`;
+      return `${dayNames[d.getUTCDay()]} ${dd}/${mm}`;
     }
 
     function applyPreferences() {
@@ -1660,6 +1699,13 @@
        ========================================================= */
     const guideCacheReady = {};
     const guideCacheTitles = {};
+    const guideCacheKm = {};
+
+    function formatKmLabel(kmVal) {
+      const n = Number(kmVal);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      return Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' km';
+    }
 
     function applyGuideCacheBadge(badgeEl, isReady) {
       if (!badgeEl) return;
@@ -1677,11 +1723,15 @@
       await Promise.all(owned.map(async g => {
         let ok = false;
         let cachedTitle = '';
+        let cachedKm = '';
         try {
           const cached = await idbGetGuide(g.id);
           ok = !!(cached && Array.isArray(cached.days) && cached.days.length > 0);
           if (cached && typeof cached.title === 'string' && cached.title.trim()) {
             cachedTitle = cached.title.trim();
+          }
+          if (cached && Number.isFinite(Number(cached.totalKm)) && Number(cached.totalKm) > 0) {
+            cachedKm = formatKmLabel(cached.totalKm);
           }
         } catch (e) {}
         guideCacheReady[g.id] = ok;
@@ -1690,10 +1740,20 @@
         } else {
           delete guideCacheTitles[g.id];
         }
+        if (cachedKm) {
+          guideCacheKm[g.id] = cachedKm;
+        } else {
+          delete guideCacheKm[g.id];
+        }
         const badgeEl = document.querySelector(`[data-guide-cache-badge="${g.id}"]`);
         applyGuideCacheBadge(badgeEl, ok);
         const titleEl = document.querySelector(`[data-guide-title="${g.id}"]`);
         if (titleEl) titleEl.textContent = cachedTitle || g.title;
+        const kmEl = document.querySelector(`[data-guide-km="${g.id}"]`);
+        const displayKm = cachedKm || g.km;
+        if (kmEl) kmEl.textContent = [g.days, displayKm, '100 % route'].filter(Boolean).join(' · ');
+        const catKmEl = document.querySelector(`[data-catalog-km="${g.id}"]`);
+        if (catKmEl) catKmEl.textContent = [g.days, displayKm].filter(Boolean).join(' · ');
       }));
     }
 
@@ -1706,6 +1766,8 @@
       list.innerHTML = owned.map(g => {
         const isReady = !!guideCacheReady[g.id];
         const displayTitle = guideCacheTitles[g.id] || g.title;
+        const displayKm = guideCacheKm[g.id] || g.km;
+        const metaLine = [g.days, displayKm, '100 % route'].filter(Boolean).join(' · ');
         return `
         <article class="bg-white rounded-2xl p-4 border border-sign shadow-sm space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -1714,7 +1776,7 @@
                 <span data-guide-cache-badge="${escHtml(g.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isReady ? 'bg-emerald-50 text-ok border border-emerald-200' : 'bg-red-50 text-danger border border-danger/60'}">${isReady ? '● Guide complet en mémoire' : '● Non téléchargé'}</span>
               </div>
               <h3 data-guide-title="${escHtml(g.id)}" class="font-display font-extrabold text-base text-ink leading-snug">${escHtml(displayTitle)}</h3>
-              <p class="text-xs text-muted mt-0.5">${escHtml(g.days)} · ${escHtml(g.km)} · 100 % route</p>
+              <p data-guide-km="${escHtml(g.id)}" class="text-xs text-muted mt-0.5">${escHtml(metaLine)}</p>
             </div>
           </div>
 
@@ -1761,7 +1823,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 mb-0.5">
               <span class="text-[11px]">${g.region === 'france' ? '🇫🇷' : '🌍'}</span>
-              <span class="text-[11px] font-semibold text-muted">${escHtml(g.days)} · ${escHtml(g.km)}</span>
+              <span data-catalog-km="${escHtml(g.id)}" class="text-[11px] font-semibold text-muted">${escHtml([g.days, guideCacheKm[g.id] || g.km].filter(Boolean).join(' · '))}</span>
               ${g.owned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-ok text-[10px] font-bold">Déjà dans vos guides</span>' : ''}
             </div>
             <h3 class="font-bold text-sm text-ink leading-snug">${escHtml(g.title)}</h3>
@@ -2667,6 +2729,26 @@
 
     function computeActiveStepIndex(day, steps, paceKey) {
       if (!steps || !steps.length) return -1;
+      // Si une date J1 a été renseignée, on n'active "En cours" que si la journée ouverte correspond à aujourd'hui.
+      // Si J1 n'est pas renseigné (facultatif), on garde le suivi par heure de la journée.
+      if (state.j1StartDate && day) {
+        const parts = String(state.j1StartDate).split('-').map(Number);
+        if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+          const days = getActiveDays();
+          const dayIdx = days.indexOf(day);
+          const j1Idx = days.findIndex(d => d.code === 'J1');
+          if (dayIdx >= 0) {
+            const offset = j1Idx >= 0 ? (dayIdx - j1Idx) : dayIdx;
+            const target = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + offset));
+            const today = new Date();
+            const isSameDay =
+              target.getUTCFullYear() === today.getFullYear() &&
+              target.getUTCMonth() === today.getMonth() &&
+              target.getUTCDate() === today.getDate();
+            if (!isSameDay) return -1;
+          }
+        }
+      }
       const timed = [];
       steps.forEach((s, idx) => {
         const sMin = parseTimeMinutes(s.timeStart);
@@ -3289,7 +3371,8 @@ ${trkBlock}
       saveLocal();
       updateReportsCount();
       closeModal('modal-report');
-      showToast('Merci ! Votre signalement est envoyé à Greg.');
+      // TODO (v1.1 / plugin WP) : envoyer réellement le signalement vers /wp-json/lav/v1/report
+      showToast('Merci ! Votre signalement est enregistré localement.');
     }
 
     function updateReportsCount() {
@@ -3348,9 +3431,13 @@ ${trkBlock}
     })();
 
     async function forceAppUpdate() {
+      if (!navigator.onLine) {
+        showToast('Connexion réseau requise pour mettre à jour l’application.');
+        return;
+      }
       showToast('Mise à jour en cours…');
       try {
-        await idbClearGuides();
+        // Ne pas vider IndexedDB : les guides téléchargés hors-ligne doivent rester conservés
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map(k => caches.delete(k)));

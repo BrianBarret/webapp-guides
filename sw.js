@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lav-pwa-v0.53';
+const CACHE_NAME = 'lav-pwa-v0.54';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,11 @@ const APP_ASSETS = [
   './icons/icon-192.png',
   './vendor/leaflet/leaflet.min.css',
   './vendor/leaflet/leaflet.min.js',
-  './vendor/offline-map.json'
+  './vendor/offline-map.json',
+  './vendor/fonts/inter-latin.woff2',
+  './vendor/fonts/inter-latin-ext.woff2',
+  './vendor/fonts/plus-jakarta-sans-latin.woff2',
+  './vendor/fonts/plus-jakarta-sans-latin-ext.woff2'
 ];
 // Les guides (guide.json) ne passent plus par le service worker : ils vivent dans IndexedDB.
 const EXTERNAL_ASSETS = [];
@@ -108,16 +112,15 @@ self.addEventListener('fetch', e => {
   const isSameOrigin = reqUrl.origin === self.location.origin;
   const path = reqUrl.pathname;
 
-  // Bibliothèques locales, CSS compilé, images, manifeste et polices -> Cache-First (instantané)
+  // Bibliothèques locales, CSS compilé, images, manifeste et polices locales -> Cache-First (instantané)
   const isImmutableAsset =
     path.includes('/vendor/') ||
     path.endsWith('/app.css') ||
+    path.endsWith('.woff2') ||
     path.endsWith('.webp') ||
     path.endsWith('.png') ||
     path.endsWith('.svg') ||
-    path.endsWith('manifest.json') ||
-    reqUrl.hostname.endsWith('fonts.googleapis.com') ||
-    reqUrl.hostname.endsWith('fonts.gstatic.com');
+    path.endsWith('manifest.json');
 
   if (isImmutableAsset) {
     e.respondWith(cacheFirst(e.request));
