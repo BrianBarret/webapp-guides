@@ -185,6 +185,16 @@
       border-left: 5px solid #059669 !important;
       animation: lavEmeraldBorderPulse 6.5s ease-in-out infinite;
     }
+
+    /* Vague directionnelle animée sur les tracés en mode "Tout le trip" */
+    @keyframes lavTripFlow {
+      from { stroke-dashoffset: 56; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .leaflet-pane svg path.trip-flow-wave {
+      animation: lavTripFlow 1.8s linear infinite;
+      pointer-events: none;
+    }
     .step-active-wave > * {
       position: relative;
       z-index: 1;
@@ -588,8 +598,8 @@
           </button>
         </div>
 
-        <!-- Switch centré Jour Jx / Tout le trip + légende couleurs non cliquable (masqué quand la fiche est ouverte) -->
-        <div id="reader-map-scope-row" class="flex items-center justify-center gap-1.5 flex-wrap pointer-events-auto">
+        <!-- Switch centré Jour Jx / Tout le trip (masqué quand la fiche est ouverte) -->
+        <div id="reader-map-scope-row" class="flex items-center justify-center pointer-events-auto">
           <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200/90 p-0.5 rounded-full shadow-sm">
             <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm">
               Jour J1
@@ -598,7 +608,6 @@
               Tout le trip
             </button>
           </div>
-          <div id="map-legend" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pointer-events-none"></div>
         </div>
 
         <!-- Popover Réglages ⚙ (regroupe Hors-ligne, Nuit, Plein écran, Démo) -->
@@ -1791,32 +1800,6 @@
           : 'px-3 py-1 rounded-full text-[11px] font-semibold text-muted';
       }
 
-      // Légende couleurs (non cliquable, uniquement en mode Tout le trip)
-      const legendEl = document.getElementById('map-legend');
-      if (legendEl) {
-        if (scope === 'all') {
-          legendEl.classList.remove('hidden');
-          const ridingDays = days
-            .map((d, idx) => ({ d, idx }))
-            .filter(x => x.d.mapCoords && x.d.mapCoords.length > 1);
-          legendEl.innerHTML = ridingDays.map(({ d, idx }) => {
-            const c = getDayColor(d, idx);
-            const active = idx === state.dayIndex;
-            return `
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] whitespace-nowrap shadow-sm border ${
-                active ? 'bg-sign text-ink font-extrabold border-sign' : 'bg-white/95 text-ink font-semibold border-slate-200'
-              }">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:${c}"></span>
-                <span>${escHtml(d.code)}</span>
-              </span>
-            `;
-          }).join('');
-        } else {
-          legendEl.classList.add('hidden');
-          legendEl.innerHTML = '';
-        }
-      }
-
       // État tiroir (Maquette 2 : ridingMode=true -> carte plein écran + dock sombre)
       const sheet = document.getElementById('reader-sheet');
       const floatingDock = document.getElementById('map-floating-controls');
@@ -2949,12 +2932,12 @@
       lastDrawnMapKey = mapKey;
 
       mapLayerGroup.clearLayers();
-      const padTop = scope === 'all' ? 114 : 92;
+      const padTop = 92;
       const padBottom = state.ridingMode ? 148 : 360;
       const boundsPts = [];
 
       if (scope === 'all') {
-        // 1. Tracer d'abord tous les autres jours avec leur propre couleur
+        // 1. Tracer d'abord tous les autres jours avec leur propre couleur + vague de sens
         days.forEach((d, idx) => {
           if (idx === state.dayIndex) return;
           const c = d.mapCoords || [];
@@ -2964,10 +2947,19 @@
           L.polyline(c, { color: col, weight: 3.8, opacity: 0.9 })
             .bindPopup(`<strong>${escHtml(d.code)}</strong> · ${escHtml(d.route)}`)
             .addTo(mapLayerGroup);
+          L.polyline(c, {
+            color: '#ffffff',
+            weight: 2.2,
+            opacity: 0.72,
+            dashArray: '16, 40',
+            lineCap: 'round',
+            interactive: false,
+            className: 'trip-flow-wave'
+          }).addTo(mapLayerGroup);
           c.forEach(pt => boundsPts.push(pt));
         });
 
-        // 2. Tracer le jour actif au premier plan, plus épais pour se situer immédiatement
+        // 2. Tracer le jour actif au premier plan, plus épais + vague de sens
         const activeCoords = day.mapCoords || [];
         if (activeCoords.length > 1) {
           const activeCol = getDayColor(day, state.dayIndex);
@@ -2975,6 +2967,15 @@
           L.polyline(activeCoords, { color: activeCol, weight: 6, opacity: 1 })
             .bindPopup(`<strong>${escHtml(day.code)} (jour actif)</strong> · ${escHtml(day.route)}`)
             .addTo(mapLayerGroup);
+          L.polyline(activeCoords, {
+            color: '#ffffff',
+            weight: 3.2,
+            opacity: 0.85,
+            dashArray: '16, 40',
+            lineCap: 'round',
+            interactive: false,
+            className: 'trip-flow-wave'
+          }).addTo(mapLayerGroup);
           activeCoords.forEach(pt => boundsPts.push(pt));
         }
       } else {
