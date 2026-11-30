@@ -595,30 +595,30 @@
       <!-- Carte Leaflet 100 % plein fond -->
       <div id="rga-map"></div>
 
-      <!-- En-tête pilule minimaliste flottant + switch centré Jour / Tout le trip (au-dessus du tiroir) -->
-      <div class="absolute left-2.5 right-2.5 z-[520] space-y-1.5 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
-        <!-- Pilule 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Réglages ⚙ -->
-        <div class="bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/90 px-2 py-1.5 pointer-events-auto flex items-center gap-2">
-          <button type="button" id="reader-day-back-btn" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" title="Changer de journée" class="reader-day-back-btn h-9 px-3 rounded-full text-white flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-xs active:scale-95 transition" style="background:#1D6FD8">
-            <span class="text-sm leading-none">←</span>
+      <!-- En-tête flottant + switch centré Jour / Tout le trip (aligné sur les dimensions du dock bas) -->
+      <div class="absolute left-3 right-3 z-[520] space-y-2 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
+        <!-- Barre 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Réglages ⚙ -->
+        <div class="bg-white/95 backdrop-blur-md rounded-[24px] shadow-2xl border border-slate-200/90 px-2.5 py-2 pointer-events-auto flex items-center gap-2.5">
+          <button type="button" id="reader-day-back-btn" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" title="Changer de journée" class="reader-day-back-btn h-11 px-4 rounded-full text-white flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-sm active:scale-95 transition" style="background:#1D6FD8">
+            <span class="text-base leading-none">←</span>
             <span id="reader-day-badge" class="leading-none">J1</span>
           </button>
           <div class="min-w-0 flex-1">
-            <h2 id="reader-title" class="font-display font-extrabold text-xs text-ink truncate leading-tight">Chargement…</h2>
-            <p id="reader-subtitle" class="text-[11px] text-muted truncate leading-tight">—</p>
+            <h2 id="reader-title" class="font-display font-extrabold text-sm text-ink truncate leading-tight">Chargement…</h2>
+            <p id="reader-subtitle" class="text-xs text-muted truncate leading-tight mt-0.5">—</p>
           </div>
-          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-9 h-9 rounded-full bg-slate-100 text-ink text-sm font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Démo">
+          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-11 h-11 rounded-full bg-slate-100 text-ink text-base font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Démo">
             ⚙
           </button>
         </div>
 
         <!-- Switch centré Jour Jx / Tout le trip (masqué quand la fiche est ouverte) -->
         <div id="reader-map-scope-row" class="flex items-center justify-center pointer-events-auto">
-          <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200/90 p-0.5 rounded-full shadow-sm">
-            <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm">
+          <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200 p-1 rounded-full shadow-lg">
+            <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm">
               Jour J1
             </button>
-            <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-3 py-1 rounded-full text-[11px] font-semibold text-muted">
+            <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-4 py-2 rounded-full text-xs font-bold text-muted">
               Tout le trip
             </button>
           </div>
@@ -1810,13 +1810,13 @@
       if (btnScopeDay) {
         btnScopeDay.textContent = `Jour ${day.code}`;
         btnScopeDay.className = scope === 'day'
-          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm'
-          : 'px-3 py-1 rounded-full text-[11px] font-semibold text-muted';
+          ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm'
+          : 'px-4 py-2 rounded-full text-xs font-bold text-muted';
       }
       if (btnScopeAll) {
         btnScopeAll.className = scope === 'all'
-          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-ink text-white shadow-sm'
-          : 'px-3 py-1 rounded-full text-[11px] font-semibold text-muted';
+          ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm'
+          : 'px-4 py-2 rounded-full text-xs font-bold text-muted';
       }
 
       // État tiroir (Maquette 2 : ridingMode=true -> carte plein écran + dock sombre)
@@ -2816,7 +2816,7 @@
     function initMapIfNeeded() {
       if (mapInstance || !window.L) return;
       try {
-        mapInstance = L.map('rga-map', { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([45.8, 6.6], 9);
+        mapInstance = L.map('rga-map', { zoomControl: false, attributionControl: true, preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5 }).setView([45.8, 6.6], 9);
 
         // Panes dédiés SOUS tilePane (z-index 200) pour le fond vectoriel hors-ligne
         const vecPane = mapInstance.createPane('offlineBase');
@@ -2952,7 +2952,7 @@
       lastDrawnMapKey = mapKey;
 
       mapLayerGroup.clearLayers();
-      const padTop = 92;
+      const padTop = 118;
       const padBottom = state.ridingMode ? 148 : 360;
       const boundsPts = [];
 
