@@ -506,7 +506,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
-            <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
+            <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
         </div>
       </header>
@@ -584,7 +584,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit">☾</button>
-            <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Démo</button>
+            <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
         </div>
       </header>
@@ -622,7 +622,7 @@
             <h2 id="reader-title" class="font-display font-extrabold text-sm text-ink truncate leading-tight">Chargement…</h2>
             <p id="reader-subtitle" class="text-xs text-muted truncate leading-tight mt-0.5">—</p>
           </div>
-          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-11 h-11 rounded-full bg-slate-100 text-ink text-base font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Démo">
+          <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-11 h-11 rounded-full bg-slate-100 text-ink text-base font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Outils, Infos">
             ⚙
           </button>
         </div>
@@ -650,7 +650,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
             <button type="button" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
-            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">Démo / PWA</button>
+            <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">🔧 Outils</button>
             <button type="button" onclick="toggleReaderSettings(false); openInfoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">ℹ Infos</button>
           </div>
         </div>
@@ -744,8 +744,8 @@
       <div class="bg-white w-full max-w-[400px] rounded-3xl p-4 space-y-3 shadow-xl max-h-[88dvh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <h3 class="font-display font-extrabold text-base text-ink truncate">Outils Démo &amp; PWA</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v38</span>
+            <h3 class="font-display font-extrabold text-base text-ink truncate">Outils &amp; Compte</h3>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.52</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -792,7 +792,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v51</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.52</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -863,7 +863,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v52';
+    const APP_VERSION = 'v0.52';
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
     const MAX_ERROR_LOG = 15;
