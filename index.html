@@ -829,7 +829,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.54</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.55</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -884,7 +884,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.54';
+    const APP_VERSION = 'v0.55';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -3313,12 +3313,31 @@ ${trkBlock}
       }, 60000);
     }
 
-    function exportDayToDMD2() {
+    async function exportDayToDMD2() {
       const day = getActiveDay();
       if (!activeGuide || !day) return;
       const gpx = buildGpxXml(activeGuide.title, day);
       const slug = String(activeGuide.id || 'guide').toUpperCase();
-      triggerDownload(`LAV_${slug}_${day.code}_Trace_Etapes.gpx`, gpx, 'application/gpx+xml');
+      const filename = `LAV_${slug}_${day.code}_Trace_Etapes.gpx`;
+
+      // Sur iOS (et navigateurs compatibles), ouvre directement la feuille de partage native vers OsmAnd / Kurviger / Scenic
+      try {
+        if (typeof File === 'function' && navigator.share && navigator.canShare) {
+          const gpxFile = new File([gpx], filename, { type: 'application/gpx+xml' });
+          if (navigator.canShare({ files: [gpxFile] })) {
+            await navigator.share({
+              files: [gpxFile],
+              title: `${activeGuide.title} — ${day.code}`
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // L'utilisateur a fermé la feuille de partage
+      }
+
+      // Repli automatique (Android Chrome, desktop, etc.) : téléchargement classique du fichier GPX
+      triggerDownload(filename, gpx, 'application/gpx+xml');
       showToast(`Fichier GPX ${day.code} prêt : ouvrez-le avec votre appli GPS.`);
     }
 
