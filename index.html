@@ -3,6 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    (function () {
+      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+      if (isIOS && !isStandalone) {
+        var vp = document.querySelector('meta[name="viewport"]');
+        if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        document.documentElement.classList.add('ios-browser');
+      } else if (isIOS && isStandalone) {
+        document.documentElement.classList.add('ios-standalone');
+      }
+    })();
+  </script>
   <title>Les Apprentis Voyageurs — Compagnon Moto PWA</title>
   <meta name="theme-color" content="#182026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -52,7 +67,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #e9edf2;
+      background: #F6F7F9;
       color: #182026;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -76,6 +91,9 @@
     .safe-top-header {
       padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
     }
+    html.ios-standalone .safe-top-header {
+      padding-top: calc(12px + max(env(safe-area-inset-top, 0px), 20px)) !important;
+    }
     #app-banner {
       top: 0;
       z-index: 998;
@@ -85,6 +103,7 @@
       line-height: 1;
     }
     @media (min-width: 768px) {
+      html, body { background: #e9edf2; }
       .app-shell {
         position: relative;
         inset: auto;
@@ -626,7 +645,7 @@
         </div>
       </header>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+      <div class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar" style="padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));">
         <!-- Carte dédiée pour caler la date du Jour 1 (décollée du titre) -->
         <div class="bg-white rounded-2xl p-3.5 border-2 border-sign/80 shadow-sm space-y-1.5">
           <div class="flex items-center justify-between gap-2.5 flex-wrap">
@@ -829,7 +848,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.55</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.56</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -884,7 +903,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.55';
+    const APP_VERSION = 'v0.56';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';

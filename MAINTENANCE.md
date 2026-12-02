@@ -71,7 +71,7 @@ Voir la notice complète dans **[GUIDE_INSTALLATION_PLUGIN_WP.md](GUIDE_INSTALLA
 
 ## 2.3 Mise à jour PWA (`sw.js`), CSS (`app.css`) et `.exe` (`build_exe.bat`)
 
-- **Cache PWA (`sw.js`)** : à chaque modification de `index.html`, `app.css` ou `manifest.json`, incrémenter `CACHE_NAME` dans `sw.js` (actuellement `lav-pwa-v0.55`) pour forcer la mise à jour sur les téléphones.
+- **Cache PWA (`sw.js`)** : à chaque modification de `index.html`, `app.css` ou `manifest.json`, incrémenter `CACHE_NAME` dans `sw.js` (actuellement `lav-pwa-v0.56`) pour forcer la mise à jour sur les téléphones.
 - **Recompiler le `.exe`** : lancer `build_exe.bat` (nécessite Python 3, `pyinstaller` et `pymupdf`), puis supprimer les dossiers temporaires `build/` et `*.spec`.
 - **Recompiler `app.css`** *(uniquement si une nouvelle classe Tailwind absente de `app.css` est ajoutée dans `index.html`)* :
   ```powershell
