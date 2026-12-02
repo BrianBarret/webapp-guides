@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lav-pwa-v0.56';
+const CACHE_NAME = 'lav-pwa-v0.57';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,12 @@ self.addEventListener('install', e => {
       }
     })
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', e => {

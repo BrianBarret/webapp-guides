@@ -848,7 +848,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.56</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.57</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -903,7 +903,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.56';
+    const APP_VERSION = 'v0.57';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -1311,6 +1311,7 @@
 
     /* --- Bandeau d'information (hors-ligne / mise à jour / session) --- */
     const pendingUpdates = {}; // id -> guide déjà téléchargé, à appliquer sans casser la lecture en cours
+    let pendingAppWorker = null; // Service Worker en attente d'activation (nouvelle version de l'appli)
     function showBanner(msg, actionLabel, actionFn) {
       const el = document.getElementById('app-banner');
       if (!el) return;
@@ -1324,8 +1325,19 @@
       const el = document.getElementById('app-banner');
       if (el) el.classList.add('hidden');
     }
+    function applyAppSwUpdate() {
+      if (pendingAppWorker) {
+        try {
+          pendingAppWorker.postMessage({ type: 'SKIP_WAITING' });
+          return;
+        } catch (e) {}
+      }
+      location.reload();
+    }
     function refreshBanner() {
-      if (Object.keys(pendingUpdates).length) {
+      if (pendingAppWorker) {
+        showBanner("Mise à jour prête : redémarrez l'appli pour l'appliquer.", 'Redémarrer', applyAppSwUpdate);
+      } else if (Object.keys(pendingUpdates).length) {
         showBanner('Mise à jour disponible', 'Appliquer', applyPendingUpdates);
       } else if (isTokenExpired() && (state.offline || !navigator.onLine)) {
         showBanner('Reconnecte-toi au retour du réseau pour les mises à jour.');
@@ -1675,6 +1687,7 @@
         updateGpsButtonUI();
         if (state.gpsAuthorized) startUserLocation(false);
       }
+      if (typeof checkAppSwUpdate === 'function') checkAppSwUpdate();
     }
 
     function handleLogin(e) {
@@ -3488,6 +3501,22 @@ ${trkBlock}
       location.reload();
     }
 
+    let swRegistration = null;
+    let lastSwCheckAt = 0;
+    function checkAppSwUpdate(force) {
+      if (!swRegistration || state.offline || !navigator.onLine) return;
+      const now = Date.now();
+      if (!force && (now - lastSwCheckAt) < 30000) return;
+      lastSwCheckAt = now;
+      swRegistration.update().catch(() => {});
+    }
+
+    function notifyWaitingWorker(worker) {
+      if (!worker || !navigator.serviceWorker.controller) return;
+      pendingAppWorker = worker;
+      refreshBanner();
+    }
+
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swRefreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -3498,17 +3527,31 @@ ${trkBlock}
 
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then(reg => {
-          reg.update().catch(() => {});
+          swRegistration = reg;
+          if (reg.waiting) notifyWaitingWorker(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed') {
+                notifyWaitingWorker(newWorker);
+              }
+            });
+          });
+          checkAppSwUpdate(true);
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && navigator.onLine) {
-              reg.update().catch(() => {});
+            if (document.visibilityState === 'visible') {
+              checkAppSwUpdate(true);
             }
           });
+          setInterval(() => {
+            if (document.visibilityState === 'visible') checkAppSwUpdate();
+          }, 180000);
         })
         .catch(() => {});
     }
 
-    window.addEventListener('online', () => { updateNetworkBadges(); precacheDoneThisSession = false; precacheReadyGuides(); refreshBanner(); });
+    window.addEventListener('online', () => { updateNetworkBadges(); precacheDoneThisSession = false; precacheReadyGuides(); checkAppSwUpdate(true); refreshBanner(); });
     window.addEventListener('offline', () => { updateNetworkBadges(); refreshBanner(); });
 
     function syncViewportLayout() {
