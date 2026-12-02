@@ -473,65 +473,59 @@
     <!-- =========================================================
          ÉCRAN 1 : CONNEXION (PRÉ-REMPLI EN 1 TAP)
          ========================================================= -->
-    <section id="screen-login" class="safe-top-header flex-1 flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+    <section id="screen-login" class="safe-top-header flex-1 flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-semibold text-muted">Compagnon Moto PWA</span>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Mode nuit">☾</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
         </div>
       </div>
 
-      <div class="my-auto py-4">
-        <div class="flex flex-col items-center text-center mb-6">
-          <div class="w-24 h-24 rounded-full bg-white shadow-md border-2 border-sign/70 p-1 flex items-center justify-center overflow-hidden mb-3">
+      <div class="my-auto py-2 space-y-2.5">
+        <div class="flex flex-col items-center text-center mb-2">
+          <div class="w-16 h-16 rounded-full bg-white shadow-md border-2 border-sign/70 p-1 flex items-center justify-center overflow-hidden mb-2">
             <img src="./icons/logo-app.webp" alt="Testé et approuvé par Greg" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div style="display:none" class="w-full h-full rounded-full bg-ink text-sign font-display font-extrabold text-sm flex-col items-center justify-center leading-tight">
+            <div style="display:none" class="w-full h-full rounded-full bg-ink text-sign font-display font-extrabold text-xs flex-col items-center justify-center leading-tight">
               <span>GREG</span>
               <span class="text-[9px] text-white font-semibold">APPROUVÉ</span>
             </div>
           </div>
-          <h1 class="font-display text-2xl font-extrabold text-ink tracking-tight">Les Apprentis Voyageurs</h1>
-          <p class="text-sm text-muted mt-1 max-w-[300px]">
-            Connectez-vous avec votre compte boutique pour retrouver mes guides moto hors-ligne.
-          </p>
+          <h1 class="font-display text-xl font-extrabold text-ink tracking-tight">Les Apprentis Voyageurs</h1>
         </div>
 
-        <form id="login-form" onsubmit="handleLogin(event)" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+        <form id="login-form" onsubmit="handleLogin(event)" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
           <div>
-            <label for="login-email" class="block text-xs font-semibold text-muted mb-1">Email de votre compte</label>
-            <input id="login-email" type="email" value="motard.test@lesapprentisvoyageurs.fr" required class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-sign" />
+            <label for="login-email" class="block text-xs font-semibold text-muted mb-1">Email</label>
+            <input id="login-email" type="email" value="motard.test@lesapprentisvoyageurs.fr" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-sign" />
           </div>
           <div>
             <label for="login-pass" class="block text-xs font-semibold text-muted mb-1">Mot de passe</label>
-            <input id="login-pass" type="password" value="DemoRGA2027!" required class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-sign" />
+            <input id="login-pass" type="password" value="DemoRGA2027!" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-sign" />
           </div>
-          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-ink text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">
-            Se connecter &amp; synchroniser mes guides
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-ink text-white font-bold text-sm shadow-sm active:scale-[0.99] transition whitespace-nowrap">
+            Se connecter
           </button>
-          <p class="text-[11px] text-center text-muted">
-            Mode démonstration pré-rempli : appuyez simplement sur le bouton ci-dessus.
+          <p class="text-[11px] text-center text-muted leading-tight">
+            Mode démo pré-rempli
           </p>
         </form>
 
-        <!-- Engagement confidentialité : 100 % privé sans collecte -->
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2.5">
-          <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.5-3.8"/></svg>
-          <div class="min-w-0">
-            <p class="text-xs font-extrabold text-ok leading-tight">Aucune donnée envoyée à nos serveurs</p>
-            <p class="text-[11px] text-ink leading-snug mt-0.5">Aucun cookie ni pistage : votre position GPS, vos notes et votre budget restent uniquement sur votre téléphone.</p>
-          </div>
+        <!-- Engagement confidentialité compact -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-2">
+          <svg width="16" height="16" style="width:16px;height:16px" class="shrink-0 text-ok" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.5-3.8"/></svg>
+          <p class="text-[11px] text-ink leading-tight"><strong class="text-ok">Aucune donnée envoyée à nos serveurs</strong> · Tout reste sur votre téléphone.</p>
         </div>
 
         <!-- Bloc Installer l'application (masqué si déjà en mode PWA installée) -->
-        <div id="login-install-box" class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-2" style="margin-top:12px">
-          <p class="text-[11px] font-extrabold text-muted text-center">Installer l'application sur votre téléphone</p>
+        <div id="login-install-box" class="bg-white rounded-2xl p-2.5 border border-slate-200/80 space-y-1.5">
+          <p class="text-[11px] font-extrabold text-muted text-center">Installer l'application</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="handleInstallChoice('android')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
-              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.86-.5l-1.88 3.25a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.7 10.7 0 0 0 1.2 18h21.6a10.7 10.7 0 0 0-5.2-8.52zM7.5 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+            <button type="button" onclick="handleInstallChoice('android')" class="py-2 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="16" height="16" style="width:16px;height:16px" class="shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.86-.5l-1.88 3.25a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.7 10.7 0 0 0 1.2 18h21.6a10.7 10.7 0 0 0-5.2-8.52zM7.5 14.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
               <span>Android</span>
             </button>
-            <button type="button" onclick="handleInstallChoice('ios')" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
-              <svg width="18" height="18" style="width:18px;height:18px" class="shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.29-.13-2.52.76-3.18.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.26-.87-2.28-3.44zM14.3 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>
+            <button type="button" onclick="handleInstallChoice('ios')" class="py-2 px-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-ink flex items-center justify-center gap-1.5 active:scale-95">
+              <svg width="16" height="16" style="width:16px;height:16px" class="shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.04-1.65-1.29-.13-2.52.76-3.18.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.26-.87-2.28-3.44zM14.3 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>
               <span>Apple / iOS</span>
             </button>
           </div>
@@ -539,7 +533,7 @@
         </div>
       </div>
 
-      <div class="text-center text-[11px] text-muted pb-2">
+      <div class="text-center text-[11px] text-muted pt-1" style="padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));">
         lesapprentisvoyageurs.fr · 100 % route, testé sur place par Greg
       </div>
     </section>
@@ -630,8 +624,8 @@
       <header class="safe-top-header bg-white border-b border-slate-200 px-4 pt-3.5 pb-3 shrink-0 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button type="button" onclick="showScreen('library')" aria-label="Retour à Mes Guides" class="w-10 h-10 rounded-xl bg-slate-100 text-ink flex items-center justify-center shrink-0 font-bold text-lg active:scale-95">
-              ←
+            <button type="button" onclick="showScreen('library')" aria-label="Retour à Mes Guides" title="Retour à Mes Guides" class="w-10 h-10 rounded-full text-white flex items-center justify-center shrink-0 active:scale-95 shadow-sm transition" style="background:#1D6FD8">
+              <svg width="17" height="17" style="width:17px;height:17px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
             </button>
             <div class="min-w-0">
               <h2 id="gd-title" class="font-display text-base font-extrabold text-ink truncate leading-tight">Chargement…</h2>
@@ -705,7 +699,7 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold" title="Mode nuit">☾</button>
-            <button type="button" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
+            <button type="button" id="reader-fullscreen-btn" onclick="toggleFullscreen(); toggleReaderSettings(false);" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">⛶ Plein écran</button>
             <button type="button" onclick="toggleReaderSettings(false); openDemoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">🔧 Outils</button>
             <button type="button" onclick="toggleReaderSettings(false); openInfoModal();" class="py-2 px-2.5 rounded-xl bg-slate-100 text-ink text-xs font-bold">ℹ Infos</button>
           </div>
@@ -812,7 +806,7 @@
           </button>
 
           <button type="button" onclick="toggleFullscreen(); closeModal('modal-demo');" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-ink font-semibold text-sm flex items-center justify-between">
-            <span>Basculer en plein écran (masquer barre URL)</span>
+            <span id="demo-fullscreen-label">Passer en plein écran (masquer barre URL)</span>
             <span class="text-xs font-bold">⛶</span>
           </button>
 
@@ -1586,6 +1580,21 @@
       showToast(state.darkUI ? 'Mode Nuit activé' : 'Mode Jour activé');
     }
 
+    function updateFullscreenButtons() {
+      const isFs = !!document.fullscreenElement;
+      const demoLbl = document.getElementById('demo-fullscreen-label');
+      if (demoLbl) {
+        demoLbl.textContent = isFs
+          ? 'Revenir en mode normal (quitter le plein écran)'
+          : 'Passer en plein écran (masquer barre URL)';
+      }
+      const rdrBtn = document.getElementById('reader-fullscreen-btn');
+      if (rdrBtn) {
+        rdrBtn.textContent = isFs ? '⛶ Mode normal' : '⛶ Plein écran';
+      }
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenButtons);
+
     function toggleFullscreen() {
       const tip = 'Astuce : Menu ⋮ → "Installer l\'application" pour masquer la barre d\'adresse.';
       if (!document.documentElement.requestFullscreen) {
@@ -1595,10 +1604,12 @@
       try {
         if (!document.fullscreenElement) {
           Promise.resolve(document.documentElement.requestFullscreen())
-            .then(() => showToast('Plein écran activé'))
+            .then(() => { updateFullscreenButtons(); showToast('Plein écran activé'); })
             .catch(() => showToast(tip));
         } else {
-          Promise.resolve(document.exitFullscreen()).catch(() => {});
+          Promise.resolve(document.exitFullscreen())
+            .then(() => { updateFullscreenButtons(); showToast('Mode normal activé'); })
+            .catch(() => {});
         }
       } catch (e) {
         showToast(tip);
