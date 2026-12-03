@@ -1248,7 +1248,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.66';
+    const APP_VERSION = 'v0.67';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -3652,6 +3652,9 @@
 
       const landFill = dark ? '#202923' : '#F4F1E8';
       const landStroke = dark ? '#38463D' : '#C5C0B0';
+      const mtnFill = dark ? '#263429' : '#E2ECD9';
+      const parkFill = dark ? '#29402E' : '#CCE1BF';
+      const parkStroke = dark ? '#3E6346' : '#8DB87C';
       const deptStroke = dark ? '#2E3A33' : '#DFDACE';
       const lakeFill = dark ? '#25435A' : '#A9CBE4';
       const riverColor = dark ? '#2C4B63' : '#A9CBE4';
@@ -3666,6 +3669,30 @@
           weight: 1,
           fillColor: landFill,
           fillOpacity: 1,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
+      (offlineMapData.mountains || []).forEach(ring => {
+        L.polygon(ring, {
+          renderer,
+          pane: 'offlineBase',
+          stroke: false,
+          fillColor: mtnFill,
+          fillOpacity: 0.9,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
+      (offlineMapData.parks || []).forEach(ring => {
+        L.polygon(ring, {
+          renderer,
+          pane: 'offlineBase',
+          color: parkStroke,
+          weight: 0.9,
+          dashArray: '3, 3',
+          fillColor: parkFill,
+          fillOpacity: 0.78,
           interactive: false
         }).addTo(offlineVectorGroup);
       });
