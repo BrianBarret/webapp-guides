@@ -731,6 +731,51 @@
     }
     html.dark-ui .partner-modal-desc { color: #E2DBD0 !important; }
 
+    /* Pastilles partenaires dans l'étape "Rejoindre hébergement" / "Nuit" de l'onglet Étapes */
+    .step-partner-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .step-partner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #FAF5ED;
+      border: 2px solid #E26220;
+      box-shadow: 0 0 0 1px #111827, 0 2px 6px rgba(226, 98, 32, 0.16);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease;
+    }
+    .step-partner-pill:active { transform: scale(0.97); }
+    .step-partner-pill-star {
+      color: #E26220;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .step-partner-pill-arrow {
+      color: #C4490F;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    html.dark-ui .step-partner-pill {
+      background: #2A2018 !important;
+      border-color: #E8702A !important;
+      box-shadow: 0 0 0 1px #090B0A, 0 2px 8px rgba(232, 112, 42, 0.24) !important;
+      color: #FAF5ED !important;
+    }
+    html.dark-ui .step-partner-pill-star,
+    html.dark-ui .step-partner-pill-arrow { color: #FB923C !important; }
+
     /* Toast discret */
     #toast {
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1183,7 +1228,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.64';
+    const APP_VERSION = 'v0.65';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -3013,6 +3058,28 @@
         ? (paceEntry.anchorIdx >= 0 ? paceEntry.anchorIdx : activeStepIdx)
         : -1;
 
+      const dayPartners = (day.lodgings || []).filter(l => l.partner);
+      const hasRejoindreStep = steps.some(st => st.type === 'transfer' && /rejoindre.*h[ée]bergement/i.test(st.title || ''));
+      const buildStepPartnersHtml = () => {
+        if (!dayPartners.length) return '';
+        const pills = dayPartners.map(p => {
+          const pIdx = registerPartnerItem(p);
+          return `
+            <button type="button" onclick="openPartnerModal(${pIdx})" class="step-partner-pill" aria-label="Ouvrir la fiche partenaire ${escHtml(p.name)}">
+              <span class="step-partner-pill-star">★</span>
+              <span>${escHtml(p.name)}</span>
+              <span class="step-partner-pill-arrow">›</span>
+            </button>
+          `;
+        }).join('');
+        return `
+          <div class="space-y-1 pt-0.5">
+            <p class="partner-card-kicker">${dayPartners.length > 1 ? 'Établissements partenaires' : 'Établissement partenaire'}</p>
+            <div class="step-partner-row">${pills}</div>
+          </div>
+        `;
+      };
+
       let lastSectionTitle = '';
       const stepsHtml = steps.map((s, sIdx) => {
         let bannerHtml = '';
@@ -3052,6 +3119,13 @@
         const estTimeLabel = showEstimated ? formatEstimatedStepTime(s, paceEntry.offset) : '';
         const estColorCls = paceEntry && paceEntry.offset < 0 ? 'text-ok' : 'text-amber-700';
 
+        const isPartnerTargetStep = dayPartners.length > 0 && (
+          hasRejoindreStep
+            ? (s.type === 'transfer' && /rejoindre.*h[ée]bergement/i.test(s.title || ''))
+            : (s.type === 'lodging')
+        );
+        const stepPartnersHtml = isPartnerTargetStep ? buildStepPartnersHtml() : '';
+
         return `
           ${bannerHtml}
           <div data-step-idx="${sIdx}" data-can-anchor="${canAnchor ? '1' : '0'}" class="${isCurrentStep ? 'step-active-wave' : 'bg-slate-50 border border-slate-200/80'} rounded-2xl p-3 space-y-2 transition">
@@ -3078,6 +3152,7 @@
                 ${s.infos ? `<p class="text-xs text-muted mt-0.5 whitespace-pre-line">${escHtml(s.infos)}</p>` : ''}
               </div>
             </div>
+            ${stepPartnersHtml}
             ${alertsHtml}
             ${s.note ? `
               <details class="note-box bg-white rounded-xl border border-slate-200/90 px-3 py-2" ${expandAllNotes ? 'open' : ''}>
