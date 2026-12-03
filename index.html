@@ -399,15 +399,63 @@
     .nav-footer {
       padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
-    /* Compensation iOS sans viewport-fit=cover (env(safe-area-inset-bottom) = 0px) */
+    /* Compensation iOS sans viewport-fit=cover (rayons concentriques adaptés aux coins arrondis iPhone) */
     html.ios-standalone #map-floating-controls {
-      bottom: 50px !important;
+      left: 16px !important;
+      right: 16px !important;
+      bottom: 28px !important;
+    }
+    html.ios-standalone #map-floating-controls .floating-dock {
+      border-radius: 32px !important;
+      padding: 6px 8px !important;
+    }
+    html.ios-standalone #map-floating-controls .floating-dock > button {
+      border-radius: 24px !important;
     }
     html.ios-browser #map-floating-controls {
-      bottom: 38px !important;
+      bottom: 30px !important;
     }
     html.ios-standalone .dmd-footer {
-      padding-bottom: 54px;
+      padding: 10px 20px 26px !important;
+    }
+    html.ios-standalone #btn-send-dmd2 {
+      border-radius: 9999px !important;
+    }
+    html.ios-standalone .nav-footer {
+      margin: 0 16px 18px !important;
+      padding: 6px !important;
+      border: 1px solid rgba(15, 23, 42, 0.10) !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+    }
+    html.ios-standalone.dark-ui .nav-footer {
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+    html.ios-standalone .nav-footer > button {
+      border-radius: 9999px !important;
+    }
+    html.ios-browser .nav-footer {
+      padding-bottom: 18px !important;
+    }
+    html.ios-standalone #modal-demo,
+    html.ios-standalone #modal-info,
+    html.ios-standalone #modal-report {
+      padding: 16px 16px 20px !important;
+    }
+    html.ios-standalone #modal-demo > div,
+    html.ios-standalone #modal-info > div,
+    html.ios-standalone #modal-report > div {
+      border-radius: 28px 28px 36px 36px !important;
+      padding: 18px 16px 18px !important;
+    }
+    html.ios-standalone #modal-demo .grid > button,
+    html.ios-standalone #modal-info a,
+    html.ios-standalone #modal-report button[type="submit"] {
+      border-radius: 9999px !important;
+    }
+    html.ios-standalone #screen-guide-days > div.overflow-y-auto {
+      padding-bottom: 44px !important;
     }
 
     /* Carte Leaflet + Fond vectoriel hors-ligne */
@@ -848,7 +896,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.59</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.61</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -903,7 +951,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.59';
+    const APP_VERSION = 'v0.61';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
