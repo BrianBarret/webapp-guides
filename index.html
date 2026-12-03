@@ -495,6 +495,26 @@
       background: #CBD5E1;
       border-color: #0F172A;
     }
+    .offline-pass-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      color: #854D0E;
+      background: rgba(254, 249, 195, 0.88);
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      border-radius: 9999px;
+      padding: 1px 6px;
+    }
+    html.dark-ui .offline-pass-dot {
+      color: #FDE68A;
+      background: rgba(66, 42, 14, 0.88);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.7; }
     .custom-pin {
       display: flex; align-items: center; justify-content: center;
@@ -1228,7 +1248,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.65';
+    const APP_VERSION = 'v0.66';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -3597,7 +3617,7 @@
         mapLayerGroup._waveSvgRenderer = L.svg({ padding: 0.5 });
         focusHighlightLayer = L.layerGroup().addTo(mapInstance);
         userLocationLayer = L.layerGroup().addTo(mapInstance);
-        mapInstance.on('zoomend', renderOfflineCityLabels);
+        mapInstance.on('zoomend moveend', renderOfflineCityLabels);
         ensureOfflineVectorBase();
       } catch (e) {
         /* Repli silencieux si hors-ligne */
@@ -3633,7 +3653,10 @@
       const landFill = dark ? '#202923' : '#F4F1E8';
       const landStroke = dark ? '#38463D' : '#C5C0B0';
       const deptStroke = dark ? '#2E3A33' : '#DFDACE';
+      const lakeFill = dark ? '#25435A' : '#A9CBE4';
       const riverColor = dark ? '#2C4B63' : '#A9CBE4';
+      const mainRoadColor = dark ? '#47504B' : '#D9C7A3';
+      const hwRoadColor = dark ? '#785E3A' : '#E5AE5B';
 
       (offlineMapData.land || []).forEach(ring => {
         L.polygon(ring, {
@@ -3658,6 +3681,18 @@
         }).addTo(offlineVectorGroup);
       });
 
+      (offlineMapData.lakes || []).forEach(ring => {
+        L.polygon(ring, {
+          renderer,
+          pane: 'offlineBase',
+          color: lakeFill,
+          weight: 0.8,
+          fillColor: lakeFill,
+          fillOpacity: 0.95,
+          interactive: false
+        }).addTo(offlineVectorGroup);
+      });
+
       (offlineMapData.rivers || []).forEach(line => {
         L.polyline(line, {
           renderer,
@@ -3669,6 +3704,37 @@
         }).addTo(offlineVectorGroup);
       });
 
+      // Réseau routier principal hors-ligne (Palier +1) : nationales puis autoroutes
+      const roadsObj = offlineMapData.roads;
+      if (roadsObj) {
+        if (!offlineMapData._decodedRoads) {
+          offlineMapData._decodedRoads = {
+            main: (roadsObj.main || []).map(enc => decodePolyline(enc)).filter(pts => pts.length >= 2),
+            hw: (roadsObj.hw || []).map(enc => decodePolyline(enc)).filter(pts => pts.length >= 2)
+          };
+        }
+        offlineMapData._decodedRoads.main.forEach(pts => {
+          L.polyline(pts, {
+            renderer,
+            pane: 'offlineBase',
+            color: mainRoadColor,
+            weight: 1.25,
+            opacity: 0.85,
+            interactive: false
+          }).addTo(offlineVectorGroup);
+        });
+        offlineMapData._decodedRoads.hw.forEach(pts => {
+          L.polyline(pts, {
+            renderer,
+            pane: 'offlineBase',
+            color: hwRoadColor,
+            weight: 1.85,
+            opacity: 0.9,
+            interactive: false
+          }).addTo(offlineVectorGroup);
+        });
+      }
+
       renderOfflineCityLabels();
     }
 
@@ -3676,10 +3742,28 @@
       if (!mapInstance || !offlineLabelsGroup || !offlineMapData || !window.L) return;
       offlineLabelsGroup.clearLayers();
       const z = mapInstance.getZoom();
-      const maxRank = z <= 6 ? 3 : (z === 7 ? 5 : 9);
+      const bounds = mapInstance.getBounds().pad(0.12);
+      const maxRank = z <= 6 ? 3 : (z === 7 ? 5 : (z === 8 ? 6 : (z === 9 ? 7 : (z === 10 ? 8 : 9))));
+      const placedPts = [];
 
-      (offlineMapData.cities || []).forEach(([lat, lng, name, rank]) => {
-        if (rank > maxRank) return;
+      const canPlace = (lat, lng, minDx, minDy) => {
+        const pt = mapInstance.latLngToContainerPoint([lat, lng]);
+        for (let i = 0; i < placedPts.length; i++) {
+          if (Math.abs(pt.x - placedPts[i].x) < minDx && Math.abs(pt.y - placedPts[i].y) < minDy) {
+            return false;
+          }
+        }
+        placedPts.push(pt);
+        return true;
+      };
+
+      // 1. Villes & villages dans la fenêtre visible (triées par importance + anti-chevauchement)
+      const cities = offlineMapData.cities || [];
+      for (let i = 0; i < cities.length; i++) {
+        const [lat, lng, name, rank] = cities[i];
+        if (rank > maxRank) continue;
+        if (!bounds.contains([lat, lng])) continue;
+        if (!canPlace(lat, lng, 62, 22)) continue;
         const isMajor = rank <= 4;
         const icon = L.divIcon({
           className: '',
@@ -3693,7 +3777,30 @@
           interactive: false,
           keyboard: false
         }).addTo(offlineLabelsGroup);
-      });
+        if (placedPts.length >= 65) break;
+      }
+
+      // 2. Grands cols moto (affichés à partir du zoom 9)
+      if (z >= 9) {
+        const passes = offlineMapData.passes || [];
+        for (let i = 0; i < passes.length; i++) {
+          const [lat, lng, name, alt] = passes[i];
+          if (!bounds.contains([lat, lng])) continue;
+          if (!canPlace(lat, lng, 78, 24)) continue;
+          const icon = L.divIcon({
+            className: '',
+            html: `<span class="offline-pass-dot">⛰ ${escHtml(name)}${alt ? ' · ' + alt + 'm' : ''}</span>`,
+            iconSize: null,
+            iconAnchor: [4, 8]
+          });
+          L.marker([lat, lng], {
+            icon,
+            pane: 'offlineLabels',
+            interactive: false,
+            keyboard: false
+          }).addTo(offlineLabelsGroup);
+        }
+      }
     }
 
     function drawDayOnMap(forceRedraw = false) {
