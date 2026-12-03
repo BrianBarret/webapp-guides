@@ -1183,7 +1183,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.63';
+    const APP_VERSION = 'v0.64';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -2576,19 +2576,28 @@
       openPartnerModal(idx);
     }
 
+    function cleanGpxDesc(desc) {
+      if (!desc) return '';
+      return String(desc)
+        .replace(/\brelais[\s\-]+motards?\b[.,;:\s\-–—]*/gi, '')
+        .replace(/^[\s.,;:\-–—]+|[\s.,;:\-–—]+$/g, '')
+        .trim();
+    }
+
     function openPartnerModal(idx) {
       const item = _partnerModalItems[idx];
       const modal = document.getElementById('modal-partner');
       const body = document.getElementById('modal-partner-body');
       if (!item || !modal || !body) return;
 
-      const safeUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      const rawUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      const safeUrl = (rawUrl && !/relais-motards\.com/i.test(rawUrl)) ? rawUrl : '';
       const isBooking = safeUrl && /booking\.com/i.test(safeUrl);
-      const isRelais = safeUrl && /relais-motards\.com/i.test(safeUrl);
-      const urlLabel = isBooking ? 'Réserver sur Booking ↗' : (isRelais ? 'Relais Motards ↗' : 'Site / Réserver ↗');
+      const urlLabel = isBooking ? 'Réserver sur Booking ↗' : 'Site / Réserver ↗';
       const telHref = item.phone ? `tel:${escHtml(item.phone.replace(/[^+\d]/g, ''))}` : '';
       const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
       const approved = state.approvedNotes[item.name] || '';
+      const cleanDesc = cleanGpxDesc(item.gpxDesc);
 
       body.innerHTML = `
         <div class="partner-box flex items-center justify-between gap-2.5">
@@ -2623,10 +2632,10 @@
           </div>
         ` : ''}
 
-        ${(item.note || item.gpxDesc || approved) ? `
+        ${(item.note || cleanDesc || approved) ? `
           <div class="partner-box space-y-1.5">
             ${item.note ? `<p class="partner-modal-desc">${escHtml(item.note)}</p>` : ''}
-            ${item.gpxDesc ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold text-amber-900">${escHtml(item.gpxDesc)}</span>` : ''}
+            ${cleanDesc ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold text-amber-900">${escHtml(cleanDesc)}</span>` : ''}
             ${approved ? `<p class="text-[11px] font-bold text-ok">✓ Mise à jour Greg : ${escHtml(approved)}</p>` : ''}
           </div>
         ` : ''}
@@ -2663,7 +2672,8 @@
       if (e.key === 'Escape') closePartnerModal();
     });
 
-    function renderPlaceCard(item, badgePrefix) {
+    function renderPlaceCard(item, badgePrefix, opts = null) {
+      const neutral = Boolean(opts && opts.neutral);
       const extraNote = state.approvedNotes[item.name]
         ? `<p class="text-[11px] font-semibold text-ok mt-1">✓ Mise à jour Greg : ${escHtml(state.approvedNotes[item.name])}</p>`
         : '';
@@ -2672,16 +2682,17 @@
         ? `${escHtml(item.place)} · `
         : '';
 
-      const gpxBadge = item.gpxDesc
-        ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">${escHtml(item.gpxDesc)}</span>`
+      const cleanDesc = cleanGpxDesc(item.gpxDesc);
+      const gpxBadge = cleanDesc
+        ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">${escHtml(cleanDesc)}</span>`
         : '';
 
-      const safeUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      const rawUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      const safeUrl = (rawUrl && !/relais-motards\.com/i.test(rawUrl)) ? rawUrl : '';
       let linkPill = '';
       if (safeUrl) {
         const isBooking = /booking\.com/i.test(safeUrl);
-        const isRelais = /relais-motards\.com/i.test(safeUrl);
-        const linkLabel = isBooking ? 'Booking · Réserver' : (isRelais ? 'Relais Motards' : 'Site web');
+        const linkLabel = isBooking ? 'Booking · Réserver' : 'Site web';
         linkPill = `
           <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
             <span>${escHtml(linkLabel)}</span>
@@ -2748,7 +2759,7 @@
         ? `<div class="flex items-center gap-1.5 shrink-0">${mapBtn}${phoneBtn}</div>`
         : '';
 
-      if (item.choice) {
+      if (item.choice && !neutral) {
         return `
           <div class="rounded-2xl border-2 border-sign bg-white p-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
@@ -2880,7 +2891,7 @@
           ${otherExcelLodgings.length ? `
             <div class="space-y-2.5 ${partnerLodgings.length ? 'pt-2' : ''}">
               ${partnerLodgings.length ? `<h4 class="font-display font-extrabold text-xs uppercase tracking-wide text-muted">Autres hébergements</h4>` : ''}
-              ${otherExcelLodgings.map(l => renderPlaceCard(l, 'Hébergement principal')).join('')}
+              ${otherExcelLodgings.map(l => renderPlaceCard(l, '', { neutral: true })).join('')}
             </div>
           ` : (!partnerLodgings.length ? `
             <div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Pas d'hébergement d'étape prévu sur ${escHtml(day.code)}.</div>
@@ -3711,7 +3722,7 @@
         '🛏',
         l.partner ? '#FAF5ED' : '#182026',
         l.name,
-        l.phone || l.gpxDesc || l.time,
+        l.phone || cleanGpxDesc(l.gpxDesc) || l.time,
         l.partner ? { partner: true, item: l } : null
       ));
       (day.fuel || []).forEach(f => addPin(f.lat, f.lng, '⛽', '#1D6FD8', f.name, `Km ${f.km}`));
