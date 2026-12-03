@@ -504,19 +504,19 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.28);
     }
     .custom-pin.is-partner {
-      width: 34px; height: 34px;
-      background: #EA4D11 !important;
-      border: 2.5px solid #FAF5ED;
-      box-shadow: 0 0 0 2px #111827, 0 4px 12px rgba(234, 77, 17, 0.45);
-      font-size: 15px;
+      width: 36px; height: 36px;
+      background: #FAF5ED !important;
+      color: #111827 !important;
+      border: 3px solid #E26220;
+      box-shadow: 0 0 0 1.5px #111827, 0 4px 12px rgba(17, 24, 39, 0.35);
     }
 
-    /* Carte Établissement Partenaire (charte brochure : crème + orange vif + filet noir) */
+    /* Carte Établissement Partenaire (charte brochure : crème + orange chaud + filet noir) */
     .partner-card {
       position: relative;
       background: #FAF5ED;
-      border: 2.5px solid #EA4D11;
-      box-shadow: 0 0 0 1.5px #111827, 0 4px 14px rgba(234, 77, 17, 0.14);
+      border: 2.5px solid #E26220;
+      box-shadow: 0 0 0 1.5px #111827, 0 4px 14px rgba(226, 98, 32, 0.14);
       border-radius: 18px;
       padding: 12px 13px;
       cursor: pointer;
@@ -533,7 +533,7 @@
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #C93D08;
+      color: #C4490F;
       line-height: 1.25;
     }
     .partner-card-title {
@@ -565,10 +565,10 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: 11px;
       font-weight: 700;
-      color: #C93D08;
+      color: #C4490F;
     }
     .partner-phone-btn {
       width: 40px;
@@ -576,7 +576,7 @@
       border-radius: 14px;
       background: #111827;
       color: #FAF5ED;
-      border: 1.5px solid #EA4D11;
+      border: 1.5px solid #E26220;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -588,8 +588,8 @@
       height: 40px;
       border-radius: 14px;
       background: #FFF7ED;
-      color: #EA4D11;
-      border: 1.5px solid #EA4D11;
+      color: #E26220;
+      border: 1.5px solid #E26220;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -598,6 +598,10 @@
 
     /* Petite carte dédiée au tap sur un établissement partenaire */
     #modal-partner {
+      z-index: 950;
+      background: rgba(15, 23, 42, 0.58);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
       padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: contain;
@@ -610,7 +614,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: #ECE7DF;
-      border: 3px solid #EA4D11;
+      border: 3px solid #E26220;
       box-shadow: 0 0 0 2px #111827, 0 20px 50px rgba(0, 0, 0, 0.45);
       border-radius: 26px;
       padding: 16px;
@@ -623,10 +627,40 @@
     }
     .partner-box {
       background: #FAF5ED;
-      border: 2px solid #EA4D11;
+      border: 2px solid #E26220;
       box-shadow: 0 0 0 1px #111827;
       border-radius: 16px;
       padding: 10px 12px;
+    }
+    .partner-modal-title {
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 800;
+      margin-top: 2px;
+      overflow-wrap: break-word;
+    }
+    .partner-modal-place {
+      font-size: 13.5px;
+      line-height: 1.25;
+      font-weight: 800;
+      overflow-wrap: break-word;
+    }
+    .partner-modal-phone {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .partner-modal-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .partner-modal-close-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.68;
+      padding-top: 2px;
     }
     .partner-pill-icon {
       width: 30px;
@@ -640,7 +674,7 @@
     .partner-pill-divider {
       width: 1.5px;
       height: 20px;
-      background: #EA4D11;
+      background: #E26220;
       opacity: 0.65;
       flex-shrink: 0;
     }
@@ -654,25 +688,25 @@
       font-size: 13px;
       font-weight: 800;
       text-decoration: none;
-      background: #EA4D11;
+      background: #E26220;
       color: #ffffff;
       border: 1.5px solid #111827;
-      box-shadow: 0 3px 10px rgba(234, 77, 17, 0.28);
+      box-shadow: 0 3px 10px rgba(226, 98, 32, 0.28);
       transition: transform 0.12s ease;
     }
     .partner-cta-btn:active { transform: scale(0.97); }
     .partner-cta-btn.is-secondary {
       background: #111827;
       color: #FAF5ED;
-      border-color: #EA4D11;
+      border-color: #E26220;
       box-shadow: 0 3px 10px rgba(17, 24, 39, 0.22);
     }
 
     /* Mode sombre : conserver l'identité orange/crème tout en restant doux la nuit */
     html.dark-ui .partner-card {
       background: #241B14 !important;
-      border-color: #F05A1A !important;
-      box-shadow: 0 0 0 1.5px #090B0A, 0 4px 16px rgba(240, 90, 26, 0.22) !important;
+      border-color: #E8702A !important;
+      box-shadow: 0 0 0 1.5px #090B0A, 0 4px 16px rgba(232, 112, 42, 0.22) !important;
     }
     html.dark-ui .partner-card-kicker,
     html.dark-ui .partner-card-hint { color: #FB923C !important; }
@@ -681,22 +715,21 @@
     html.dark-ui .partner-map-btn {
       background: #332216 !important;
       color: #FB923C !important;
-      border-color: #F05A1A !important;
+      border-color: #E8702A !important;
     }
     html.dark-ui .partner-sheet-card {
       background: #1E1712 !important;
-      border-color: #F05A1A !important;
+      border-color: #E8702A !important;
       box-shadow: 0 0 0 2px #090B0A, 0 20px 50px rgba(0, 0, 0, 0.65) !important;
       color: #FAF5ED !important;
     }
     html.dark-ui .partner-box {
       background: #2A2018 !important;
-      border-color: #F05A1A !important;
+      border-color: #E8702A !important;
       box-shadow: 0 0 0 1px #090B0A !important;
       color: #FAF5ED !important;
     }
-    html.dark-ui .partner-box .text-slate-700,
-    html.dark-ui .partner-box .text-slate-600 { color: #E2DBD0 !important; }
+    html.dark-ui .partner-modal-desc { color: #E2DBD0 !important; }
 
     /* Toast discret */
     #toast {
@@ -1137,7 +1170,7 @@
     </div>
 
     <!-- Petite carte dédiée au tap sur un établissement partenaire (un tap n'importe où referme) -->
-    <div id="modal-partner" onclick="closePartnerModal(event)" class="hidden fixed inset-0 z-[910] bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+    <div id="modal-partner" onclick="closePartnerModal(event)" class="hidden fixed inset-0 flex items-center justify-center">
       <div id="modal-partner-body" class="partner-sheet-card space-y-2.5" role="dialog" aria-modal="true" aria-label="Fiche établissement partenaire"></div>
     </div>
 
@@ -1150,7 +1183,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.62';
+    const APP_VERSION = 'v0.63';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -2561,30 +2594,30 @@
         <div class="partner-box flex items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
             <p class="partner-card-kicker">★ Établissement partenaire${item.time ? ' · ' + escHtml(item.time) : ''}</p>
-            <h3 class="font-display font-extrabold text-[17px] leading-snug mt-0.5 break-words">${escHtml(item.name)}</h3>
+            <h3 class="font-display partner-modal-title">${escHtml(item.name)}</h3>
           </div>
           <img src="./icons/badge-partenaires.webp" alt="Badge Établissement Partenaire" width="74" height="74" style="width:74px;height:74px;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.24))" />
         </div>
 
         ${(item.place || item.phone) ? `
-          <div class="grid grid-cols-1 gap-2">
+          <div class="space-y-2">
             ${item.place ? `
               <div class="partner-box flex items-center gap-2.5 py-2">
-                <span class="partner-pill-icon" style="background:#EA4D11;color:#ffffff">
+                <span class="partner-pill-icon" style="background:#E26220;color:#ffffff">
                   <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
                 </span>
                 <span class="partner-pill-divider"></span>
-                <span class="font-display font-extrabold text-[13.5px] leading-tight break-words">${escHtml(item.place)}</span>
+                <span class="font-display partner-modal-place">${escHtml(item.place)}</span>
               </div>
             ` : ''}
             ${item.phone ? `
-              <a href="${telHref}" data-partner-action="call" onclick="event.stopPropagation()" class="partner-box flex items-center gap-2.5 py-2 no-underline active:scale-[0.98]" style="color:inherit">
+              <a href="${telHref}" data-partner-action="call" onclick="event.stopPropagation()" class="partner-box flex items-center gap-2.5 py-2 active:scale-[0.98]" style="color:inherit;text-decoration:none">
                 <span class="partner-pill-icon" style="background:#111827;color:#FAF5ED">
                   <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .95.68l1.5 4.49a1 1 0 0 1-.5 1.21l-2.26 1.13a11.04 11.04 0 0 0 5.52 5.52l1.13-2.26a1 1 0 0 1 1.21-.5l4.49 1.5a1 1 0 0 1 .68.95V19a2 2 0 0 1-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
                 </span>
                 <span class="partner-pill-divider"></span>
-                <span class="font-display font-extrabold text-[14.5px] tracking-wide">${escHtml(item.phone)}</span>
-                <span class="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:#EA4D11;color:#ffffff">Appeler</span>
+                <span class="font-display partner-modal-phone">${escHtml(item.phone)}</span>
+                <span class="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:#E26220;color:#ffffff">Appeler</span>
               </a>
             ` : ''}
           </div>
@@ -2592,9 +2625,9 @@
 
         ${(item.note || item.gpxDesc || approved) ? `
           <div class="partner-box space-y-1.5">
-            ${item.note ? `<p class="text-[13px] leading-relaxed text-slate-700">${escHtml(item.note)}</p>` : ''}
-            ${item.gpxDesc ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10.5px] font-extrabold text-amber-900">${escHtml(item.gpxDesc)}</span>` : ''}
-            ${approved ? `<p class="text-[11.5px] font-bold text-ok">✓ Mise à jour Greg : ${escHtml(approved)}</p>` : ''}
+            ${item.note ? `<p class="partner-modal-desc">${escHtml(item.note)}</p>` : ''}
+            ${item.gpxDesc ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold text-amber-900">${escHtml(item.gpxDesc)}</span>` : ''}
+            ${approved ? `<p class="text-[11px] font-bold text-ok">✓ Mise à jour Greg : ${escHtml(approved)}</p>` : ''}
           </div>
         ` : ''}
 
@@ -2614,7 +2647,7 @@
           </div>
         ` : ''}
 
-        <p class="text-center text-[11px] font-semibold opacity-65 pt-0.5">Touchez la fiche pour fermer</p>
+        <p class="partner-modal-close-hint">Touchez la fiche pour fermer</p>
       `;
 
       modal.classList.remove('hidden');
@@ -3647,23 +3680,25 @@
         }
       }
 
+      const partnerBedSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v11"/><path d="M3 14h18v4"/><path d="M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7.5" cy="10.5" r="1.8" fill="#E26220" stroke="#111827" stroke-width="1.5"/></svg>`;
+
       const addPin = (lat, lng, label, bg, title, sub, opts = null) => {
         if (typeof lat !== 'number' || typeof lng !== 'number') return;
         if (scope === 'day') boundsPts.push([lat, lng]);
         const isPartner = Boolean(opts && opts.partner);
         const icon = L.divIcon({
           className: '',
-          html: `<div class="custom-pin${isPartner ? ' is-partner' : ''}" style="background:${isPartner ? '#EA4D11' : bg}">${label}</div>`,
-          iconSize: isPartner ? [34, 34] : [28, 28],
-          iconAnchor: isPartner ? [17, 17] : [14, 14]
+          html: `<div class="custom-pin${isPartner ? ' is-partner' : ''}" style="background:${isPartner ? '#FAF5ED' : bg}">${isPartner ? partnerBedSvg : label}</div>`,
+          iconSize: isPartner ? [36, 36] : [28, 28],
+          iconAnchor: isPartner ? [18, 18] : [14, 14]
         });
         const partnerHeader = isPartner
-          ? `<div style="font-size:10px;font-weight:800;color:#C93D08;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px">★ Établissement partenaire</div>`
+          ? `<div style="font-size:10px;font-weight:800;color:#C4490F;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px">★ Établissement partenaire</div>`
           : '';
         let partnerPopupAction = '';
         if (isPartner && opts && opts.item) {
           const pIdx = registerPartnerItem(opts.item);
-          partnerPopupAction = `<div style="margin-top:6px"><button type="button" onclick="openPartnerModal(${pIdx})" style="background:#EA4D11;color:#fff;border:1px solid #111827;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer">Voir la fiche partenaire ›</button></div>`;
+          partnerPopupAction = `<div style="margin-top:6px"><button type="button" onclick="openPartnerModal(${pIdx})" style="background:#E26220;color:#fff;border:1px solid #111827;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer">Voir la fiche partenaire ›</button></div>`;
         }
         const popup = `${partnerHeader}<strong>${escHtml(title)}</strong>${sub ? `<br><span style="font-size:11px;color:#475569">${escHtml(sub)}</span>` : ''}${partnerPopupAction}`;
         L.marker([lat, lng], { icon, zIndexOffset: isPartner ? 600 : 0 }).bindPopup(popup).addTo(mapLayerGroup);
@@ -3674,7 +3709,7 @@
         l.lat,
         l.lng,
         '🛏',
-        l.partner ? '#EA4D11' : '#182026',
+        l.partner ? '#FAF5ED' : '#182026',
         l.name,
         l.phone || l.gpxDesc || l.time,
         l.partner ? { partner: true, item: l } : null
