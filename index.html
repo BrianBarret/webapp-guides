@@ -503,6 +503,200 @@
       font-weight: 800; font-size: 12px;
       box-shadow: 0 3px 10px rgba(0,0,0,0.28);
     }
+    .custom-pin.is-partner {
+      width: 34px; height: 34px;
+      background: #EA4D11 !important;
+      border: 2.5px solid #FAF5ED;
+      box-shadow: 0 0 0 2px #111827, 0 4px 12px rgba(234, 77, 17, 0.45);
+      font-size: 15px;
+    }
+
+    /* Carte Établissement Partenaire (charte brochure : crème + orange vif + filet noir) */
+    .partner-card {
+      position: relative;
+      background: #FAF5ED;
+      border: 2.5px solid #EA4D11;
+      box-shadow: 0 0 0 1.5px #111827, 0 4px 14px rgba(234, 77, 17, 0.14);
+      border-radius: 18px;
+      padding: 12px 13px;
+      cursor: pointer;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .partner-card:active {
+      transform: scale(0.985);
+    }
+    .partner-card-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #C93D08;
+      line-height: 1.25;
+    }
+    .partner-card-title {
+      color: #111827;
+      font-weight: 800;
+      font-size: 15.5px;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+    .partner-card-note {
+      color: #374151;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .partner-card-badge {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
+      pointer-events: none;
+    }
+    .partner-card-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #C93D08;
+    }
+    .partner-phone-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #111827;
+      color: #FAF5ED;
+      border: 1.5px solid #EA4D11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.2);
+    }
+    .partner-map-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #FFF7ED;
+      color: #EA4D11;
+      border: 1.5px solid #EA4D11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Petite carte dédiée au tap sur un établissement partenaire */
+    #modal-partner {
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: contain;
+    }
+    .partner-sheet-card {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 36px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ECE7DF;
+      border: 3px solid #EA4D11;
+      box-shadow: 0 0 0 2px #111827, 0 20px 50px rgba(0, 0, 0, 0.45);
+      border-radius: 26px;
+      padding: 16px;
+      color: #111827;
+      animation: partnerPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes partnerPopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .partner-box {
+      background: #FAF5ED;
+      border: 2px solid #EA4D11;
+      box-shadow: 0 0 0 1px #111827;
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+    .partner-pill-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .partner-pill-divider {
+      width: 1.5px;
+      height: 20px;
+      background: #EA4D11;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .partner-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      background: #EA4D11;
+      color: #ffffff;
+      border: 1.5px solid #111827;
+      box-shadow: 0 3px 10px rgba(234, 77, 17, 0.28);
+      transition: transform 0.12s ease;
+    }
+    .partner-cta-btn:active { transform: scale(0.97); }
+    .partner-cta-btn.is-secondary {
+      background: #111827;
+      color: #FAF5ED;
+      border-color: #EA4D11;
+      box-shadow: 0 3px 10px rgba(17, 24, 39, 0.22);
+    }
+
+    /* Mode sombre : conserver l'identité orange/crème tout en restant doux la nuit */
+    html.dark-ui .partner-card {
+      background: #241B14 !important;
+      border-color: #F05A1A !important;
+      box-shadow: 0 0 0 1.5px #090B0A, 0 4px 16px rgba(240, 90, 26, 0.22) !important;
+    }
+    html.dark-ui .partner-card-kicker,
+    html.dark-ui .partner-card-hint { color: #FB923C !important; }
+    html.dark-ui .partner-card-title { color: #FAF5ED !important; }
+    html.dark-ui .partner-card-note { color: #D6CFC5 !important; }
+    html.dark-ui .partner-map-btn {
+      background: #332216 !important;
+      color: #FB923C !important;
+      border-color: #F05A1A !important;
+    }
+    html.dark-ui .partner-sheet-card {
+      background: #1E1712 !important;
+      border-color: #F05A1A !important;
+      box-shadow: 0 0 0 2px #090B0A, 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+      color: #FAF5ED !important;
+    }
+    html.dark-ui .partner-box {
+      background: #2A2018 !important;
+      border-color: #F05A1A !important;
+      box-shadow: 0 0 0 1px #090B0A !important;
+      color: #FAF5ED !important;
+    }
+    html.dark-ui .partner-box .text-slate-700,
+    html.dark-ui .partner-box .text-slate-600 { color: #E2DBD0 !important; }
 
     /* Toast discret */
     #toast {
@@ -942,6 +1136,11 @@
       </div>
     </div>
 
+    <!-- Petite carte dédiée au tap sur un établissement partenaire (un tap n'importe où referme) -->
+    <div id="modal-partner" onclick="closePartnerModal(event)" class="hidden fixed inset-0 z-[910] bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+      <div id="modal-partner-body" class="partner-sheet-card space-y-2.5" role="dialog" aria-modal="true" aria-label="Fiche établissement partenaire"></div>
+    </div>
+
     <!-- Toast discret -->
     <div id="app-banner" class="hidden fixed top-0 left-0 right-0 z-[998] bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 flex items-center gap-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 8px)"></div>
 <div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-24 left-1/2 -translate-x-1/2 z-[999] bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90%] text-center"></div>
@@ -951,7 +1150,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.61';
+    const APP_VERSION = 'v0.62';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -2318,6 +2517,119 @@
       renderTabContent();
     }
 
+    const _partnerModalItems = [];
+    let _partnerTapOrigin = null;
+
+    function registerPartnerItem(item) {
+      const idx = _partnerModalItems.findIndex(x => x && x.name === item.name && x.phone === item.phone);
+      if (idx >= 0) {
+        _partnerModalItems[idx] = item;
+        return idx;
+      }
+      return _partnerModalItems.push(item) - 1;
+    }
+
+    function partnerTapStart(ev) {
+      _partnerTapOrigin = { x: ev.clientX, y: ev.clientY, t: Date.now() };
+    }
+
+    function partnerTapOpen(ev, idx) {
+      if (ev.target && ev.target.closest('a, button')) return;
+      if (_partnerTapOrigin) {
+        const dist = Math.hypot(ev.clientX - _partnerTapOrigin.x, ev.clientY - _partnerTapOrigin.y);
+        _partnerTapOrigin = null;
+        if (dist > 10) return;
+      }
+      openPartnerModal(idx);
+    }
+
+    function openPartnerModal(idx) {
+      const item = _partnerModalItems[idx];
+      const modal = document.getElementById('modal-partner');
+      const body = document.getElementById('modal-partner-body');
+      if (!item || !modal || !body) return;
+
+      const safeUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      const isBooking = safeUrl && /booking\.com/i.test(safeUrl);
+      const isRelais = safeUrl && /relais-motards\.com/i.test(safeUrl);
+      const urlLabel = isBooking ? 'Réserver sur Booking ↗' : (isRelais ? 'Relais Motards ↗' : 'Site / Réserver ↗');
+      const telHref = item.phone ? `tel:${escHtml(item.phone.replace(/[^+\d]/g, ''))}` : '';
+      const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
+      const approved = state.approvedNotes[item.name] || '';
+
+      body.innerHTML = `
+        <div class="partner-box flex items-center justify-between gap-2.5">
+          <div class="min-w-0 flex-1">
+            <p class="partner-card-kicker">★ Établissement partenaire${item.time ? ' · ' + escHtml(item.time) : ''}</p>
+            <h3 class="font-display font-extrabold text-[17px] leading-snug mt-0.5 break-words">${escHtml(item.name)}</h3>
+          </div>
+          <img src="./icons/badge-partenaires.webp" alt="Badge Établissement Partenaire" width="74" height="74" style="width:74px;height:74px;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.24))" />
+        </div>
+
+        ${(item.place || item.phone) ? `
+          <div class="grid grid-cols-1 gap-2">
+            ${item.place ? `
+              <div class="partner-box flex items-center gap-2.5 py-2">
+                <span class="partner-pill-icon" style="background:#EA4D11;color:#ffffff">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                </span>
+                <span class="partner-pill-divider"></span>
+                <span class="font-display font-extrabold text-[13.5px] leading-tight break-words">${escHtml(item.place)}</span>
+              </div>
+            ` : ''}
+            ${item.phone ? `
+              <a href="${telHref}" data-partner-action="call" onclick="event.stopPropagation()" class="partner-box flex items-center gap-2.5 py-2 no-underline active:scale-[0.98]" style="color:inherit">
+                <span class="partner-pill-icon" style="background:#111827;color:#FAF5ED">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .95.68l1.5 4.49a1 1 0 0 1-.5 1.21l-2.26 1.13a11.04 11.04 0 0 0 5.52 5.52l1.13-2.26a1 1 0 0 1 1.21-.5l4.49 1.5a1 1 0 0 1 .68.95V19a2 2 0 0 1-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
+                </span>
+                <span class="partner-pill-divider"></span>
+                <span class="font-display font-extrabold text-[14.5px] tracking-wide">${escHtml(item.phone)}</span>
+                <span class="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:#EA4D11;color:#ffffff">Appeler</span>
+              </a>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        ${(item.note || item.gpxDesc || approved) ? `
+          <div class="partner-box space-y-1.5">
+            ${item.note ? `<p class="text-[13px] leading-relaxed text-slate-700">${escHtml(item.note)}</p>` : ''}
+            ${item.gpxDesc ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10.5px] font-extrabold text-amber-900">${escHtml(item.gpxDesc)}</span>` : ''}
+            ${approved ? `<p class="text-[11.5px] font-bold text-ok">✓ Mise à jour Greg : ${escHtml(approved)}</p>` : ''}
+          </div>
+        ` : ''}
+
+        ${(safeUrl || hasCoords) ? `
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            ${safeUrl ? `
+              <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-partner-action="url" onclick="event.stopPropagation()" class="partner-cta-btn flex-1">
+                <span>${escHtml(urlLabel)}</span>
+              </a>
+            ` : ''}
+            ${hasCoords ? `
+              <button type="button" data-partner-action="map" onclick="event.stopPropagation(); closePartnerModal(); focusPointOnMap(${item.lat}, ${item.lng}, ${escHtml(JSON.stringify(item.name || ''))});" class="partner-cta-btn is-secondary ${safeUrl ? '' : 'flex-1'}">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                <span>Carte</span>
+              </button>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <p class="text-center text-[11px] font-semibold opacity-65 pt-0.5">Touchez la fiche pour fermer</p>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closePartnerModal(ev) {
+      if (ev && ev.target && ev.target.closest('a[href], button[data-partner-action]')) return;
+      const modal = document.getElementById('modal-partner');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePartnerModal();
+    });
+
     function renderPlaceCard(item, badgePrefix) {
       const extraNote = state.approvedNotes[item.name]
         ? `<p class="text-[11px] font-semibold text-ok mt-1">✓ Mise à jour Greg : ${escHtml(state.approvedNotes[item.name])}</p>`
@@ -2338,7 +2650,7 @@
         const isRelais = /relais-motards\.com/i.test(safeUrl);
         const linkLabel = isBooking ? 'Booking · Réserver' : (isRelais ? 'Relais Motards' : 'Site web');
         linkPill = `
-          <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
+          <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
             <span>${escHtml(linkLabel)}</span>
             <svg width="12" height="12" style="width:12px;height:12px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M10 14 19 5M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
           </a>
@@ -2347,6 +2659,45 @@
       const metaRow = (gpxBadge || linkPill)
         ? `<div class="place-meta-row">${gpxBadge}${linkPill}</div>`
         : '';
+
+      if (item.partner) {
+        const pIdx = registerPartnerItem(item);
+        const pPhoneBtn = item.phone ? `
+          <a href="tel:${escHtml(item.phone.replace(/[^+\d]/g, ''))}" onclick="event.stopPropagation()" aria-label="Appeler ${escHtml(item.name)}" class="partner-phone-btn active:scale-95">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h3.28a1 1 0 0 1 .95.68l1.5 4.49a1 1 0 0 1-.5 1.21l-2.26 1.13a11.04 11.04 0 0 0 5.52 5.52l1.13-2.26a1 1 0 0 1 1.21-.5l4.49 1.5a1 1 0 0 1 .68.95V19a2 2 0 0 1-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
+          </a>
+        ` : '';
+        const pMapBtn = (typeof item.lat === 'number' && typeof item.lng === 'number') ? `
+          <button type="button" onclick="event.stopPropagation(); focusPointOnMap(${item.lat}, ${item.lng}, ${escHtml(JSON.stringify(item.name || ''))})" title="Centrer sur la carte" aria-label="Centrer ${escHtml(item.name)} sur la carte" class="partner-map-btn active:scale-95">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </button>
+        ` : '';
+        const previewText = item.note
+          ? `${placeMeta}${escHtml(item.note)}`
+          : (item.place ? escHtml(item.place) : '');
+
+        return `
+          <div class="partner-card" role="button" tabindex="0" aria-label="Ouvrir la fiche partenaire ${escHtml(item.name)}" onpointerdown="partnerTapStart(event)" onclick="partnerTapOpen(event, ${pIdx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPartnerModal(${pIdx});}">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="partner-card-kicker">★ Établissement partenaire${item.time ? ' · ' + escHtml(item.time) : ''}</p>
+                <h4 class="font-display partner-card-title">${escHtml(item.name)}</h4>
+              </div>
+              <img src="./icons/badge-partenaires.webp" alt="Partenaire" width="52" height="52" class="partner-card-badge" />
+            </div>
+            ${previewText ? `<p class="partner-card-note">${previewText}</p>` : ''}
+            <div class="flex items-center justify-between gap-2 mt-2.5">
+              <div class="min-w-0 flex-1">
+                ${item.phone ? `<p class="text-[12px] font-extrabold tracking-wide" style="color:inherit">${escHtml(item.phone)}</p>` : ''}
+                <span class="partner-card-hint">Voir la fiche partenaire ›</span>
+              </div>
+              ${(pMapBtn || pPhoneBtn) ? `<div class="flex items-center gap-1.5 shrink-0">${pMapBtn}${pPhoneBtn}</div>` : ''}
+            </div>
+            ${metaRow}
+            ${extraNote}
+          </div>
+        `;
+      }
 
       const phoneBtn = item.phone ? `
         <a href="tel:${escHtml(item.phone.replace(/[^+\d]/g, ''))}" aria-label="Appeler ${escHtml(item.name)}" class="phone-btn w-11 h-11 rounded-2xl border border-slate-200 bg-white text-ink flex items-center justify-center shrink-0 shadow-sm active:scale-95">
@@ -2468,6 +2819,8 @@
       if (state.activeTab === 'logement') {
         const allLodgings = day.lodgings || [];
         const excelLodgings = allLodgings.filter(l => l.source !== 'gpx_bonus');
+        const partnerLodgings = excelLodgings.filter(l => l.partner);
+        const otherExcelLodgings = excelLodgings.filter(l => !l.partner);
         const bonusLodgings = allLodgings.filter(l => l.source === 'gpx_bonus');
 
         box.innerHTML = `
@@ -2485,12 +2838,20 @@
             </div>
           ` : ''}
 
-          <div class="space-y-2.5">
-            ${excelLodgings.length
-              ? excelLodgings.map(l => renderPlaceCard(l, 'Hébergement principal')).join('')
-              : `<div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Pas d'hébergement d'étape prévu sur ${escHtml(day.code)}.</div>`
-            }
-          </div>
+          ${partnerLodgings.length ? `
+            <div class="space-y-3 pt-0.5">
+              ${partnerLodgings.map(l => renderPlaceCard(l, 'Établissement partenaire')).join('')}
+            </div>
+          ` : ''}
+
+          ${otherExcelLodgings.length ? `
+            <div class="space-y-2.5 ${partnerLodgings.length ? 'pt-2' : ''}">
+              ${partnerLodgings.length ? `<h4 class="font-display font-extrabold text-xs uppercase tracking-wide text-muted">Autres hébergements</h4>` : ''}
+              ${otherExcelLodgings.map(l => renderPlaceCard(l, 'Hébergement principal')).join('')}
+            </div>
+          ` : (!partnerLodgings.length ? `
+            <div class="bg-slate-50 rounded-2xl p-4 text-xs text-muted text-center">Pas d'hébergement d'étape prévu sur ${escHtml(day.code)}.</div>
+          ` : '')}
 
           ${bonusLodgings.length ? `
             <div class="space-y-1 pt-2">
@@ -3286,21 +3647,38 @@
         }
       }
 
-      const addPin = (lat, lng, label, bg, title, sub) => {
+      const addPin = (lat, lng, label, bg, title, sub, opts = null) => {
         if (typeof lat !== 'number' || typeof lng !== 'number') return;
         if (scope === 'day') boundsPts.push([lat, lng]);
+        const isPartner = Boolean(opts && opts.partner);
         const icon = L.divIcon({
           className: '',
-          html: `<div class="custom-pin" style="background:${bg}">${label}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+          html: `<div class="custom-pin${isPartner ? ' is-partner' : ''}" style="background:${isPartner ? '#EA4D11' : bg}">${label}</div>`,
+          iconSize: isPartner ? [34, 34] : [28, 28],
+          iconAnchor: isPartner ? [17, 17] : [14, 14]
         });
-        const popup = `<strong>${escHtml(title)}</strong>${sub ? `<br><span style="font-size:11px;color:#475569">${escHtml(sub)}</span>` : ''}`;
-        L.marker([lat, lng], { icon }).bindPopup(popup).addTo(mapLayerGroup);
+        const partnerHeader = isPartner
+          ? `<div style="font-size:10px;font-weight:800;color:#C93D08;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px">★ Établissement partenaire</div>`
+          : '';
+        let partnerPopupAction = '';
+        if (isPartner && opts && opts.item) {
+          const pIdx = registerPartnerItem(opts.item);
+          partnerPopupAction = `<div style="margin-top:6px"><button type="button" onclick="openPartnerModal(${pIdx})" style="background:#EA4D11;color:#fff;border:1px solid #111827;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer">Voir la fiche partenaire ›</button></div>`;
+        }
+        const popup = `${partnerHeader}<strong>${escHtml(title)}</strong>${sub ? `<br><span style="font-size:11px;color:#475569">${escHtml(sub)}</span>` : ''}${partnerPopupAction}`;
+        L.marker([lat, lng], { icon, zIndexOffset: isPartner ? 600 : 0 }).bindPopup(popup).addTo(mapLayerGroup);
       };
 
       (day.restos || []).forEach(r => addPin(r.lat, r.lng, r.meal === 'cafe' ? '☕' : (r.meal === 'courses' ? '🛒' : '🍽'), '#F5B800', r.name, r.phone || r.time));
-      (day.lodgings || []).forEach(l => addPin(l.lat, l.lng, '🛏', '#182026', l.name, l.gpxDesc || l.phone || l.time));
+      (day.lodgings || []).forEach(l => addPin(
+        l.lat,
+        l.lng,
+        '🛏',
+        l.partner ? '#EA4D11' : '#182026',
+        l.name,
+        l.phone || l.gpxDesc || l.time,
+        l.partner ? { partner: true, item: l } : null
+      ));
       (day.fuel || []).forEach(f => addPin(f.lat, f.lng, '⛽', '#1D6FD8', f.name, `Km ${f.km}`));
       (day.steps || []).filter(s => s.type === 'poi' && s.lat && s.lng).forEach(s => addPin(s.lat, s.lng, '⛰', '#15803D', s.title, s.time || ''));
 

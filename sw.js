@@ -1,10 +1,11 @@
-const CACHE_NAME = 'lav-pwa-v0.61';
+const CACHE_NAME = 'lav-pwa-v0.62';
 const APP_ASSETS = [
   './',
   './index.html',
   './app.css',
   './manifest.json',
   './icons/logo-app.webp',
+  './icons/badge-partenaires.webp',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './vendor/leaflet/leaflet.min.css',
