@@ -796,6 +796,69 @@
     html.dark-ui .step-partner-pill-star,
     html.dark-ui .step-partner-pill-arrow { color: #FB923C !important; }
 
+    /* Modale limite 2 appareils & suppression définitive */
+    #modal-device-limit {
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.62);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      overscroll-behavior: contain;
+    }
+    .device-limit-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 36px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      color: #0F172A;
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .device-slot-item {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .device-replace-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #B91C1C;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .device-replace-btn.is-confirm {
+      background: #DC2626;
+      border-color: #991B1B;
+      color: #ffffff;
+    }
+    html.dark-ui .device-limit-card {
+      background: #1B201D !important;
+      color: #F7F3EA !important;
+      border: 1px solid #353D38;
+    }
+    html.dark-ui .device-slot-item {
+      background: #232925 !important;
+      border-color: #3B443E !important;
+    }
+    html.dark-ui .device-replace-btn {
+      background: #3A1D1D !important;
+      border-color: #991B1B !important;
+      color: #FCA5A5 !important;
+    }
+    html.dark-ui .device-replace-btn.is-confirm {
+      background: #DC2626 !important;
+      color: #ffffff !important;
+    }
+
     /* Toast discret */
     #toast {
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1147,6 +1210,15 @@
         </div>
 
         <div class="space-y-2">
+          <div id="demo-devices-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-ink">📱 Appareils du compte</span>
+              <span id="demo-devices-count" class="px-2 py-0.5 rounded-full bg-slate-200/80 text-ink text-[10px] font-extrabold">1 / 2 max</span>
+            </div>
+            <p id="demo-devices-current" class="text-[11px] text-muted leading-snug">—</p>
+            <p class="text-[10px] text-muted leading-snug">2 appareils maximum · 1 remplacement définitif autorisé tous les 30 jours glissants.</p>
+          </div>
+
           <button type="button" id="btn-pwa-install" onclick="triggerPWAInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-sign text-ink font-bold text-sm">
             📲 Installer l'application sur l'écran d'accueil
           </button>
@@ -1234,6 +1306,11 @@
       </div>
     </div>
 
+    <!-- Modale limite 2 appareils : choix de suppression définitive au 3e appareil -->
+    <div id="modal-device-limit" class="hidden fixed inset-0 flex items-center justify-center">
+      <div id="modal-device-limit-body" class="device-limit-card space-y-3" role="dialog" aria-modal="true" aria-label="Limite d'appareils atteinte"></div>
+    </div>
+
     <!-- Petite carte dédiée au tap sur un établissement partenaire (un tap n'importe où referme) -->
     <div id="modal-partner" onclick="closePartnerModal(event)" class="hidden fixed inset-0 flex items-center justify-center">
       <div id="modal-partner-body" class="partner-sheet-card space-y-2.5" role="dialog" aria-modal="true" aria-label="Fiche établissement partenaire"></div>
@@ -1248,7 +1325,9 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.67';
+    const APP_VERSION = 'v0.68';
+    const DEVICE_ID_STORAGE_KEY = 'lav_device_id_v1';
+    const MAX_ACCOUNT_DEVICES = 2;
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -1392,6 +1471,225 @@
       }
       const modal = document.getElementById('modal-info');
       if (modal) modal.classList.remove('hidden');
+    }
+
+    /* =========================================================
+       1ter. IDENTIFIANT APPAREIL, LIMITE 2 APPAREILS & RÉVOCATION
+       ========================================================= */
+    let _pendingDeviceSwap = null;
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+        if (id && /^[a-zA-Z0-9_-]{8,64}$/.test(id)) return id;
+        id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID().replace(/-/g, '')
+          : ('lav_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12));
+        localStorage.setItem(DEVICE_ID_STORAGE_KEY, id);
+        return id;
+      } catch (e) {
+        return 'lav_ephemeral_' + Date.now().toString(36);
+      }
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      let os = 'Appareil';
+      if (/iPhone/i.test(ua)) os = 'iPhone';
+      else if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) os = 'iPad';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'Mac';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Navigateur';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+      else if (/CriOS|Chrome/i.test(ua)) browser = 'Chrome';
+      else if (/Safari/i.test(ua)) browser = 'Safari';
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      return `${os} · ${browser}${isStandalone ? ' (PWA)' : ''}`;
+    }
+
+    function formatShortDateFr(tsMs) {
+      if (!tsMs) return '—';
+      try {
+        return new Date(tsMs).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      } catch (e) {
+        return '—';
+      }
+    }
+
+    function updateDevicesBoxUI() {
+      const curEl = document.getElementById('demo-devices-current');
+      const cntEl = document.getElementById('demo-devices-count');
+      if (!curEl || !cntEl) return;
+      const list = Array.isArray(state.accountDevices) && state.accountDevices.length
+        ? state.accountDevices
+        : [{ label: detectDeviceLabel(), isCurrent: true }];
+      cntEl.textContent = `${list.length} / ${MAX_ACCOUNT_DEVICES} max`;
+      curEl.textContent = list
+        .map(d => `${d.label}${d.isCurrent ? ' (cet appareil)' : ''}`)
+        .join(' · ');
+    }
+
+    function openDeviceLimitModal(payload, onConfirmReplace) {
+      const modal = document.getElementById('modal-device-limit');
+      const body = document.getElementById('modal-device-limit-body');
+      if (!modal || !body || !payload) return;
+
+      _pendingDeviceSwap = { payload, onConfirmReplace, selectedId: null };
+      renderDeviceLimitModalBody();
+      modal.classList.remove('hidden');
+    }
+
+    function closeDeviceLimitModal() {
+      _pendingDeviceSwap = null;
+      const modal = document.getElementById('modal-device-limit');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectDeviceToReplace(deviceId) {
+      if (!_pendingDeviceSwap) return;
+      _pendingDeviceSwap.selectedId = deviceId;
+      renderDeviceLimitModalBody();
+    }
+
+    function cancelDeviceReplaceSelection() {
+      if (!_pendingDeviceSwap) return;
+      _pendingDeviceSwap.selectedId = null;
+      renderDeviceLimitModalBody();
+    }
+
+    async function executeDeviceReplacement(deviceId) {
+      if (!_pendingDeviceSwap || typeof _pendingDeviceSwap.onConfirmReplace !== 'function') return;
+      const fn = _pendingDeviceSwap.onConfirmReplace;
+      const btn = document.getElementById('btn-confirm-device-swap');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Suppression et connexion…';
+      }
+      try {
+        await fn(deviceId);
+        closeDeviceLimitModal();
+      } catch (err) {
+        showToast((err && err.message) || 'Remplacement impossible pour le moment.');
+        renderDeviceLimitModalBody();
+      }
+    }
+
+    function renderDeviceLimitModalBody() {
+      const body = document.getElementById('modal-device-limit-body');
+      if (!body || !_pendingDeviceSwap) return;
+      const { payload, selectedId } = _pendingDeviceSwap;
+      const devices = Array.isArray(payload.devices) ? payload.devices : [];
+      const swap = payload.swapStatus || { canReplace: true };
+      const maxDev = payload.maxDevices || MAX_ACCOUNT_DEVICES;
+
+      const cooldownBanner = !swap.canReplace ? `
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 space-y-1">
+          <p class="font-extrabold">⏳ Changement temporairement bloqué (règle des 30 jours)</p>
+          <p class="leading-snug">
+            Un remplacement d'appareil a déjà été effectué${swap.lastSwapAt ? ' le <strong>' + escHtml(formatShortDateFr(swap.lastSwapAt)) + '</strong>' : ''}.
+            Prochain changement autorisé le <strong>${escHtml(formatShortDateFr(swap.nextSwapAt))}</strong>
+            ${swap.remainingDays ? ` (dans ${swap.remainingDays} jour${swap.remainingDays > 1 ? 's' : ''})` : ''}.
+          </p>
+        </div>
+      ` : `
+        <p class="text-xs text-muted leading-snug">
+          Votre compte autorise <strong>${maxDev} appareils maximum</strong>. Pour connecter cet appareil
+          (<strong>${escHtml(detectDeviceLabel())}</strong>), choisissez lequel des ${maxDev} appareils ci-dessous
+          <strong>supprimer définitivement</strong> (1 changement autorisé tous les 30 jours glissants).
+        </p>
+      `;
+
+      const listHtml = devices.map(dev => {
+        const isConfirming = selectedId === dev.id;
+        return `
+          <div class="device-slot-item">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-sm leading-snug">📱 ${escHtml(dev.label || 'Appareil')}</p>
+                <p class="text-[11px] text-muted mt-0.5">
+                  Ajouté le ${escHtml(formatShortDateFr(dev.createdAt))}${dev.lastSeenAt ? ' · Vu le ' + escHtml(formatShortDateFr(dev.lastSeenAt)) : ''}
+                </p>
+              </div>
+            </div>
+            ${swap.canReplace ? (isConfirming ? `
+              <div class="mt-2.5 pt-2.5 border-t border-red-200 space-y-2">
+                <p class="text-[11px] font-bold text-danger leading-snug">
+                  ⚠️ Suppression définitive et sans retour possible : cet appareil sera déconnecté et aucun autre changement ne sera possible pendant 30 jours.
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="cancelDeviceReplaceSelection()" class="py-2 rounded-xl bg-slate-200 text-ink text-xs font-bold">Annuler</button>
+                  <button type="button" id="btn-confirm-device-swap" onclick="executeDeviceReplacement(${escHtml(JSON.stringify(dev.id))})" class="device-replace-btn is-confirm" style="margin-top:0">Confirmer</button>
+                </div>
+              </div>
+            ` : `
+              <button type="button" onclick="selectDeviceToReplace(${escHtml(JSON.stringify(dev.id))})" class="device-replace-btn">
+                Supprimer définitivement et remplacer
+              </button>
+            `) : ''}
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-display font-extrabold text-base">Limite de ${maxDev} appareils atteinte</h3>
+          <button type="button" onclick="closeDeviceLimitModal()" aria-label="Fermer" class="w-9 h-9 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
+        </div>
+        ${cooldownBanner}
+        <div class="space-y-2">${listHtml}</div>
+        <button type="button" onclick="closeDeviceLimitModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-ink font-bold text-xs">
+          Fermer
+        </button>
+      `;
+    }
+
+    async function handleDeviceRevoked(message) {
+      state.loggedIn = false;
+      state.wpToken = null;
+      state.accountDevices = [];
+      saveLocal();
+      try { await idbClearGuides(); } catch (e) {}
+      activeGuide = null;
+      showScreen('login');
+      showToast(message || 'Cet appareil a été retiré définitivement de votre compte.');
+    }
+
+    async function wpApiLogin(apiBase, email, password, replaceDeviceId = '') {
+      const res = await fetch(`${apiBase.replace(/\/$/, '')}/wp-json/lav/v1/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
+          deviceId: getDeviceId(),
+          deviceLabel: detectDeviceLabel(),
+          replaceDeviceId: replaceDeviceId || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 || (res.status === 429 && data.code === 'lav_device_swap_cooldown')) {
+        openDeviceLimitModal(data, async (targetId) => {
+          const okData = await wpApiLogin(apiBase, email, password, targetId);
+          if (okData && okData.token) {
+            state.wpToken = okData.token;
+            state.accountDevices = okData.devices || [];
+            state.loggedIn = true;
+            saveLocal();
+            showScreen('library');
+            showToast('Appareil remplacé définitivement et connecté.');
+          }
+        });
+        return null;
+      }
+      if (!res.ok) {
+        throw new Error(data.message || 'Connexion impossible.');
+      }
+      return data;
     }
 
     function updateErrorsBadge() {
@@ -4084,6 +4382,7 @@ ${trkBlock}
       updateNetworkBadges();
       updateReportsCount();
       updateErrorsBadge();
+      updateDevicesBoxUI();
       const fb = document.getElementById('demo-bug-fallback');
       if (fb) fb.classList.add('hidden');
       document.getElementById('modal-demo').classList.remove('hidden');
