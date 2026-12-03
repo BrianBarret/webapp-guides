@@ -401,13 +401,13 @@
     }
     /* Compensation iOS sans viewport-fit=cover (env(safe-area-inset-bottom) = 0px) */
     html.ios-standalone #map-floating-controls {
-      bottom: 32px !important;
+      bottom: 50px !important;
     }
     html.ios-browser #map-floating-controls {
-      bottom: 22px !important;
+      bottom: 38px !important;
     }
     html.ios-standalone .dmd-footer {
-      padding-bottom: 42px;
+      padding-bottom: 54px;
     }
 
     /* Carte Leaflet + Fond vectoriel hors-ligne */
@@ -848,7 +848,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.58</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.59</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -903,7 +903,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.58';
+    const APP_VERSION = 'v0.59';
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
