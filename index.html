@@ -1428,6 +1428,7 @@
     let leafletLoaded = false;
     let mapInstance = null;
     let mapLayerGroup = null;
+    let mapPinsLayerGroup = null;
     let focusHighlightLayer = null;
     let userLocationLayer = null;
     let gpsWatchId = null;
@@ -2891,6 +2892,7 @@
     function toggleMapPins() {
       state.showMapPins = state.showMapPins === false;
       saveLocal();
+      syncMapPinsVisibility();
       renderReader();
     }
 
@@ -4078,6 +4080,8 @@
 
         mapLayerGroup = L.layerGroup().addTo(mapInstance);
         mapLayerGroup._waveSvgRenderer = L.svg({ padding: 0.5 });
+        mapPinsLayerGroup = L.layerGroup();
+        if (state.showMapPins !== false) mapPinsLayerGroup.addTo(mapInstance);
         focusHighlightLayer = L.layerGroup().addTo(mapInstance);
         userLocationLayer = L.layerGroup().addTo(mapInstance);
         mapInstance.on('zoomend moveend', renderOfflineCityLabels);
@@ -4092,6 +4096,21 @@
       const mapEl = document.getElementById('rga-map');
       if (!mapEl || !mapInstance) return;
       mapEl.classList.toggle('pins-compact', mapInstance.getZoom() <= 10);
+    }
+
+    function syncMapPinsVisibility() {
+      if (!mapInstance || !mapPinsLayerGroup) return;
+      const show = state.showMapPins !== false;
+      if (show) {
+        if (!mapInstance.hasLayer(mapPinsLayerGroup)) {
+          mapPinsLayerGroup.addTo(mapInstance);
+        }
+      } else {
+        mapInstance.closePopup();
+        if (mapInstance.hasLayer(mapPinsLayerGroup)) {
+          mapInstance.removeLayer(mapPinsLayerGroup);
+        }
+      }
     }
 
     function ensureOfflineVectorBase() {
@@ -4312,6 +4331,7 @@
       lastDrawnMapKey = mapKey;
 
       mapLayerGroup.clearLayers();
+      if (mapPinsLayerGroup) mapPinsLayerGroup.clearLayers();
       const padTop = 118;
       const padBottom = state.ridingMode ? 148 : 360;
       const boundsPts = [];
@@ -4372,11 +4392,9 @@
 
       const partnerBedSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v11"/><path d="M3 14h18v4"/><path d="M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7.5" cy="10.5" r="1.8" fill="#E26220" stroke="#111827" stroke-width="1.5"/></svg>`;
 
-      const showPins = state.showMapPins !== false;
       const addPin = (lat, lng, label, bg, title, sub, opts = null) => {
         if (typeof lat !== 'number' || typeof lng !== 'number') return;
         if (scope === 'day') boundsPts.push([lat, lng]);
-        if (!showPins) return;
         const isPartner = Boolean(opts && opts.partner);
         const icon = L.divIcon({
           className: '',
@@ -4393,7 +4411,7 @@
           partnerPopupAction = `<div style="margin-top:6px"><button type="button" onclick="openPartnerModal(${pIdx})" style="background:#E26220;color:#fff;border:1px solid #111827;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer">Voir la fiche partenaire ›</button></div>`;
         }
         const popup = `${partnerHeader}<strong>${escHtml(title)}</strong>${sub ? `<br><span style="font-size:11px;color:#475569">${escHtml(sub)}</span>` : ''}${partnerPopupAction}`;
-        L.marker([lat, lng], { icon, zIndexOffset: isPartner ? 600 : 0 }).bindPopup(popup).addTo(mapLayerGroup);
+        L.marker([lat, lng], { icon, zIndexOffset: isPartner ? 600 : 0 }).bindPopup(popup).addTo(mapPinsLayerGroup || mapLayerGroup);
       };
 
       (day.restos || []).forEach(r => addPin(r.lat, r.lng, r.meal === 'cafe' ? '☕' : (r.meal === 'courses' ? '🛒' : '🍽'), '#F5B800', r.name, r.phone || r.time));
@@ -4417,6 +4435,7 @@
       } else if (boundsPts.length === 1) {
         mapInstance.setView(boundsPts[0], 13);
       }
+      syncMapPinsVisibility();
       updateMapPinsZoomScale();
     }
 
