@@ -1936,6 +1936,37 @@
       return coords;
     }
 
+    /* --- Statistiques d'usage 100 % anonymes (zéro token, zéro IP, zéro ID client) --- */
+    function getWpApiBase() {
+      try {
+        const custom = localStorage.getItem('lav_api_base');
+        if (custom) return custom.replace(/\/$/, '');
+      } catch (e) {}
+      if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) {
+        return location.origin;
+      }
+      return '';
+    }
+    function trackAnonStat(eventName) {
+      if (!eventName || state.offline || !navigator.onLine) return;
+      const base = getWpApiBase();
+      if (!base) return;
+      const url = `${base}/wp-json/lav/v1/stats`;
+      const payload = JSON.stringify({ event: eventName });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: 'application/json' });
+          if (navigator.sendBeacon(url, blob)) return;
+        }
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     /* --- Jeton (token) : utilisé UNIQUEMENT pour les appels réseau. La lecture d'IndexedDB n'en dépend jamais. --- */
     const TOKEN_KEY = 'lav_token';
     const TOKEN_EXP_KEY = 'lav_token_exp'; // timestamp ms (optionnel)
@@ -2962,6 +2993,8 @@
       const approved = state.approvedNotes[item.name] || '';
       const cleanDesc = cleanGpxDesc(item.gpxDesc);
 
+      trackAnonStat('partner_open');
+
       body.innerHTML = `
         <div class="partner-box flex items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
@@ -3006,7 +3039,7 @@
         ${(safeUrl || hasCoords) ? `
           <div class="flex flex-wrap items-center gap-2 pt-0.5">
             ${safeUrl ? `
-              <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-partner-action="url" onclick="event.stopPropagation()" class="partner-cta-btn flex-1">
+              <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-partner-action="url" onclick="event.stopPropagation(); trackAnonStat('external_link')" class="partner-cta-btn flex-1">
                 <span>${escHtml(urlLabel)}</span>
               </a>
             ` : ''}
@@ -3057,7 +3090,7 @@
         const isBooking = /booking\.com/i.test(safeUrl);
         const linkLabel = isBooking ? 'Booking · Réserver' : 'Site web';
         linkPill = `
-          <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
+          <a href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackAnonStat('external_link')" aria-label="${escHtml(linkLabel)} — ${escHtml(item.name)}" class="place-link-pill${isBooking ? ' is-booking' : ''}">
             <span>${escHtml(linkLabel)}</span>
             <svg width="12" height="12" style="width:12px;height:12px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M10 14 19 5M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
           </a>
@@ -4363,6 +4396,7 @@ ${trkBlock}
               files: [gpxFile],
               title: `${activeGuide.title} — ${day.code}`
             });
+            trackAnonStat('gps_launch');
             return;
           }
         }
@@ -4372,6 +4406,7 @@ ${trkBlock}
 
       // Repli automatique (Android Chrome, desktop, etc.) : téléchargement classique du fichier GPX
       triggerDownload(filename, gpx, 'application/gpx+xml');
+      trackAnonStat('gps_launch');
       showToast(`Fichier GPX ${day.code} prêt : ouvrez-le avec votre appli GPS.`);
     }
 
@@ -4407,7 +4442,7 @@ ${trkBlock}
       document.getElementById('modal-report').classList.remove('hidden');
     }
 
-    function submitReport(e) {
+    async function submitReport(e) {
       e.preventDefault();
       const day = getActiveDay();
       if (!day) return;
@@ -4415,17 +4450,42 @@ ${trkBlock}
       const note = document.getElementById('report-note').value.trim();
       if (!note) return;
 
-      state.reports.unshift({
+      const reportItem = {
         id: 'rep-' + Date.now(),
         day: day.code,
         place,
         note,
         status: 'pending'
-      });
+      };
+      state.reports.unshift(reportItem);
       saveLocal();
       updateReportsCount();
       closeModal('modal-report');
-      // TODO (v1.1 / plugin WP) : envoyer réellement le signalement vers /wp-json/lav/v1/report
+
+      const base = getWpApiBase();
+      const hasToken = !!(getAuthHeaders().Authorization);
+      if (base && hasToken && navigator.onLine && !state.offline && activeGuide) {
+        try {
+          const res = await fetch(`${base}/wp-json/lav/v1/report`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+            body: JSON.stringify({
+              guideId: activeGuide.id || '',
+              guideTitle: activeGuide.title || '',
+              dayCode: day.code || '-',
+              placeName: place || '',
+              note
+            })
+          });
+          if (res.ok) {
+            reportItem.status = 'sent';
+            saveLocal();
+            updateReportsCount();
+            showToast('Merci ! Signalement envoyé à Greg.');
+            return;
+          }
+        } catch (err) {}
+      }
       showToast('Merci ! Votre signalement est enregistré localement.');
     }
 
@@ -4477,6 +4537,24 @@ ${trkBlock}
       }
       box.classList.remove('hidden');
     }
+
+    window.addEventListener('appinstalled', () => {
+      trackAnonStat('pwa_install_android');
+    });
+
+    (function initAnonOpenStat() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      trackAnonStat(isStandalone ? 'open_pwa' : 'open_browser');
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS && isStandalone) {
+        try {
+          if (!localStorage.getItem('lav_ios_pwa_counted')) {
+            localStorage.setItem('lav_ios_pwa_counted', '1');
+            trackAnonStat('pwa_install_ios');
+          }
+        } catch (e) {}
+      }
+    })();
 
     (function initLoginInstallBox() {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
