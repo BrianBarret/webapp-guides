@@ -1425,6 +1425,7 @@
 
     let state = loadLocal();
     state.offline = false;
+    state.showMapPins = true;
     let leafletLoaded = false;
     let mapInstance = null;
     let mapLayerGroup = null;
@@ -2240,6 +2241,7 @@
       if (!days.length) return;
       state.dayIndex = Math.max(0, Math.min(days.length - 1, idx));
       state.mapScope = 'day'; // Toujours revenir à l'affichage du jour choisi
+      state.showMapPins = true; // Toujours réafficher les repères au changement de journée
       state.lastFillKm = null;
       state.ridingMode = true; // Ouvre sur la carte plein écran Maquette 2
       saveLocal();
