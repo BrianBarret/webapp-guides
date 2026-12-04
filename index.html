@@ -872,9 +872,63 @@
     details.note-box > summary::-webkit-details-marker {
       display: none;
     }
+
+    /* Écran d'ouverture rapide (Splash PWA léger) */
+    #lav-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #FAF5ED;
+      color: #111827;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    html.dark-ui #lav-splash {
+      background: #0F141A;
+      color: #F3EFE6;
+    }
+    #lav-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes lavSplashPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    #lav-splash .lav-splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: lavSplashPop 0.35s ease-out both;
+    }
   </style>
 </head>
 <body class="flex items-center justify-center">
+  <div id="lav-splash" aria-hidden="true">
+    <div class="lav-splash-inner">
+      <div style="width:82px;height:82px;border-radius:9999px;background:#fff;border:2px solid rgba(245,158,11,0.85);padding:6px;box-shadow:0 10px 25px rgba(0,0,0,0.10);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px;">
+        <img src="./icons/logo-app.webp" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:9999px;" onerror="this.style.display='none'" />
+      </div>
+      <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-weight:800;font-size:18px;letter-spacing:-0.01em;">Les Apprentis Voyageurs</div>
+      <div style="font-size:12px;font-weight:700;color:#D97706;margin-top:2px;">Compagnon Moto</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('lav-splash');
+      if (!el) return;
+      setTimeout(function () {
+        el.classList.add('is-hidden');
+        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 400);
+      }, 650);
+    })();
+  </script>
   <!-- Conteneur principal format téléphone -->
   <div id="app" class="app-shell">
 
@@ -1352,15 +1406,8 @@
       timeOffsets: {},
       paceTipSeen: false,
       gpsAuthorized: false,
-      reports: [
-        {
-          id: 'rep-init-1',
-          day: 'J1',
-          place: 'La Porte Des Aravis',
-          note: 'Au col : vérifiez les horaires d\'ouverture selon la saison.',
-          status: 'pending'
-        }
-      ],
+      completedDays: {},
+      reports: [],
       approvedNotes: {}
     };
 
@@ -2429,6 +2476,7 @@
     const guideCacheReady = {};
     const guideCacheTitles = {};
     const guideCacheKm = {};
+    const guideCacheDaysCount = {};
 
     function formatKmLabel(kmVal) {
       const n = Number(kmVal);
@@ -2453,9 +2501,11 @@
         let ok = false;
         let cachedTitle = '';
         let cachedKm = '';
+        let cachedDaysCount = 0;
         try {
           const cached = await idbGetGuide(g.id);
           ok = !!(cached && Array.isArray(cached.days) && cached.days.length > 0);
+          if (ok) cachedDaysCount = cached.days.length;
           if (cached && typeof cached.title === 'string' && cached.title.trim()) {
             cachedTitle = cached.title.trim();
           }
@@ -2464,6 +2514,11 @@
           }
         } catch (e) {}
         guideCacheReady[g.id] = ok;
+        if (cachedDaysCount > 0) {
+          guideCacheDaysCount[g.id] = cachedDaysCount;
+        } else {
+          delete guideCacheDaysCount[g.id];
+        }
         if (cachedTitle) {
           guideCacheTitles[g.id] = cachedTitle;
         } else {
@@ -2476,6 +2531,8 @@
         }
         const badgeEl = document.querySelector(`[data-guide-cache-badge="${g.id}"]`);
         applyGuideCacheBadge(badgeEl, ok);
+        const progEl = document.querySelector(`[data-guide-progress-badge="${g.id}"]`);
+        if (progEl) applyGuideProgressBadge(progEl, g.id);
         const titleEl = document.querySelector(`[data-guide-title="${g.id}"]`);
         if (titleEl) titleEl.textContent = cachedTitle || g.title;
         const kmEl = document.querySelector(`[data-guide-km="${g.id}"]`);
@@ -2484,6 +2541,45 @@
         const catKmEl = document.querySelector(`[data-catalog-km="${g.id}"]`);
         if (catKmEl) catKmEl.textContent = [g.days, displayKm].filter(Boolean).join(' · ');
       }));
+    }
+
+    function getGuideProgressText(guideId) {
+      const doneMap = (state.completedDays && state.completedDays[guideId]) || {};
+      const doneCount = Object.keys(doneMap).filter(k => doneMap[k]).length;
+      if (doneCount <= 0) return '';
+      const total = guideCacheDaysCount[guideId] || 0;
+      if (total > 0 && doneCount >= total) return `✓ Road trip terminé (${doneCount}/${total})`;
+      return total > 0 ? `✓ ${doneCount}/${total} jours parcourus` : `✓ ${doneCount} j. parcouru(s)`;
+    }
+
+    function applyGuideProgressBadge(el, guideId) {
+      if (!el) return;
+      const txt = getGuideProgressText(guideId);
+      if (!txt) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = txt;
+      el.classList.remove('hidden');
+    }
+
+    function toggleDayCompleted(dayCode, ev) {
+      if (ev) ev.stopPropagation();
+      if (!activeGuide || !dayCode) return;
+      if (!state.completedDays || typeof state.completedDays !== 'object') state.completedDays = {};
+      if (!state.completedDays[activeGuide.id] || typeof state.completedDays[activeGuide.id] !== 'object') {
+        state.completedDays[activeGuide.id] = {};
+      }
+      const next = !state.completedDays[activeGuide.id][dayCode];
+      if (next) {
+        state.completedDays[activeGuide.id][dayCode] = true;
+      } else {
+        delete state.completedDays[activeGuide.id][dayCode];
+      }
+      saveLocal();
+      renderGuideDays();
+      renderLibrary();
     }
 
     function renderLibrary() {
@@ -2497,12 +2593,14 @@
         const displayTitle = guideCacheTitles[g.id] || g.title;
         const displayKm = guideCacheKm[g.id] || g.km;
         const metaLine = [g.days, displayKm, '100 % route'].filter(Boolean).join(' · ');
+        const progText = getGuideProgressText(g.id);
         return `
         <article class="bg-white rounded-2xl p-4 border border-sign shadow-sm space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span data-guide-cache-badge="${escHtml(g.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isReady ? 'bg-emerald-50 text-ok border border-emerald-200' : 'bg-red-50 text-danger border border-danger/60'}">${isReady ? '● Guide complet en mémoire' : '● Non téléchargé'}</span>
+                <span data-guide-progress-badge="${escHtml(g.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-sign/70 ${progText ? '' : 'hidden'}">${escHtml(progText)}</span>
               </div>
               <h3 data-guide-title="${escHtml(g.id)}" class="font-display font-extrabold text-base text-ink leading-snug">${escHtml(displayTitle)}</h3>
               <p data-guide-km="${escHtml(g.id)}" class="text-xs text-muted mt-0.5">${escHtml(metaLine)}</p>
@@ -2604,10 +2702,11 @@
           const color = getDayColor(d, idx);
           const dDate = getExtrapolatedDateForGuide(idx);
           const isLastActive = idx === state.dayIndex;
+          const isDone = !!(state.completedDays && state.completedDays[activeGuide.id] && state.completedDays[activeGuide.id][d.code]);
           const kmLabel = d.km ? `${d.km} km` : (d.dur || 'Liaison');
           const metaLine = [dDate, kmLabel, d.km && d.dur ? d.dur : ''].filter(Boolean).join(' · ');
           return `
-            <button type="button" onclick="openGuideDay(${idx})" class="w-full text-left bg-white rounded-2xl p-3.5 border ${isLastActive ? 'border-sign shadow-sm' : 'border-slate-200'} flex items-center gap-3 active:scale-[0.99] transition">
+            <div role="button" tabindex="0" onclick="openGuideDay(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGuideDay(${idx});}" class="w-full text-left bg-white rounded-2xl p-3.5 border ${isLastActive ? 'border-sign shadow-sm' : 'border-slate-200'} flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
               <span class="w-11 h-11 rounded-2xl text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm" style="background:${color}">
                 ${escHtml(d.code)}
               </span>
@@ -2618,8 +2717,11 @@
                 </div>
                 <h3 class="font-bold text-sm text-ink leading-snug mt-0.5">${escHtml(d.route)}</h3>
               </div>
+              <button type="button" onclick="toggleDayCompleted(${escHtml(JSON.stringify(d.code))}, event)" aria-pressed="${isDone ? 'true' : 'false'}" title="${isDone ? 'Marquer comme non parcouru' : 'Marquer cette journée comme parcourue'}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 border transition active:scale-95 ${isDone ? 'bg-emerald-50 text-ok border-emerald-300' : 'bg-slate-50 text-muted border-slate-200'}">
+                ${isDone ? '✓ Fait' : 'À faire'}
+              </button>
               <span class="text-muted font-bold text-base shrink-0">→</span>
-            </button>
+            </div>
           `;
         }).join('')}
       `;
