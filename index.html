@@ -16,7 +16,7 @@
       }
     })();
   </script>
-  <title>Les Apprentis Voyageurs — Compagnon Moto PWA</title>
+  <title>Les Apprentis Voyageurs — Compagnon Moto</title>
   <meta name="theme-color" content="#182026" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -522,6 +522,7 @@
       border: 2.5px solid #ffffff; color: #ffffff;
       font-weight: 800; font-size: 12px;
       box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      transition: transform 0.18s ease;
     }
     .custom-pin.is-partner {
       width: 36px; height: 36px;
@@ -529,6 +530,12 @@
       color: #111827 !important;
       border: 3px solid #E26220;
       box-shadow: 0 0 0 1.5px #111827, 0 4px 12px rgba(17, 24, 39, 0.35);
+    }
+    #rga-map.pins-compact .custom-pin:not(.is-partner) {
+      transform: scale(0.68);
+    }
+    #rga-map.pins-compact .custom-pin.is-partner {
+      transform: scale(0.78);
     }
 
     /* Carte Établissement Partenaire (charte brochure : crème + orange chaud + filet noir) */
@@ -937,7 +944,7 @@
          ========================================================= -->
     <section id="screen-login" class="safe-top-header flex-1 flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-muted">Compagnon Moto PWA</span>
+        <span class="text-xs font-bold text-ink">Les Apprentis Voyageurs · Compagnon Moto</span>
         <div class="flex items-center gap-1.5">
           <button type="button" id="login-fullscreen-btn" onclick="toggleFullscreen()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Passer en plein écran" aria-label="Passer en plein écran">⛶</button>
           <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
@@ -1140,16 +1147,20 @@
           </button>
         </div>
 
-        <!-- Switch centré Jour Jx / Tout le trip (masqué quand la fiche est ouverte) -->
-        <div id="reader-map-scope-row" class="flex items-center justify-center pointer-events-auto">
+        <!-- Switch centré Jour Jx / Tout le trip + bouton Repères (masqué quand la fiche est ouverte) -->
+        <div id="reader-map-scope-row" class="flex items-center justify-center flex-wrap gap-1.5 pointer-events-auto">
           <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200 p-1 rounded-full shadow-lg">
-            <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm">
+            <button type="button" id="map-scope-day" onclick="setMapScope('day')" class="px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm whitespace-nowrap">
               Jour J1
             </button>
-            <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-4 py-2 rounded-full text-xs font-bold text-muted">
+            <button type="button" id="map-scope-all" onclick="setMapScope('all')" class="px-3 sm:px-4 py-2 rounded-full text-xs font-bold text-muted whitespace-nowrap">
               Tout le trip
             </button>
           </div>
+          <button type="button" id="map-toggle-pins" onclick="toggleMapPins()" aria-pressed="true" title="Afficher ou masquer les repères sur la carte" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-extrabold bg-white/95 backdrop-blur-md text-ink border border-slate-200 shadow-lg whitespace-nowrap active:scale-95 transition">
+            <span id="map-toggle-pins-dot" class="w-2 h-2 rounded-full bg-ok inline-block shrink-0"></span>
+            <span>Repères</span>
+          </button>
         </div>
 
         <!-- Popover Réglages ⚙ (regroupe Hors-ligne, Nuit, Plein écran, Démo) -->
@@ -1393,6 +1404,7 @@
       darkUI: false,
       ridingMode: true,
       mapScope: 'day',
+      showMapPins: true,
       activeGuideId: 'rga',
       j1StartDate: '',
       dayIndex: 1,
@@ -2765,20 +2777,32 @@
           : `Points ${day.code}`;
       }
 
-      // Sélecteur carte : Jour Jx / Tout le trip
+      // Sélecteur carte : Jour Jx / Tout le trip + bouton Repères
       const scope = state.mapScope === 'all' ? 'all' : 'day';
       const btnScopeDay = document.getElementById('map-scope-day');
       const btnScopeAll = document.getElementById('map-scope-all');
       if (btnScopeDay) {
         btnScopeDay.textContent = `Jour ${day.code}`;
         btnScopeDay.className = scope === 'day'
-          ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm'
-          : 'px-4 py-2 rounded-full text-xs font-bold text-muted';
+          ? 'px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm whitespace-nowrap'
+          : 'px-3 sm:px-4 py-2 rounded-full text-xs font-bold text-muted whitespace-nowrap';
       }
       if (btnScopeAll) {
         btnScopeAll.className = scope === 'all'
-          ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm'
-          : 'px-4 py-2 rounded-full text-xs font-bold text-muted';
+          ? 'px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold bg-ink text-white shadow-sm whitespace-nowrap'
+          : 'px-3 sm:px-4 py-2 rounded-full text-xs font-bold text-muted whitespace-nowrap';
+      }
+      const pinsOn = state.showMapPins !== false;
+      const btnPins = document.getElementById('map-toggle-pins');
+      const dotPins = document.getElementById('map-toggle-pins-dot');
+      if (btnPins) {
+        btnPins.setAttribute('aria-pressed', pinsOn ? 'true' : 'false');
+        btnPins.className = pinsOn
+          ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-extrabold bg-white/95 backdrop-blur-md text-ink border border-slate-200 shadow-lg whitespace-nowrap active:scale-95 transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold bg-slate-200/90 backdrop-blur-md text-muted border border-slate-300 shadow-lg whitespace-nowrap active:scale-95 transition';
+      }
+      if (dotPins) {
+        dotPins.className = `w-2 h-2 rounded-full inline-block shrink-0 ${pinsOn ? 'bg-ok' : 'bg-slate-400'}`;
       }
 
       // État tiroir (Maquette 2 : ridingMode=true -> carte plein écran + dock sombre)
@@ -2860,6 +2884,12 @@
 
     function setMapScope(scope) {
       state.mapScope = scope === 'all' ? 'all' : 'day';
+      saveLocal();
+      renderReader();
+    }
+
+    function toggleMapPins() {
+      state.showMapPins = state.showMapPins === false;
       saveLocal();
       renderReader();
     }
@@ -4051,10 +4081,17 @@
         focusHighlightLayer = L.layerGroup().addTo(mapInstance);
         userLocationLayer = L.layerGroup().addTo(mapInstance);
         mapInstance.on('zoomend moveend', renderOfflineCityLabels);
+        mapInstance.on('zoomend', updateMapPinsZoomScale);
         ensureOfflineVectorBase();
       } catch (e) {
         /* Repli silencieux si hors-ligne */
       }
+    }
+
+    function updateMapPinsZoomScale() {
+      const mapEl = document.getElementById('rga-map');
+      if (!mapEl || !mapInstance) return;
+      mapEl.classList.toggle('pins-compact', mapInstance.getZoom() <= 10);
     }
 
     function ensureOfflineVectorBase() {
@@ -4335,9 +4372,11 @@
 
       const partnerBedSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v11"/><path d="M3 14h18v4"/><path d="M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7.5" cy="10.5" r="1.8" fill="#E26220" stroke="#111827" stroke-width="1.5"/></svg>`;
 
+      const showPins = state.showMapPins !== false;
       const addPin = (lat, lng, label, bg, title, sub, opts = null) => {
         if (typeof lat !== 'number' || typeof lng !== 'number') return;
         if (scope === 'day') boundsPts.push([lat, lng]);
+        if (!showPins) return;
         const isPartner = Boolean(opts && opts.partner);
         const icon = L.divIcon({
           className: '',
@@ -4378,6 +4417,7 @@
       } else if (boundsPts.length === 1) {
         mapInstance.setView(boundsPts[0], 13);
       }
+      updateMapPinsZoomScale();
     }
 
     /* =========================================================
@@ -4459,7 +4499,7 @@
         : '';
 
       return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Les Apprentis Voyageurs — Compagnon Moto PWA" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Les Apprentis Voyageurs — Compagnon Moto" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${escXml(`${guideTitle} ${day.code} — ${day.route}`)}</name></metadata>
 ${wptXml}
 ${trkBlock}
