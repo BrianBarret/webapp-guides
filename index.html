@@ -17,6 +17,16 @@
       try {
         var saved = JSON.parse(localStorage.getItem('lav_rga_pwa_v2027_1') || 'null');
         if (saved && saved.darkUI) document.documentElement.classList.add('dark-ui');
+        var urlView = '';
+        try { urlView = new URLSearchParams(window.location.search).get('view') || ''; } catch (e2) {}
+        var desiredDesktop = (urlView === 'mobile' || urlView === 'phone')
+          ? 'phone'
+          : (urlView === 'desktop' || urlView === 'wide')
+            ? 'wide'
+            : ((saved && saved.desktopViewMode === 'phone') ? 'phone' : 'wide');
+        if (desiredDesktop !== 'phone') {
+          document.documentElement.classList.add('desktop-wide');
+        }
       } catch (e) {}
     })();
   </script>
@@ -101,6 +111,36 @@
     .leading-none {
       line-height: 1;
     }
+    .btn-desktop-view {
+      display: none;
+    }
+    #desktop-map-zoom {
+      display: none;
+    }
+
+    /* Scrollbar fine et discrète uniquement sur PC (souris / pointeur fin) */
+    @media (pointer: fine) {
+      .no-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+        height: 6px;
+      }
+      .no-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .no-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.35);
+        border-radius: 9999px;
+      }
+      .no-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.58);
+      }
+    }
+
     @media (min-width: 768px) {
       html, body { background: #e9edf2; }
       .app-shell {
@@ -109,6 +149,247 @@
         height: min(860px, 94dvh);
         border-radius: 34px;
         box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22), 0 0 0 8px #182026;
+      }
+      /* Confinement strict des overlays (modales, bandeau, toast) dans le cadre pour OBS / PC */
+      #app-banner,
+      #toast,
+      #modal-demo,
+      #modal-info,
+      #modal-report,
+      #modal-device-limit,
+      #modal-partner {
+        position: absolute !important;
+      }
+      #app-banner {
+        border-radius: 34px 34px 0 0;
+      }
+      #modal-demo > div,
+      #modal-info > div,
+      #modal-report > div,
+      .device-limit-card,
+      .partner-sheet-card {
+        max-height: calc(100% - 28px) !important;
+      }
+      /* Contrôles zoom souris sur la carte (réservé aux pointeurs souris / PC) */
+      @media (pointer: fine) {
+        #desktop-map-zoom {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          position: absolute;
+          right: 12px;
+          bottom: 158px;
+          z-index: 460;
+          transition: opacity 0.2s ease;
+        }
+      }
+      #desktop-map-zoom.is-sheet-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .desktop-zoom-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #182026;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.12s ease, background-color 0.15s ease;
+      }
+      .desktop-zoom-btn:hover {
+        background: #ffffff;
+      }
+      .desktop-zoom-btn:active {
+        transform: scale(0.94);
+      }
+      html.dark-ui .desktop-zoom-btn {
+        background: rgba(28, 32, 29, 0.95);
+        color: #F7F3EA;
+        border-color: #444C46;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      }
+      html.dark-ui .desktop-zoom-btn:hover {
+        background: #2B312C;
+      }
+    }
+
+    /* =========================================================
+       MODE BUREAU SPLIT-SCREEN (PC >= 1024px — LIVE OBS & PRÉPARATION)
+       Strictement isolé du mobile/tablette (< 1024px)
+       ========================================================= */
+    @media (min-width: 1024px) {
+      .btn-desktop-view {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      html.desktop-wide .app-shell {
+        max-width: min(1440px, 96vw);
+        height: min(920px, 94dvh);
+        border-radius: 22px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 23, 42, 0.10);
+      }
+      html.desktop-wide.dark-ui .app-shell {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      html.desktop-wide #app-banner {
+        border-radius: 22px 22px 0 0;
+      }
+
+      /* Connexion centrée proprement sur grand écran */
+      html.desktop-wide #screen-login {
+        padding: 20px 28px !important;
+      }
+      html.desktop-wide #screen-login > div.my-auto {
+        width: 100%;
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* Bibliothèque & Catalogue : grilles multi-colonnes + nav centrée */
+      html.desktop-wide #screen-library > header,
+      html.desktop-wide #screen-catalog > header,
+      html.desktop-wide #screen-guide-days > header {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      html.desktop-wide #catalog-search {
+        max-width: 460px;
+      }
+      html.desktop-wide #library-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 16px;
+        align-content: start;
+        padding: 24px;
+      }
+      html.desktop-wide #library-list > * {
+        margin-top: 0 !important;
+      }
+      html.desktop-wide #library-list > article {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      html.desktop-wide #catalog-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 14px;
+        align-content: start;
+        padding: 20px 24px;
+      }
+      html.desktop-wide #catalog-list > * {
+        margin-top: 0 !important;
+      }
+      html.desktop-wide .nav-footer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(190px, 240px));
+        justify-content: center;
+        gap: 12px;
+        padding-top: 10px;
+        padding-bottom: 12px;
+      }
+
+      /* Choix des journées : largeur confortable + grille 2 colonnes */
+      html.desktop-wide #screen-guide-days > div.overflow-y-auto {
+        padding: 20px 24px 28px !important;
+      }
+      html.desktop-wide #screen-guide-days > div.overflow-y-auto > * {
+        max-width: 1120px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      html.desktop-wide #guide-days-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-content: start;
+      }
+      html.desktop-wide #guide-days-list > * {
+        margin-top: 0 !important;
+      }
+      html.desktop-wide #guide-days-list > p,
+      html.desktop-wide #guide-days-list > div:not([role="button"]) {
+        grid-column: 1 / -1;
+      }
+
+      /* Lecteur de guide : VRAI SPLIT-SCREEN (panneau 430px à gauche + grande carte à droite) */
+      html.desktop-wide #screen-reader:not(.hidden) {
+        display: flex !important;
+        flex-direction: row !important;
+      }
+      html.desktop-wide #reader-sheet {
+        position: relative !important;
+        inset: auto !important;
+        order: 1;
+        width: 430px;
+        min-width: 430px;
+        height: 100% !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border-right: 1px solid #cbd5e1;
+        z-index: 20;
+        padding-top: 12px;
+      }
+      html.desktop-wide.dark-ui #reader-sheet {
+        border-right-color: #3D453F;
+      }
+      html.desktop-wide #sheet-drag-zone {
+        display: none !important;
+      }
+      html.desktop-wide #reader-sheet .dmd-footer {
+        padding-bottom: 14px;
+      }
+      html.desktop-wide #rga-map {
+        order: 2;
+        flex: 1 1 auto;
+        width: auto !important;
+        height: 100% !important;
+      }
+      html.desktop-wide #reader-floating-header {
+        left: 446px !important;
+        right: 16px !important;
+        top: 14px !important;
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      html.desktop-wide #reader-map-scope-row {
+        display: flex !important;
+      }
+      html.desktop-wide #map-floating-controls {
+        display: block !important;
+        left: 446px !important;
+        right: auto !important;
+        bottom: 22px !important;
+      }
+      html.desktop-wide #map-floating-controls .floating-dock,
+      html.desktop-wide #btn-send-dmd2-riding {
+        display: none !important;
+      }
+      html.desktop-wide #desktop-map-zoom {
+        display: flex !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        right: 16px;
+        bottom: 22px;
+      }
+      html.desktop-wide #toast {
+        bottom: 24px;
       }
     }
 
@@ -138,12 +419,16 @@
     html.dark-ui .bg-paper { background-color: #131614 !important; }
     html.dark-ui .bg-slate-50 { background-color: #222723 !important; color: #F3EFE6 !important; border-color: #3A423C !important; }
     html.dark-ui .bg-slate-100 { background-color: #2B312C !important; color: #F7F3EA !important; border: 1px solid #444C46 !important; }
+    html.dark-ui .bg-slate-200,
+    html.dark-ui .bg-slate-200\/80 { background-color: #2B312C !important; color: #F7F3EA !important; border: 1px solid #444C46 !important; }
     html.dark-ui .bg-slate-200\/90 { background-color: #222723 !important; color: #A8A090 !important; border-color: #3D453F !important; }
     html.dark-ui .bg-sign { background-color: #F5B800 !important; color: #141715 !important; border-color: #F5B800 !important; }
     html.dark-ui .bg-ink { background-color: #F7F3EA !important; color: #141715 !important; border-color: #F7F3EA !important; }
     html.dark-ui .bg-route { background-color: #2563EB !important; color: #FFFFFF !important; border: 1px solid #60A5FA !important; }
     html.dark-ui .bg-amber-50,
     html.dark-ui .bg-amber-50\/90 { background-color: #251C0D !important; color: #F7F3EA !important; border: 1px solid #D99B16 !important; }
+    html.dark-ui .bg-amber-100 { background-color: #362810 !important; color: #FDE68A !important; border-color: #D99B16 !important; }
+    html.dark-ui #app-banner { background-color: #362810 !important; color: #FEF3C7 !important; border-bottom: 1px solid #D99B16 !important; }
     html.dark-ui .bg-amber-50 p,
     html.dark-ui .bg-amber-50 span,
     html.dark-ui .bg-amber-50 div,
@@ -152,11 +437,16 @@
     html.dark-ui .bg-amber-50\/90 div { color: #F7F3EA !important; }
     html.dark-ui .bg-amber-50 .bg-sign,
     html.dark-ui .bg-amber-50\/90 .bg-sign { color: #141715 !important; }
-    html.dark-ui .bg-emerald-50 { background-color: #12261C !important; color: #DCFCE7 !important; border-color: #2E7D54 !important; }
+    html.dark-ui .bg-emerald-50,
+    html.dark-ui .bg-emerald-100 { background-color: #12261C !important; color: #DCFCE7 !important; border-color: #2E7D54 !important; }
     html.dark-ui .bg-blue-50 { background-color: #101E33 !important; color: #DBEAFE !important; border-color: #2563EB !important; }
     html.dark-ui .border-slate-100,
     html.dark-ui .border-slate-200,
     html.dark-ui .border-slate-300 { border-color: #3D453F !important; }
+    html.dark-ui .border-amber-300,
+    html.dark-ui .border-amber-400 { border-color: #D99B16 !important; }
+    html.dark-ui .border-red-200,
+    html.dark-ui .border-red-300 { border-color: #7F1D1D !important; }
     html.dark-ui .border-sign { border-color: #F5B800 !important; }
     html.dark-ui .text-ink { color: #F7F3EA !important; }
     html.dark-ui .bg-sign.text-ink,
@@ -166,7 +456,8 @@
     html.dark-ui .text-slate-800 { color: #E5DEC9 !important; }
     html.dark-ui .text-muted { color: #C2B9A7 !important; }
     html.dark-ui .text-amber-700,
-    html.dark-ui .text-amber-800 { color: #FACC15 !important; }
+    html.dark-ui .text-amber-800,
+    html.dark-ui .text-amber-900 { color: #FDE68A !important; }
     html.dark-ui .text-ok { color: #4ADE80 !important; }
     html.dark-ui .text-route { color: #60A5FA !important; }
     html.dark-ui input, html.dark-ui textarea, html.dark-ui select {
@@ -952,6 +1243,7 @@
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-bold text-ink">Les Apprentis Voyageurs · Compagnon Moto</span>
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Basculer vue PC / vue Smartphone">📱 Mobile</button>
           <button type="button" id="login-fullscreen-btn" onclick="toggleFullscreen()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Passer en plein écran" aria-label="Passer en plein écran">⛶</button>
           <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
         </div>
@@ -1031,6 +1323,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Basculer vue PC / vue Smartphone">📱 Mobile</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
@@ -1067,6 +1360,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Basculer vue PC / vue Smartphone">📱 Mobile</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
           </div>
         </div>
@@ -1109,6 +1403,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Basculer vue PC / vue Smartphone">📱 Mobile</button>
             <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink" title="Mode nuit" aria-label="Basculer le mode nuit">☾</button>
             <button type="button" onclick="openDemoModal()" class="touch-pill px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-ink">Outils</button>
           </div>
@@ -1137,8 +1432,8 @@
       <div id="rga-map"></div>
 
       <!-- En-tête flottant + switch centré Jour / Tout le trip (aligné sur les dimensions du dock bas) -->
-      <div class="absolute left-3 right-3 z-[520] space-y-2 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
-        <!-- Barre 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Réglages ⚙ -->
+      <div id="reader-floating-header" class="absolute left-3 right-3 z-[520] space-y-2 pointer-events-none" style="top: calc(10px + env(safe-area-inset-top, 0px));">
+        <!-- Barre 1 ligne : Bouton unique Retour/Jour actif + Titre/Sous-titre + Bascule PC/Mobile + Réglages ⚙ -->
         <div class="bg-white/95 backdrop-blur-md rounded-[24px] shadow-2xl border border-slate-200/90 px-2.5 py-2 pointer-events-auto flex items-center gap-2.5">
           <button type="button" id="reader-day-back-btn" onclick="toggleReaderSettings(false); showScreen('guide-days')" aria-label="Changer de journée" title="Changer de journée" class="reader-day-back-btn h-11 px-4 rounded-full text-white flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-sm active:scale-95 transition" style="background:#1D6FD8">
             <svg width="16" height="16" style="width:16px;height:16px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
@@ -1148,6 +1443,7 @@
             <h2 id="reader-title" class="font-display font-extrabold text-sm text-ink truncate leading-tight">Chargement…</h2>
             <p id="reader-subtitle" class="text-xs text-muted truncate leading-tight mt-0.5">—</p>
           </div>
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view h-11 px-3 rounded-full bg-slate-100 text-ink text-xs font-extrabold shrink-0 active:scale-95" title="Basculer vue PC / vue Smartphone">📱 Mobile</button>
           <button type="button" id="btn-reader-settings" onclick="toggleReaderSettings()" aria-label="Réglages affichage" class="w-11 h-11 rounded-full bg-slate-100 text-ink text-base font-bold flex items-center justify-center shrink-0 active:scale-95" title="Mode nuit, Plein écran, Outils, Infos">
             ⚙
           </button>
@@ -1221,6 +1517,13 @@
         </div>
       </div>
 
+      <!-- Contrôles zoom & recentrage carte réservés au PC (masqués sur smartphone) -->
+      <div id="desktop-map-zoom" aria-label="Contrôles de zoom carte">
+        <button type="button" onclick="mapZoomIn()" class="desktop-zoom-btn" title="Zoom avant (+)" aria-label="Zoom avant">+</button>
+        <button type="button" onclick="mapZoomOut()" class="desktop-zoom-btn" title="Zoom arrière (−)" aria-label="Zoom arrière">−</button>
+        <button type="button" onclick="mapFitActiveRoute()" class="desktop-zoom-btn" title="Recentrer sur l'itinéraire" aria-label="Recentrer sur l'itinéraire" style="font-size:15px;">⌖</button>
+      </div>
+
       <!-- TIROIR COULISSANT DE DÉTAILS (s'ouvre au clic sur Repas / Nuit / Carburant / Étapes) -->
       <div id="reader-sheet" class="reader-sheet sheet-closed absolute bottom-0 left-0 right-0 z-[500] bg-white rounded-t-[26px] shadow-[0_-12px_35px_rgba(15,23,42,0.20)] flex flex-col overflow-hidden">
         <!-- Zone poignée + bouton fermer vers Carte -->
@@ -1275,7 +1578,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">Outils &amp; Compte</h3>
-            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.73</span>
+            <span id="demo-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.74-demo</span>
           </div>
           <button type="button" onclick="closeModal('modal-demo')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -1331,7 +1634,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <h3 class="font-display font-extrabold text-base text-ink truncate">À propos de l'application</h3>
-            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.73</span>
+            <span id="info-app-version" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted text-[11px] font-extrabold shrink-0">v0.74-demo</span>
           </div>
           <button type="button" onclick="closeModal('modal-info')" aria-label="Fermer" class="w-10 h-10 rounded-full bg-slate-100 text-ink font-bold shrink-0">✕</button>
         </div>
@@ -1396,7 +1699,7 @@
     /* =========================================================
        1. ÉTAT GLOBAL, VERSION & JOURNAL D'ERREURS BÊTA
        ========================================================= */
-    const APP_VERSION = 'v0.73';
+    const APP_VERSION = 'v0.74-demo';
     const DEVICE_ID_STORAGE_KEY = 'lav_device_id_v1';
     const MAX_ACCOUNT_DEVICES = 2;
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
@@ -1408,6 +1711,7 @@
       loggedIn: false,
       offline: false,
       darkUI: false,
+      desktopViewMode: 'wide',
       ridingMode: true,
       mapScope: 'day',
       showMapPins: true,
@@ -1432,6 +1736,11 @@
     let state = loadLocal();
     state.offline = false;
     state.showMapPins = true;
+    try {
+      const urlView = new URLSearchParams(window.location.search).get('view') || '';
+      if (urlView === 'mobile' || urlView === 'phone') state.desktopViewMode = 'phone';
+      else if (urlView === 'desktop' || urlView === 'wide') state.desktopViewMode = 'wide';
+    } catch (e) {}
     let leafletLoaded = false;
     let mapInstance = null;
     let mapLayerGroup = null;
@@ -2250,6 +2559,7 @@
       state.showMapPins = true; // Toujours réafficher les repères au changement de journée
       state.lastFillKm = null;
       state.ridingMode = true; // Ouvre sur la carte plein écran Maquette 2
+      lastDrawnMapKey = null; // Force le recentrage propre de la carte à chaque ouverture de journée
       saveLocal();
       showScreen('reader');
     }
@@ -2302,9 +2612,39 @@
       return `${dayNames[d.getUTCDay()]} ${dd}/${mm}`;
     }
 
+    function isDesktopWideLayout() {
+      return document.documentElement.classList.contains('desktop-wide') && window.innerWidth >= 1024;
+    }
+
+    function applyDesktopViewMode() {
+      const isWide = state.desktopViewMode !== 'phone';
+      document.documentElement.classList.toggle('desktop-wide', isWide);
+      document.querySelectorAll('.btn-desktop-view').forEach(btn => {
+        btn.textContent = isWide ? '📱 Mobile' : '🖥️ PC';
+        btn.title = isWide ? 'Passer en vue Smartphone (430 px)' : 'Passer en vue Bureau grand écran';
+        btn.setAttribute('aria-label', btn.title);
+      });
+    }
+
+    function toggleDesktopViewMode() {
+      state.desktopViewMode = state.desktopViewMode === 'phone' ? 'wide' : 'phone';
+      saveLocal();
+      applyDesktopViewMode();
+      toggleReaderSettings(false);
+      if (mapInstance) {
+        setTimeout(() => {
+          if (!mapInstance) return;
+          mapInstance.invalidateSize({ animate: false });
+          drawDayOnMap(true);
+        }, 60);
+      }
+      showToast(state.desktopViewMode === 'wide' ? 'Mode Bureau grand écran activé' : 'Mode Smartphone (430 px) activé');
+    }
+
     function applyPreferences() {
       document.documentElement.classList.remove('large-ui');
       document.documentElement.classList.toggle('dark-ui', !!state.darkUI);
+      applyDesktopViewMode();
 
       const dateInput = document.getElementById('j1-start-date');
       if (dateInput && dateInput.value !== (state.j1StartDate || '')) {
@@ -2821,6 +3161,10 @@
       if (scopeRow) {
         scopeRow.classList.toggle('hidden', !state.ridingMode);
       }
+      const zoomBox = document.getElementById('desktop-map-zoom');
+      if (zoomBox) {
+        zoomBox.classList.toggle('is-sheet-hidden', !state.ridingMode && !isDesktopWideLayout());
+      }
 
       const TAB_THEMES = {
         resto: {
@@ -2859,6 +3203,7 @@
 
       renderTabContent();
       if (mapInstance) {
+        mapInstance.invalidateSize({ animate: false });
         drawDayOnMap(false);
         clearTimeout(mapResizeTimer);
         mapResizeTimer = setTimeout(() => {
@@ -2950,8 +3295,19 @@
     }
 
     function focusPointOnMap(lat, lng, name) {
-      if (typeof lat !== 'number' || typeof lng !== 'number' || !mapInstance || !window.L) return;
-      const zoom = Math.max(mapInstance.getZoom() || 13, 14);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || !mapInstance || !window.L) return;
+      mapInstance.stop();
+      mapInstance.invalidateSize({ animate: false });
+      if (state.showMapPins === false) {
+        state.showMapPins = true;
+        saveLocal();
+        syncMapPinsVisibility();
+        const btnPins = document.getElementById('map-toggle-pins');
+        const dotPins = document.getElementById('map-toggle-pins-dot');
+        if (btnPins) btnPins.setAttribute('aria-pressed', 'true');
+        if (dotPins) dotPins.className = 'w-2 h-2 rounded-full inline-block shrink-0 bg-ok';
+      }
+      const zoom = Math.min(Math.max(mapInstance.getZoom() || 13, 14), 15);
       if (focusHighlightLayer) {
         focusHighlightLayer.clearLayers();
         L.circleMarker([lat, lng], {
@@ -2963,7 +3319,7 @@
           interactive: false
         }).addTo(focusHighlightLayer);
       }
-      if (!state.ridingMode) {
+      if (!state.ridingMode && !isDesktopWideLayout()) {
         const mapEl = document.getElementById('rga-map');
         const sheetEl = document.getElementById('reader-sheet');
         if (mapEl && sheetEl) {
@@ -3200,7 +3556,33 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closePartnerModal();
+      if (e.key === 'Escape') {
+        closePartnerModal();
+        closeDeviceLimitModal();
+        ['modal-demo', 'modal-info', 'modal-report'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        toggleReaderSettings(false);
+      }
+    });
+
+    // Sur PC (souris / pointeur fin uniquement), copier le numéro au clic sur tel: pour éviter la popup Windows en live OBS
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
+      if (!link) return;
+      const isFineDesktop = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!isFineDesktop) return;
+      e.preventDefault();
+      const rawNum = (link.getAttribute('href') || '').replace(/^tel:/i, '').trim();
+      if (!rawNum) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rawNum)
+          .then(() => showToast(`📞 Numéro copié : ${rawNum}`))
+          .catch(() => showToast(`📞 Téléphone : ${rawNum}`));
+      } else {
+        showToast(`📞 Téléphone : ${rawNum}`);
+      }
     });
 
     function renderPlaceCard(item, badgePrefix, opts = null) {
@@ -4331,10 +4713,14 @@
       if (!forceRedraw && mapKey === lastDrawnMapKey) return;
       lastDrawnMapKey = mapKey;
 
+      mapInstance.stop();
+      mapInstance.invalidateSize({ animate: false });
       mapLayerGroup.clearLayers();
       if (mapPinsLayerGroup) mapPinsLayerGroup.clearLayers();
-      const padTop = 118;
-      const padBottom = state.ridingMode ? 148 : 360;
+      if (focusHighlightLayer) focusHighlightLayer.clearLayers();
+      const isWide = isDesktopWideLayout();
+      const padTop = isWide ? 126 : 118;
+      const padBottom = isWide ? 42 : (state.ridingMode ? 148 : 360);
       const boundsPts = [];
 
       if (scope === 'all') {
@@ -4428,16 +4814,38 @@
       (day.fuel || []).forEach(f => addPin(f.lat, f.lng, '⛽', '#1D6FD8', f.name, `Km ${f.km}`));
       (day.steps || []).filter(s => s.type === 'poi' && s.lat && s.lng).forEach(s => addPin(s.lat, s.lng, '⛰', '#15803D', s.title, s.time || ''));
 
+      // Si la journée n'a ni trace ni point propre (ex: J3 retour maison), cadrer sur l'ensemble du séjour
+      if (!boundsPts.length) {
+        days.forEach(d => {
+          (d.mapCoords || []).forEach(pt => boundsPts.push(pt));
+        });
+      }
+
       if (boundsPts.length > 1) {
         mapInstance.fitBounds(L.latLngBounds(boundsPts), {
-          paddingTopLeft: [20, padTop],
-          paddingBottomRight: [20, padBottom]
+          paddingTopLeft: [24, padTop],
+          paddingBottomRight: [24, padBottom],
+          maxZoom: 13.5,
+          animate: false
         });
       } else if (boundsPts.length === 1) {
-        mapInstance.setView(boundsPts[0], 13);
+        mapInstance.setView(boundsPts[0], 13, { animate: false });
       }
       syncMapPinsVisibility();
       updateMapPinsZoomScale();
+    }
+
+    function mapZoomIn() {
+      if (mapInstance) mapInstance.zoomIn();
+    }
+
+    function mapZoomOut() {
+      if (mapInstance) mapInstance.zoomOut();
+    }
+
+    function mapFitActiveRoute() {
+      if (!mapInstance) return;
+      drawDayOnMap(true);
     }
 
     /* =========================================================
@@ -4793,10 +5201,16 @@ ${trkBlock}
     window.addEventListener('online', () => { updateNetworkBadges(); precacheDoneThisSession = false; precacheReadyGuides(); checkAppSwUpdate(true); refreshBanner(); });
     window.addEventListener('offline', () => { updateNetworkBadges(); refreshBanner(); });
 
+    let _lastWasWide = null;
     function syncViewportLayout() {
+      const nowWide = isDesktopWideLayout();
       if (mapInstance) {
         mapInstance.invalidateSize({ animate: false });
+        if (_lastWasWide !== null && _lastWasWide !== nowWide) {
+          drawDayOnMap(true);
+        }
       }
+      _lastWasWide = nowWide;
     }
     window.addEventListener('resize', () => setTimeout(syncViewportLayout, 80));
     window.addEventListener('orientationchange', () => setTimeout(syncViewportLayout, 180));
