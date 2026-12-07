@@ -117,6 +117,28 @@
     #desktop-map-zoom {
       display: none;
     }
+    .variant-pill-btn {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .variant-pill-btn:active {
+      transform: scale(0.96);
+    }
+    .variant-btn-offroad-active {
+      background-color: #C2410C !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(194, 65, 12, 0.35);
+    }
+    html.dark-ui .variant-btn-offroad-active {
+      background-color: #EA580C !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+    }
 
     /* Scrollbar fine et discrète uniquement sur PC (souris / pointeur fin) */
     @media (pointer: fine) {
@@ -369,6 +391,9 @@
         margin-right: auto;
       }
       html.desktop-wide #reader-map-scope-row {
+        display: flex !important;
+      }
+      html.desktop-wide #reader-variant-row:not(.is-empty) {
         display: flex !important;
       }
       html.desktop-wide #map-floating-controls {
@@ -1465,6 +1490,9 @@
           </button>
         </div>
 
+        <!-- Sélecteur de variante (Route / Off-Road) affiché uniquement si le jour possède plusieurs traces GPX -->
+        <div id="reader-variant-row" class="hidden is-empty flex items-center justify-center flex-wrap gap-1.5 pointer-events-auto"></div>
+
         <!-- Popover Réglages ⚙ (regroupe Hors-ligne, Nuit, Plein écran, Démo) -->
         <div id="reader-settings-pop" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-xl space-y-2.5 pointer-events-auto max-w-[260px] ml-auto">
           <div class="flex items-center justify-between gap-2">
@@ -1587,10 +1615,10 @@
           <div id="demo-devices-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-ink">📱 Appareils du compte</span>
-              <span id="demo-devices-count" class="px-2 py-0.5 rounded-full bg-slate-200/80 text-ink text-[10px] font-extrabold">1 / 2 max</span>
+              <span id="demo-devices-count" class="px-2 py-0.5 rounded-full bg-slate-200/80 text-ink text-[10px] font-extrabold">1 / 3 max</span>
             </div>
             <p id="demo-devices-current" class="text-[11px] text-muted leading-snug">—</p>
-            <p class="text-[10px] text-muted leading-snug">2 appareils maximum · 1 remplacement définitif autorisé tous les 30 jours glissants.</p>
+            <p class="text-[10px] text-muted leading-snug">3 appareils maximum · 1 remplacement définitif autorisé tous les 30 jours glissants.</p>
           </div>
 
           <button type="button" id="btn-pwa-install" onclick="triggerPWAInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-sign text-ink font-bold text-sm">
@@ -1701,7 +1729,7 @@
        ========================================================= */
     const APP_VERSION = 'v0.74-demo';
     const DEVICE_ID_STORAGE_KEY = 'lav_device_id_v1';
-    const MAX_ACCOUNT_DEVICES = 2;
+    const MAX_ACCOUNT_DEVICES = 3;
     const EXPECTED_GUIDE_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'lav_rga_pwa_v2027_1';
     const ERROR_LOG_KEY = 'lav_pwa_error_log_v1';
@@ -1715,7 +1743,7 @@
       ridingMode: true,
       mapScope: 'day',
       showMapPins: true,
-      activeGuideId: 'rga',
+      activeGuideId: 'vercors',
       j1StartDate: '',
       dayIndex: 1,
       activeTab: 'resto',
@@ -1726,6 +1754,7 @@
       budgetDuo: false,
       budgets: {},
       timeOffsets: {},
+      trackVariants: {},
       paceTipSeen: false,
       gpsAuthorized: false,
       completedDays: {},
@@ -2159,10 +2188,10 @@
        2. CATALOGUE COMPLET DES 28 GUIDES (LIENS BOUTIQUE OFFICIELS)
        ========================================================= */
     const CATALOG_GUIDES = [
-      { id: 'vercors', wcId: 15901, title: 'Le Vercors sur un weekend (v2)', region: 'france', days: '2 jours (+J0/J3)', km: '', price: 'Offert', owned: true, ready: true, dataUrl: './guides/vercors/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-vercors-sur-un-weekend/' },
-      { id: 'rga', wcId: 6440, title: 'La RGA Aller-Retour (v2027-1)', region: 'france', days: '6 jours (+J0/J7)', km: '', price: '49,90 €', owned: true, ready: true, dataUrl: './guides/rga/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/la-rga-a-moto-road-trip-de-6-jours-dans-les-alpes/' },
+      { id: 'vercors', wcId: 15901, title: 'Le Vercors sur un weekend', region: 'france', days: '2 jours', km: '', price: 'Offert', owned: true, ready: true, dataUrl: './guides/vercors/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-vercors-sur-un-weekend/' },
+      { id: 'rga', wcId: 6440, title: 'La RGA Aller-Retour', region: 'france', days: '6 jours', km: '~1 500 km', price: '49,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/la-rga-a-moto-road-trip-de-6-jours-dans-les-alpes/' },
       { id: 'ardeche', wcId: 5313, title: 'Ardèche : 42 cols sur 3 jours', region: 'france', days: '3 jours', km: '750 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-moto-ardeche-3-jours/' },
-      { id: 'cevennes', wcId: 10497, title: 'Le meilleur des Cévennes (v2)', region: 'france', days: '3 jours (+J0/J4)', km: '', price: '29,90 €', owned: true, ready: true, dataUrl: './guides/cevennes/guide.json', url: 'https://lesapprentisvoyageurs.fr/produit/le-meilleur-des-cevennes-a-moto/' },
+      { id: 'cevennes', wcId: 10497, title: 'Le meilleur des Cévennes', region: 'france', days: '3 jours', km: '~780 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/le-meilleur-des-cevennes-a-moto/' },
       { id: 'auvergne', wcId: 17156, title: 'Auvergne sur 3 jours (+Livradois)', region: 'france', days: '3 jours', km: '~800 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/road-trip-en-auvergne-sur-3-jours-a-moto/' },
       { id: 'drome', wcId: 3644, title: 'Cols de la Drôme', region: 'france', days: '4 jours', km: '~950 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/roadtrip-moto-cols-drome/' },
       { id: 'verdon', wcId: 9944, title: 'Entre Verdon et Ventoux', region: 'france', days: '3 jours', km: '~800 km', price: '29,90 €', owned: false, ready: false, url: 'https://lesapprentisvoyageurs.fr/produit/entre-verdon-et-ventoux-road-trip-moto/' },
@@ -2225,27 +2254,73 @@
       return _idbPromise;
     }
 
+    function cleanGuideTitle(title) {
+      if (!title) return '';
+      return String(title).replace(/\s*\((?:v[\d.-]+|20\d{2}[-_]?v?\d*)\)\s*$/i, '').trim();
+    }
+
     async function idbGetGuide(id) {
       try {
         const db = await openGuideDB();
-        return await new Promise((resolve, reject) => {
+        const res = await new Promise((resolve, reject) => {
           const tx = db.transaction(IDB_STORE, 'readonly');
           const req = tx.objectStore(IDB_STORE).get(id);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
         });
+        if (res && typeof res.title === 'string') {
+          res.title = cleanGuideTitle(res.title);
+        }
+        return res;
       } catch (e) {
         return null;
       }
     }
 
     let storagePersistRequested = false;
-    function requestPersistentStorage() {
+    async function requestPersistentStorage() {
       if (storagePersistRequested) return;
       storagePersistRequested = true;
       try {
-        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        if (!navigator.storage || typeof navigator.storage.persist !== 'function') return;
+        const already = typeof navigator.storage.persisted === 'function'
+          ? await navigator.storage.persisted().catch(() => false)
+          : false;
+        if (already) return;
+        const isFirefox = /firefox/i.test(navigator.userAgent || '');
+        if (!isFirefox) {
           navigator.storage.persist().catch(() => {});
+          return;
+        }
+        try {
+          if (localStorage.getItem('lav_persist_prompt_dismissed') === '1') return;
+        } catch (e) {}
+        const bannerEl = document.getElementById('app-banner');
+        if (bannerEl && !bannerEl.classList.contains('hidden')) return;
+        showBanner(
+          'Pour que vos guides restent disponibles sans réseau, activez le stockage hors-ligne puis cliquez sur « Autoriser ».',
+          'Activer',
+          async () => {
+            hideBanner();
+            try {
+              const granted = await navigator.storage.persist();
+              try { localStorage.setItem('lav_persist_prompt_dismissed', '1'); } catch (e) {}
+              if (granted) showToast('Stockage hors-ligne sécurisé ✓');
+            } catch (e) {}
+          }
+        );
+        if (bannerEl) {
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.textContent = '✕';
+          closeBtn.setAttribute('aria-label', 'Fermer');
+          closeBtn.className = 'font-extrabold shrink-0';
+          closeBtn.style.cssText = 'padding:0 6px;opacity:0.75;';
+          closeBtn.onclick = () => {
+            hideBanner();
+            try { localStorage.setItem('lav_persist_prompt_dismissed', '1'); } catch (e) {}
+          };
+          bannerEl.appendChild(closeBtn);
         }
       } catch (e) {}
     }
@@ -2314,10 +2389,6 @@
 
     /* --- Statistiques d'usage 100 % anonymes (zéro token, zéro IP, zéro ID client) --- */
     function getWpApiBase() {
-      try {
-        const custom = localStorage.getItem('lav_api_base');
-        if (custom) return custom.replace(/\/$/, '');
-      } catch (e) {}
       if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) {
         return location.origin;
       }
@@ -2459,6 +2530,7 @@
           showToast('Téléchargement du guide… ' + pct);
         });
         if (fresh) {
+          if (typeof fresh.title === 'string') fresh.title = cleanGuideTitle(fresh.title);
           await idbSaveGuide(fresh);
           return fresh;
         }
@@ -2515,6 +2587,65 @@
       if (precacheDoneThisSession || state.offline || !navigator.onLine) return;
       precacheDoneThisSession = true;
       checkGuideUpdates();
+    }
+
+    function getDayTrackOptions(day) {
+      if (!day || !Array.isArray(day.altTracks) || !day.altTracks.length) return [];
+      const tv = day.trackVariant || {};
+      const primary = {
+        id: tv.id || tv.kind || 'primary',
+        label: tv.label || 'Route',
+        kind: tv.kind || 'route',
+        km: tv.km || day.km || 0,
+        dur: tv.dur || day.dur || '',
+        trackName: day.trackName || '',
+        encodedTrack: day.encodedTrack || null,
+        mapCoords: day.mapCoords || [],
+        isPrimary: true
+      };
+      const alts = day.altTracks.map((a, i) => ({
+        id: a.id || a.kind || `alt${i + 1}`,
+        label: a.label || `Variante ${i + 1}`,
+        kind: a.kind || 'alt',
+        km: a.km || 0,
+        dur: a.dur || '',
+        trackName: a.trackName || '',
+        encodedTrack: a.encodedTrack || null,
+        mapCoords: a.mapCoords || [],
+        isPrimary: false
+      }));
+      const rank = k => (k === 'route' ? 0 : (k === 'standard' ? 1 : (k === 'offroad' ? 2 : 3)));
+      return [primary, ...alts].sort((a, b) => rank(a.kind) - rank(b.kind));
+    }
+
+    function getDayVariantStoreKey(day) {
+      const gid = (activeGuide && activeGuide.id) || state.activeGuideId || 'guide';
+      return `${gid}_${(day && day.code) || ''}`;
+    }
+
+    function getActiveTrackOption(day) {
+      const opts = getDayTrackOptions(day);
+      if (!opts.length) return null;
+      const savedId = state.trackVariants && state.trackVariants[getDayVariantStoreKey(day)];
+      if (savedId) {
+        const found = opts.find(o => o.id === savedId);
+        if (found) return found;
+      }
+      return opts.find(o => o.isPrimary) || opts[0];
+    }
+
+    function setDayTrackVariant(variantId) {
+      const day = getActiveDay();
+      if (!day) return;
+      if (!state.trackVariants || typeof state.trackVariants !== 'object') state.trackVariants = {};
+      state.trackVariants[getDayVariantStoreKey(day)] = variantId;
+      saveLocal();
+      renderReader();
+      if (mapInstance) drawDayOnMap(true);
+      const chosen = getActiveTrackOption(day);
+      if (chosen) {
+        showToast(`Tracé ${chosen.label}${chosen.km ? ' (' + chosen.km + ' km)' : ''} sélectionné`);
+      }
     }
 
     function getActiveDays() {
@@ -2767,7 +2898,7 @@
       if (name === 'catalog') renderCatalog();
       if (name === 'guide-days') {
         if (!activeGuide) {
-          openGuide(state.activeGuideId || 'rga');
+          openGuide(state.activeGuideId || 'vercors');
           return;
         }
         renderGuideDays();
@@ -2777,7 +2908,7 @@
       }
       if (name === 'reader') {
         if (!activeGuide) {
-          openGuide(state.activeGuideId || 'rga');
+          openGuide(state.activeGuideId || 'vercors');
           return;
         }
         renderReader();
@@ -2794,7 +2925,9 @@
       saveLocal();
       showScreen('library');
       const ownedCount = CATALOG_GUIDES.filter(g => g.owned).length;
-      showToast(`Bienvenue ! Vos ${ownedCount} guides sont synchronisés.`);
+      showToast(ownedCount > 1
+        ? `Bienvenue ! Vos ${ownedCount} guides sont synchronisés.`
+        : 'Bienvenue ! Votre guide gratuit du Vercors est prêt.');
     }
 
     function logoutDemo() {
@@ -3057,8 +3190,13 @@
           const dDate = getExtrapolatedDateForGuide(idx);
           const isLastActive = idx === state.dayIndex;
           const isDone = !!(state.completedDays && state.completedDays[activeGuide.id] && state.completedDays[activeGuide.id][d.code]);
-          const kmLabel = d.km ? `${d.km} km` : (d.dur || 'Liaison');
-          const metaLine = [dDate, kmLabel, d.km && d.dur ? d.dur : ''].filter(Boolean).join(' · ');
+          const durClean = cleanDayDur(d.dur);
+          const kmLabel = d.km ? `${d.km} km` : (durClean || (/retour/i.test(d.route || '') ? 'Retour' : 'Liaison'));
+          const metaLine = [dDate, kmLabel, d.km && durClean ? durClean : ''].filter(Boolean).join(' · ');
+          const hasVariants = Array.isArray(d.altTracks) && d.altTracks.length > 0;
+          const variantPill = hasVariants
+            ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-400 text-[10px] font-extrabold text-amber-900">🏜️ Route / Off-Road</span>`
+            : '';
           return `
             <div role="button" tabindex="0" onclick="openGuideDay(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGuideDay(${idx});}" class="w-full text-left bg-white rounded-2xl p-3.5 border ${isLastActive ? 'border-sign shadow-sm' : 'border-slate-200'} flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
               <span class="w-11 h-11 rounded-2xl text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm" style="background:${color}">
@@ -3067,6 +3205,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-bold text-muted">${escHtml(metaLine)}</span>
+                  ${variantPill}
                   ${isLastActive ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">Dernière ouverte</span>' : ''}
                 </div>
                 <h3 class="font-bold text-sm text-ink leading-snug mt-0.5">${escHtml(d.route)}</h3>
@@ -3108,14 +3247,21 @@
         ? `${extrapDate} · ${day.route}`
         : day.route;
 
-      const dmdLabel = day.encodedTrack
-        ? `Télécharger le GPX ${day.code} (trace + étapes)`
+      const trackOpts = getDayTrackOptions(day);
+      const activeTrackOpt = getActiveTrackOption(day);
+      const hasVariants = trackOpts.length > 1 && !!activeTrackOpt;
+      const varLong = hasVariants ? ` — ${activeTrackOpt.label}${activeTrackOpt.km ? ' (' + activeTrackOpt.km + ' km)' : ''}` : '';
+      const varShort = hasVariants ? ` · ${activeTrackOpt.label}` : '';
+      const hasTrack = !!(activeTrackOpt ? activeTrackOpt.encodedTrack : day.encodedTrack);
+
+      const dmdLabel = hasTrack
+        ? `Télécharger le GPX ${day.code}${varLong || ' (trace + étapes)'}`
         : `Télécharger les points GPS ${day.code} (.gpx)`;
       document.getElementById('btn-send-dmd2').textContent = dmdLabel;
       const btnRidingDmdText = document.getElementById('btn-send-dmd2-riding-text');
       if (btnRidingDmdText) {
-        btnRidingDmdText.textContent = day.encodedTrack
-          ? `GPX ${day.code}`
+        btnRidingDmdText.textContent = hasTrack
+          ? `GPX ${day.code}${varShort}`
           : `Points ${day.code}`;
       }
 
@@ -3160,6 +3306,31 @@
       }
       if (scopeRow) {
         scopeRow.classList.toggle('hidden', !state.ridingMode);
+      }
+      const variantRow = document.getElementById('reader-variant-row');
+      if (variantRow) {
+        const showVariants = trackOpts.length > 1 && scope === 'day';
+        variantRow.classList.toggle('is-empty', !showVariants);
+        variantRow.classList.toggle('hidden', !showVariants || (!state.ridingMode && !isDesktopWideLayout()));
+        if (showVariants) {
+          variantRow.innerHTML = `
+            <div class="inline-flex bg-white/95 backdrop-blur-md border border-slate-200 p-1 rounded-full shadow-lg gap-1" style="max-width:100%;">
+              ${trackOpts.map(opt => {
+                const isActive = activeTrackOpt && opt.id === activeTrackOpt.id;
+                const icon = opt.kind === 'offroad' ? '🏜️' : '🛣️';
+                const kmTxt = opt.km ? ` ${opt.km}km` : '';
+                const cls = isActive
+                  ? (opt.kind === 'offroad'
+                    ? 'variant-pill-btn font-extrabold variant-btn-offroad-active'
+                    : 'variant-pill-btn font-extrabold bg-ink text-white shadow-sm')
+                  : 'variant-pill-btn font-bold text-muted';
+                return `<button type="button" onclick="setDayTrackVariant(${escHtml(JSON.stringify(opt.id))})" aria-pressed="${isActive ? 'true' : 'false'}" class="${cls}">${icon} ${escHtml(opt.label)}${escHtml(kmTxt)}</button>`;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          variantRow.innerHTML = '';
+        }
       }
       const zoomBox = document.getElementById('desktop-map-zoom');
       if (zoomBox) {
@@ -3461,11 +3632,50 @@
       openPartnerModal(idx);
     }
 
-    function cleanGpxDesc(desc) {
+    function resolvePlaceUrl(item) {
+      if (!item) return '';
+      const direct = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
+      if (direct && !/relais-motards\.com/i.test(direct)) return direct;
+      const desc = String(item.gpxDesc || '');
+      const m = desc.match(/https?:\/\/[^\s<>"'()]+/i);
+      if (m) {
+        const u = m[0].replace(/[.,;!?]+$/, '');
+        if (!/relais-motards\.com/i.test(u)) return u;
+      }
+      return '';
+    }
+
+    function cleanGpxDesc(desc, item = null) {
       if (!desc) return '';
-      return String(desc)
-        .replace(/\brelais[\s\-]+motards?\b[.,;:\s\-–—]*/gi, '')
-        .replace(/^[\s.,;:\-–—]+|[\s.,;:\-–—]+$/g, '')
+      let s = String(desc)
+        .replace(/<br\s*\/?>/gi, ' · ')
+        .replace(/<\/?(?:p|div|li|tr)[^>]*>/gi, ' · ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/\brelais[\s\-]+motards?\b[.,;:\s\-–—]*/gi, '');
+      const resolvedUrl = item ? resolvePlaceUrl(item) : '';
+      if (resolvedUrl) {
+        s = s.replace(new RegExp(resolvedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '');
+      }
+      if (item && item.phone) {
+        const targetDigits = String(item.phone).replace(/\D/g, '');
+        if (targetDigits.length >= 8) {
+          s = s.replace(/(?:\+\d{1,3}|0)[\d\s.\-]{7,18}/g, (match) => {
+            const d = match.replace(/\D/g, '');
+            if (d === targetDigits || d.endsWith(targetDigits.slice(-9)) || targetDigits.endsWith(d.slice(-9))) {
+              return '';
+            }
+            return match;
+          });
+        }
+      }
+      return s
+        .replace(/\s*·\s*(?:·\s*)+/g, ' · ')
+        .replace(/^[\s.,;:\-–—·]+|[\s.,;:\-–—·]+$/g, '')
+        .replace(/\s{2,}/g, ' ')
         .trim();
     }
 
@@ -3475,14 +3685,13 @@
       const body = document.getElementById('modal-partner-body');
       if (!item || !modal || !body) return;
 
-      const rawUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
-      const safeUrl = (rawUrl && !/relais-motards\.com/i.test(rawUrl)) ? rawUrl : '';
+      const safeUrl = resolvePlaceUrl(item);
       const isBooking = safeUrl && /booking\.com/i.test(safeUrl);
       const urlLabel = isBooking ? 'Réserver sur Booking ↗' : 'Site / Réserver ↗';
       const telHref = item.phone ? `tel:${escHtml(item.phone.replace(/[^+\d]/g, ''))}` : '';
       const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
       const approved = state.approvedNotes[item.name] || '';
-      const cleanDesc = cleanGpxDesc(item.gpxDesc);
+      const cleanDesc = cleanGpxDesc(item.gpxDesc, item);
 
       trackAnonStat('partner_open');
 
@@ -3595,13 +3804,12 @@
         ? `${escHtml(item.place)} · `
         : '';
 
-      const cleanDesc = cleanGpxDesc(item.gpxDesc);
+      const cleanDesc = cleanGpxDesc(item.gpxDesc, item);
       const gpxBadge = cleanDesc
         ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 border border-sign/70 text-[10px] font-extrabold text-amber-800">${escHtml(cleanDesc)}</span>`
         : '';
 
-      const rawUrl = (typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim())) ? item.url.trim() : '';
-      const safeUrl = (rawUrl && !/relais-motards\.com/i.test(rawUrl)) ? rawUrl : '';
+      const safeUrl = resolvePlaceUrl(item);
       let linkPill = '';
       if (safeUrl) {
         const isBooking = /booking\.com/i.test(safeUrl);
@@ -3701,13 +3909,36 @@
       `;
     }
 
+    function cleanDayDur(dur) {
+      const s = String(dur || '').trim();
+      if (!s || /^0+h0*$/i.test(s)) return '';
+      return s;
+    }
+
+    function isEmptyPlaceholderPlace(item) {
+      if (!item) return true;
+      const nm = String(item.name || '').trim();
+      if (!nm || /^x{3,}$/i.test(nm)) return true;
+      const norm = nm.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const hasDetails = Boolean(
+        (item.note && String(item.note).trim())
+        || item.phone || item.url || item.bookingUrl
+        || (item.lat != null && item.lng != null)
+        || (item.place && String(item.place).trim())
+      );
+      if (!hasDetails && /^(nuit|hebergement|logement|repas du soir|repas du midi)$/.test(norm)) {
+        return true;
+      }
+      return false;
+    }
+
     function renderTabContent() {
       const day = getActiveDay();
       if (!day) return;
       const box = document.getElementById('tab-content');
 
       if (state.activeTab === 'resto') {
-        const allRestos = day.restos || [];
+        const allRestos = (day.restos || []).filter(r => !isEmptyPlaceholderPlace(r));
         const excelRestos = allRestos.filter(r => r.source !== 'gpx_bonus');
         const bonusRestos = allRestos.filter(r => r.source === 'gpx_bonus');
 
@@ -3774,7 +4005,7 @@
       }
 
       if (state.activeTab === 'logement') {
-        const allLodgings = day.lodgings || [];
+        const allLodgings = (day.lodgings || []).filter(l => !isEmptyPlaceholderPlace(l));
         const excelLodgings = allLodgings.filter(l => l.source !== 'gpx_bonus');
         const partnerLodgings = excelLodgings.filter(l => l.partner);
         const otherExcelLodgings = excelLodgings.filter(l => !l.partner);
@@ -4272,7 +4503,7 @@
     }
 
     function getBudgetStoreKey() {
-      return (activeGuide && activeGuide.id) || state.activeGuideId || 'rga';
+      return (activeGuide && activeGuide.id) || state.activeGuideId || 'vercors';
     }
 
     function getGuideBudgets() {
@@ -4709,7 +4940,8 @@
       if (!day) return;
 
       const scope = state.mapScope === 'all' ? 'all' : 'day';
-      const mapKey = `${(activeGuide && activeGuide.id) || ''}|${state.dayIndex}|${scope}`;
+      const activeVar = getActiveTrackOption(day);
+      const mapKey = `${(activeGuide && activeGuide.id) || ''}|${state.dayIndex}|${scope}|${(activeVar && activeVar.id) || ''}`;
       if (!forceRedraw && mapKey === lastDrawnMapKey) return;
       lastDrawnMapKey = mapKey;
 
@@ -4719,7 +4951,8 @@
       if (mapPinsLayerGroup) mapPinsLayerGroup.clearLayers();
       if (focusHighlightLayer) focusHighlightLayer.clearLayers();
       const isWide = isDesktopWideLayout();
-      const padTop = isWide ? 126 : 118;
+      const hasVarBar = scope === 'day' && getDayTrackOptions(day).length > 1;
+      const padTop = isWide ? (hasVarBar ? 172 : 126) : (hasVarBar ? 164 : 118);
       const padBottom = isWide ? 42 : (state.ridingMode ? 148 : 360);
       const boundsPts = [];
 
@@ -4727,7 +4960,8 @@
         // 1. Tracer d'abord tous les autres jours avec leur propre couleur + vague de sens
         days.forEach((d, idx) => {
           if (idx === state.dayIndex) return;
-          const c = d.mapCoords || [];
+          const dOpt = getActiveTrackOption(d);
+          const c = (dOpt && dOpt.mapCoords && dOpt.mapCoords.length > 1) ? dOpt.mapCoords : (d.mapCoords || []);
           if (c.length <= 1) return;
           const col = getDayColor(d, idx);
           L.polyline(c, { color: '#ffffff', weight: 6.5, opacity: 0.85 }).addTo(mapLayerGroup);
@@ -4748,7 +4982,9 @@
         });
 
         // 2. Tracer le jour actif au premier plan, plus épais + vague de sens
-        const activeCoords = day.mapCoords || [];
+        const activeCoords = (activeVar && activeVar.mapCoords && activeVar.mapCoords.length > 1)
+          ? activeVar.mapCoords
+          : (day.mapCoords || []);
         if (activeCoords.length > 1) {
           const activeCol = getDayColor(day, state.dayIndex);
           L.polyline(activeCoords, { color: '#ffffff', weight: 9.5, opacity: 0.95 }).addTo(mapLayerGroup);
@@ -4768,12 +5004,38 @@
           activeCoords.forEach(pt => boundsPts.push(pt));
         }
       } else {
-        const coords = day.mapCoords || [];
-        if (coords.length > 1) {
-          const activeCol = getDayColor(day, state.dayIndex);
-          L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(mapLayerGroup);
-          L.polyline(coords, { color: activeCol, weight: 4.8, opacity: 1 }).addTo(mapLayerGroup);
-          coords.forEach(pt => boundsPts.push(pt));
+        const dayOpts = getDayTrackOptions(day);
+        if (dayOpts.length > 1 && activeVar) {
+          // 1. Variantes non sélectionnées en pointillés discrets (repère de bifurcation)
+          dayOpts.forEach(opt => {
+            if (opt.id === activeVar.id) return;
+            const c = opt.mapCoords || [];
+            if (c.length <= 1) return;
+            const altColor = opt.kind === 'offroad' ? '#B45309' : '#64748B';
+            L.polyline(c, { color: '#ffffff', weight: 6, opacity: 0.75, interactive: false }).addTo(mapLayerGroup);
+            L.polyline(c, { color: altColor, weight: 3.4, opacity: 0.85, dashArray: '8, 8' })
+              .bindPopup(`<strong>Option ${escHtml(opt.label)}</strong>${opt.km ? ` · ${opt.km} km` : ''}<div style="margin-top:6px"><button type="button" onclick="setDayTrackVariant(${escHtml(JSON.stringify(opt.id))})" style="background:${opt.kind === 'offroad' ? '#C2410C' : '#182026'};color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer">Activer ce tracé ›</button></div>`)
+              .addTo(mapLayerGroup);
+            c.forEach(pt => boundsPts.push(pt));
+          });
+          // 2. Variante active au premier plan en trait plein
+          const coords = activeVar.mapCoords || [];
+          if (coords.length > 1) {
+            const activeCol = activeVar.kind === 'offroad' ? '#C2410C' : getDayColor(day, state.dayIndex);
+            L.polyline(coords, { color: '#ffffff', weight: 8.5, opacity: 0.92 }).addTo(mapLayerGroup);
+            L.polyline(coords, { color: activeCol, weight: 5, opacity: 1 })
+              .bindPopup(`<strong>${escHtml(day.code)} · ${escHtml(activeVar.label)}</strong>${activeVar.km ? ` (${activeVar.km} km)` : ''}`)
+              .addTo(mapLayerGroup);
+            coords.forEach(pt => boundsPts.push(pt));
+          }
+        } else {
+          const coords = day.mapCoords || [];
+          if (coords.length > 1) {
+            const activeCol = getDayColor(day, state.dayIndex);
+            L.polyline(coords, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(mapLayerGroup);
+            L.polyline(coords, { color: activeCol, weight: 4.8, opacity: 1 }).addTo(mapLayerGroup);
+            coords.forEach(pt => boundsPts.push(pt));
+          }
         }
       }
 
@@ -4912,7 +5174,7 @@
       return out;
     }
 
-    function buildGpxXml(guideTitle, day) {
+    function buildGpxXml(guideTitle, day, trackOpt = null) {
       const wpts = collectDayWaypoints(day);
       const wptXml = wpts.map(w => {
         const descTag = w.desc ? `<desc>${escXml(w.desc)}</desc>` : '';
@@ -4920,15 +5182,19 @@
         return `  <wpt lat="${escXml(w.lat)}" lon="${escXml(w.lng)}"><name>${escXml(w.name)}</name>${descTag}${symTag}</wpt>`;
       }).join('\n');
 
-      const fullPts = day.encodedTrack ? decodePolyline(day.encodedTrack) : (day.mapCoords || []);
+      const enc = trackOpt ? trackOpt.encodedTrack : day.encodedTrack;
+      const fallbackCoords = trackOpt ? (trackOpt.mapCoords || []) : (day.mapCoords || []);
+      const fullPts = enc ? decodePolyline(enc) : fallbackCoords;
+      const varTag = trackOpt ? ` [${trackOpt.label}]` : '';
+      const trkTitle = (trackOpt && trackOpt.trackName) || day.trackName || `${guideTitle} ${day.code}${varTag} — ${day.route}`;
       const trkXml = fullPts.map(c => `      <trkpt lat="${c[0].toFixed(5)}" lon="${c[1].toFixed(5)}"></trkpt>`).join('\n');
       const trkBlock = trkXml
-        ? `  <trk>\n    <name>${escXml(day.trackName || `${guideTitle} ${day.code} — ${day.route}`)}</name>\n    <trkseg>\n${trkXml}\n    </trkseg>\n  </trk>`
+        ? `  <trk>\n    <name>${escXml(trkTitle)}</name>\n    <trkseg>\n${trkXml}\n    </trkseg>\n  </trk>`
         : '';
 
       return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Les Apprentis Voyageurs — Compagnon Moto" xmlns="http://www.topografix.com/GPX/1/1">
-  <metadata><name>${escXml(`${guideTitle} ${day.code} — ${day.route}`)}</name></metadata>
+  <metadata><name>${escXml(`${guideTitle} ${day.code}${varTag} — ${day.route}`)}</name></metadata>
 ${wptXml}
 ${trkBlock}
 </gpx>`;
@@ -4953,9 +5219,12 @@ ${trkBlock}
     async function exportDayToDMD2() {
       const day = getActiveDay();
       if (!activeGuide || !day) return;
-      const gpx = buildGpxXml(activeGuide.title, day);
+      const trackOpts = getDayTrackOptions(day);
+      const activeOpt = trackOpts.length > 1 ? getActiveTrackOption(day) : null;
+      const gpx = buildGpxXml(activeGuide.title, day, activeOpt);
       const slug = String(activeGuide.id || 'guide').toUpperCase();
-      const filename = `LAV_${slug}_${day.code}_Trace_Etapes.gpx`;
+      const varSlug = activeOpt ? `_${String(activeOpt.id || 'VAR').replace(/[^a-z0-9]/gi, '').toUpperCase()}` : '';
+      const filename = `LAV_${slug}_${day.code}${varSlug}_Trace_Etapes.gpx`;
 
       // Sur iOS (et navigateurs compatibles), ouvre directement la feuille de partage native vers OsmAnd / Kurviger / Scenic
       try {
