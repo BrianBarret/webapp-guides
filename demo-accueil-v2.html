@@ -1,0 +1,4739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Démo Accueil v2 (Avant Login) — Les Apprentis Voyageurs · Compagnon Moto</title>
+  <meta name="theme-color" content="#182026" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('lav_demo_home_v2') || 'null');
+        if (saved && saved.darkUI) document.documentElement.classList.add('dark-ui');
+        var urlView = '';
+        try { urlView = new URLSearchParams(window.location.search).get('view') || ''; } catch (e2) {}
+        var desiredDesktop = (urlView === 'mobile' || urlView === 'phone')
+          ? 'phone'
+          : (urlView === 'desktop' || urlView === 'wide')
+            ? 'wide'
+            : ((saved && saved.desktopViewMode === 'phone') ? 'phone' : 'wide');
+        if (desiredDesktop !== 'phone') {
+          document.documentElement.classList.add('desktop-wide');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --paper: #F6F7F9;
+      --card: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --surface-pill: #F1F5F9;
+      --ink: #182026;
+      --text-secondary: #475569;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --sign: #F5B800;
+      --sign-soft: #FFFBEB;
+      --sign-text: #92400E;
+      --route: #1D6FD8;
+      --route-soft: #EFF6FF;
+      --route-border: #BFDBFE;
+      --ok: #15803D;
+      --ok-bright: #10B981;
+      --ok-soft: #ECFDF5;
+      --ok-border: #A7F3D0;
+      --danger: #DC2626;
+      --partner-bg: #FAF5ED;
+      --partner-border: #E26220;
+      --partner-kicker: #C4490F;
+      --partner-ring: #111827;
+      --partner-note: #374151;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #F6F7F9;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (pointer: fine) {
+      .no-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+      }
+      .no-scrollbar::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+      .no-scrollbar::-webkit-scrollbar-track { background: transparent; }
+      .no-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.35);
+        border-radius: 9999px;
+      }
+      .no-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.58);
+      }
+    }
+
+    /* =========================================================
+       CADRE APPLICATIF MOBILE / DESKTOP (FIDÈLE À INDEX.HTML)
+       ========================================================= */
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      background: var(--paper);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .btn-desktop-view { display: none; }
+
+    .cards-grid-2 {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      html, body { background: #e9edf2; }
+      .app-shell {
+        position: relative;
+        inset: auto;
+        height: min(860px, 94dvh);
+        border-radius: 34px;
+        box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22), 0 0 0 8px #182026;
+      }
+      #toast, #modal-info-note, #modal-tools, #modal-install { position: absolute !important; }
+    }
+
+    @media (min-width: 1024px) {
+      .btn-desktop-view {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+      html.desktop-wide .app-shell {
+        max-width: min(1180px, 95vw);
+        height: min(900px, 94dvh);
+        border-radius: 22px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 23, 42, 0.10);
+      }
+      html.desktop-wide.dark-ui .app-shell {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      html.desktop-wide .screen-header {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      html.desktop-wide .home-container {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: clamp(14px, 2.2dvh, 22px) 24px clamp(12px, 1.8dvh, 18px);
+      }
+      html.desktop-wide .logo-ring {
+        width: clamp(68px, 9.2dvh, 84px);
+        height: clamp(68px, 9.2dvh, 84px);
+      }
+      html.desktop-wide .inner-container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 18px 24px 28px;
+      }
+      html.desktop-wide .login-container {
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      html.desktop-wide .cards-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      html.desktop-wide .trip-items-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+      }
+      html.desktop-wide .trip-families-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      html.desktop-wide .library-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        align-content: start;
+        padding: 22px 24px;
+      }
+      html.desktop-wide .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 14px;
+        align-content: start;
+        padding: 18px 24px 24px;
+      }
+    }
+
+    /* =========================================================
+       MODE SOMBRE / NUIT (PALETTE ASPHALTE, OCRE & BRIQUE GREG)
+       ========================================================= */
+    html.dark-ui {
+      --paper: #131614;
+      --card: #1C201D;
+      --surface-soft: #222723;
+      --surface-pill: #2B312C;
+      --ink: #F7F3EA;
+      --text-secondary: #E5DEC9;
+      --muted: #C2B9A7;
+      --border: #3D453F;
+      --border-strong: #4B554E;
+      --sign: #F5B800;
+      --sign-soft: #251C0D;
+      --sign-text: #FDE68A;
+      --route: #60A5FA;
+      --route-soft: #101E33;
+      --route-border: #2563EB;
+      --ok: #4ADE80;
+      --ok-bright: #34D399;
+      --ok-soft: #12261C;
+      --ok-border: #2E7D54;
+      --danger: #FCA5A5;
+      --partner-bg: #241B14;
+      --partner-border: #E8702A;
+      --partner-kicker: #FB923C;
+      --partner-ring: #090B0A;
+      --partner-note: #D6CFC5;
+    }
+
+    html.dark-ui, html.dark-ui body {
+      background: #0C0E0D;
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       ÉCRANS & EN-TÊTES
+       ========================================================= */
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .screen.hidden { display: none !important; }
+
+    .screen-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-back-round {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: none;
+      background: #1D6FD8;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(29, 111, 216, 0.28);
+      transition: transform 0.12s ease;
+    }
+    .btn-back-round:active { transform: scale(0.94); }
+
+    .header-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .touch-pill {
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-pill);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .touch-pill:active { transform: scale(0.95); }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Accueil : remplit harmonieusement la hauteur disponible sans scroll (safe-area iPhone inclus) */
+    .home-container {
+      width: 100%;
+      min-height: 100%;
+      padding: clamp(6px, 1.4dvh, 14px) 15px calc(clamp(10px, 1.8dvh, 18px) + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: clamp(6px, 1.3dvh, 14px);
+    }
+
+    .home-section {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.95dvh, 9px);
+    }
+
+    .inner-container {
+      width: 100%;
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* =========================================================
+       ÉCRAN SOMMAIRE : LOGO APPLI, TITRES NOIR/JAUNE & BOUTONS
+       ========================================================= */
+    .home-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(4px, 0.7dvh, 7px);
+      padding-top: 0;
+    }
+
+    .logo-ring {
+      width: clamp(58px, 8.2dvh, 76px);
+      height: clamp(58px, 8.2dvh, 76px);
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2.5px solid rgba(245, 184, 0, 0.92);
+      padding: 2px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.13);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    html.dark-ui .logo-ring {
+      background: #1C201D;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .home-tagline {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .home-install-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--route-border);
+      background: var(--route-soft);
+      color: var(--route);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(29, 111, 216, 0.10);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .home-install-pill:active { transform: scale(0.96); }
+    .home-install-pill.hidden { display: none !important; }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.9dvh, 9px);
+    }
+
+    .menu-card-btn {
+      width: 100%;
+      min-height: clamp(50px, 6.7dvh, 58px);
+      text-align: left;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      color: var(--ink);
+      font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .menu-card-btn:hover {
+      border-color: var(--sign);
+      box-shadow: var(--shadow-md);
+    }
+    .menu-card-btn:active { transform: scale(0.985); }
+
+    .menu-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .menu-icon-box svg { width: 19px; height: 19px; }
+    .menu-icon-moto {
+      background: var(--route-soft);
+      color: var(--route);
+      border: 1px solid var(--route-border);
+    }
+    .menu-icon-trip {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+    .menu-icon-gear {
+      background: var(--partner-bg);
+      color: var(--partner-border);
+      border: 1.5px solid rgba(226, 98, 32, 0.55);
+    }
+
+    .menu-card-body { min-width: 0; flex: 1; }
+    .menu-card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-card-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .progress-chip {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .progress-chip.is-done {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
+    .chevron-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--surface-pill);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .menu-icon-bag {
+      background: var(--sign-soft);
+      color: var(--sign-text);
+      border: 1px solid rgba(245, 184, 0, 0.55);
+    }
+
+    /* Titres de sections unifiés de l'accueil (pilule noir/jaune + filets ocre) */
+    .guides-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .guides-divider-line {
+      flex: 1;
+      min-width: 10px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, var(--sign), var(--sign));
+      border-radius: 9999px;
+    }
+    .guides-divider-line.is-right {
+      background: linear-gradient(90deg, var(--sign), var(--sign), transparent);
+    }
+    .guides-divider-pill {
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: #182026;
+      color: #F5B800;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.2;
+      max-width: 90%;
+    }
+    html.dark-ui .guides-divider-pill {
+      background: #F5B800;
+      color: #141715;
+    }
+    .home-section-sub {
+      margin: -2px auto 0;
+      font-size: clamp(10.8px, 3vw, 12px);
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+
+    /* Bouton jaune animé ACCÈS AUX GUIDES (conservé à l'identique) */
+    @keyframes lavGuidesShine {
+      0%   { transform: translateX(-115%); }
+      48%  { transform: translateX(115%); }
+      100% { transform: translateX(115%); }
+    }
+
+    .cta-guides-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      width: 100%;
+      min-height: clamp(68px, 9.2dvh, 84px);
+      text-align: left;
+      background: #F5B800;
+      color: #182026;
+      border: 2.5px solid #182026;
+      border-radius: 18px;
+      padding: clamp(13px, 1.9dvh, 18px) 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 22px rgba(245, 184, 0, 0.34), 0 3px 10px rgba(15, 23, 42, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    html.dark-ui .cta-guides-btn {
+      border-color: #FEF08A;
+      box-shadow: 0 8px 24px rgba(245, 184, 0, 0.28);
+    }
+    .cta-guides-btn:active { transform: scale(0.985); }
+    .cta-guides-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transform: translateX(-115%);
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 20%,
+        rgba(255, 255, 255, 0.25) 38%,
+        rgba(255, 255, 255, 0.58) 50%,
+        rgba(255, 255, 255, 0.25) 62%,
+        rgba(255, 255, 255, 0) 80%
+      );
+      animation: lavGuidesShine 3.8s ease-in-out infinite;
+    }
+    .cta-guides-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #182026;
+      color: #F5B800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cta-guides-icon svg { width: 24px; height: 24px; }
+    .cta-guides-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #182026;
+      line-height: 1.18;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cta-guides-sub {
+      margin: 3px 0 0;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: rgba(24, 32, 38, 0.80);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cta-guides-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #182026;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Compactage doux sur très petits écrans / iPhone SE pour rester sans scroll */
+    @media (max-height: 700px) {
+      .logo-ring { width: 52px; height: 52px; }
+      .home-hero { gap: 3px; }
+      .home-container { gap: 5px; padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+      .home-section { gap: 4px; }
+      .menu-stack { gap: 5px; }
+      .cta-guides-btn { min-height: 62px; padding: 10px 13px; }
+      .cta-guides-icon { width: 40px; height: 40px; }
+      .cta-guides-title { font-size: 16px; }
+      .menu-card-btn { min-height: 46px; padding: 6px 11px; border-radius: 14px; }
+      .menu-icon-box { width: 32px; height: 32px; }
+      .menu-card-title { font-size: 13.5px; }
+      .menu-card-sub { font-size: 11px; }
+      .home-section-sub { font-size: 11px; }
+    }
+
+    /* =========================================================
+       CHECK-LISTS INTERACTIVES (COMPACTES, LISIBLES + BOUTON i)
+       ========================================================= */
+    .progress-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--surface-pill);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10B981, #15803D);
+      transition: width 0.25s ease;
+    }
+    .btn-ghost-danger {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost-danger:active { transform: scale(0.96); }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .filter-pill.is-active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .filter-pill.is-bivouac-on {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--surface-pill);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .seg-tab-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .seg-tab-btn.is-active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .checklist-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .checklist-group-title {
+      margin: 0 0 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .checklist-group-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .moto-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .moto-row.is-checked {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+    .moto-check-trigger {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .check-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+    .is-checked .check-box {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+    .check-text-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .is-checked .check-text-title {
+      text-decoration: line-through;
+      opacity: 0.68;
+    }
+
+    .moment-tag {
+      padding: 2px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .moment-tag.is-2weeks {
+      background: var(--sign-soft);
+      color: var(--sign-text);
+      border: 1px solid rgba(245, 184, 0, 0.7);
+    }
+    .moment-tag.is-eve {
+      background: var(--route-soft);
+      color: var(--route);
+      border: 1px solid var(--route-border);
+    }
+
+    .info-i-btn {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      color: var(--route);
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .info-i-btn.has-custom {
+      border-color: #10B981;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .info-i-btn.has-custom::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #10B981;
+      border: 1.5px solid var(--card);
+    }
+    .info-i-btn:hover {
+      background: var(--route-soft);
+      border-color: var(--route);
+    }
+    .info-i-btn:active { transform: scale(0.92); }
+
+    /* Fiche personnalisée "Ma moto" */
+    .my-bike-card {
+      background: var(--card);
+      border: 1.5px solid var(--sign);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .my-bike-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    .my-bike-card > summary::-webkit-details-marker { display: none; }
+    .my-bike-summary-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+    .my-bike-summary-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .my-bike-summary-sub.has-data { color: var(--ok); }
+    .my-bike-toggle-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--sign-soft);
+      border: 1px solid rgba(245, 184, 0, 0.75);
+      color: var(--sign-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .my-bike-body {
+      padding: 0 13px 13px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .my-bike-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+    }
+    .my-bike-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .my-bike-field.is-full { grid-column: 1 / -1; }
+    .my-bike-field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .my-bike-field input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+    .my-bike-field input:focus {
+      border-color: var(--sign);
+      background: var(--card);
+    }
+    .my-bike-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .bike-reset-confirm {
+      width: 100%;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #991B1B;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    html.dark-ui .bike-reset-confirm {
+      background: #2B1215;
+      border-color: #DC2626;
+      color: #FEE2E2;
+    }
+    .bike-reset-actions { display: flex; gap: 8px; }
+    .bike-reset-actions button {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-cancel-sm { background: var(--surface-pill); color: var(--ink); }
+    .btn-danger-sm { background: #DC2626; color: #FFFFFF; }
+
+    /* Encart personnalisé dans la modale "i" */
+    .info-note-custom {
+      background: var(--ok-soft);
+      border: 1.5px solid var(--ok-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .info-note-custom.hidden { display: none !important; }
+    .info-note-custom.is-empty-hint {
+      background: var(--sign-soft);
+      border-color: rgba(245, 184, 0, 0.7);
+    }
+    .info-note-custom-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ok);
+    }
+    .info-note-custom.is-empty-hint .info-note-custom-kicker { color: var(--sign-text); }
+    .info-note-custom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .info-note-kv {
+      background: var(--card);
+      border: 1px solid var(--ok-border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .info-note-kv-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .info-note-kv-val { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .info-note-shortcut-btn {
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(245, 184, 0, 0.85);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Check-list matériel : partie haute serrée (progression compacte + 6 familles + 1 ligne recherche) */
+    .trip-inner {
+      padding-top: 10px;
+      gap: 8px;
+    }
+    .trip-progress-compact {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .trip-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .trip-progress-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trip-progress-label span {
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .trip-progress-compact .progress-track {
+      height: 6px;
+    }
+    .btn-reset-mini {
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-reset-mini:active { transform: scale(0.96); }
+
+    .trip-families-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .trip-fam-btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 5px 7px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .trip-fam-btn:active { transform: scale(0.97); }
+    .trip-fam-btn.is-active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .trip-fam-btn.is-done:not(.is-active) {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+    .trip-fam-btn.is-optional-off {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--muted);
+      box-shadow: none;
+    }
+    .trip-fam-btn.is-optional-on:not(.is-active) {
+      border-style: dashed;
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+    .trip-fam-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .trip-fam-ico {
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .trip-fam-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trip-fam-count {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 9999px;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .trip-fam-btn.is-active .trip-fam-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--paper);
+    }
+    html.dark-ui .trip-fam-btn.is-active .trip-fam-count {
+      background: rgba(20, 23, 21, 0.22);
+      color: var(--paper);
+    }
+    .trip-fam-btn.is-done:not(.is-active) .trip-fam-count {
+      background: var(--card);
+      color: var(--ok);
+    }
+    .trip-fam-btn.is-optional-off .trip-fam-count {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+    }
+
+    .trip-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .trip-search {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .trip-search:focus { border-color: var(--sign); }
+    .trip-tool-btn {
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .trip-tool-btn.is-active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .trip-active-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--surface-pill);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .trip-active-bar.hidden { display: none !important; }
+    .trip-active-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .trip-link-btn {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--route);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .trip-link-btn.is-muted {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    .trip-bivouac-hint {
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .trip-accordion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .trip-accordion[open] { border-color: var(--border-strong); }
+    .trip-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .trip-accordion > summary::-webkit-details-marker { display: none; }
+    .trip-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+    .trip-acc-title { font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.22; }
+    .trip-bivouac-tag {
+      padding: 1.5px 6px;
+      border-radius: 9999px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .trip-acc-chevron { font-size: 12px; color: var(--muted); transition: transform 0.18s ease; flex-shrink: 0; }
+    .trip-accordion[open] .trip-acc-chevron { transform: rotate(180deg); }
+    .trip-items-grid { display: flex; flex-direction: column; gap: 5px; padding: 0 10px 10px; }
+    .trip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .trip-row.is-checked { background: var(--ok-soft); border-color: var(--ok-border); }
+    .trip-check-trigger {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .trip-item-label { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+    .trip-row.is-checked .trip-item-label { text-decoration: line-through; opacity: 0.65; }
+    .trip-ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 7px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--route);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .trip-ext-link:hover { background: var(--route-soft); border-color: var(--route); }
+
+    /* =========================================================
+       MODALES (INFO "i", OUTILS, AIDE INSTALL PWA)
+       ========================================================= */
+    #modal-info-note,
+    #modal-tools,
+    #modal-install {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(15, 23, 42, 0.58);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal-info-note.hidden,
+    #modal-tools.hidden,
+    #modal-install.hidden { display: none !important; }
+    .info-note-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--sign);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: infoPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes infoPopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .info-note-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .info-note-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-pill);
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .info-note-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .info-note-ok-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tools-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tools-action-btn {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-pill);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tools-action-btn:active { transform: scale(0.985); }
+    .tools-action-btn.is-primary {
+      background: var(--sign);
+      color: #182026;
+      border-color: #182026;
+      font-weight: 800;
+    }
+    .tools-action-btn.is-demo {
+      background: var(--route-soft);
+      color: var(--route);
+      border-color: var(--route-border);
+    }
+    .tools-action-btn.is-danger {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.3);
+    }
+
+    /* =========================================================
+       ÉQUIPEMENT PILOTE / MOTO / BAGAGERIE
+       ========================================================= */
+    .editorial-intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sign);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.44;
+      color: var(--text-secondary);
+    }
+    .editorial-intro strong { color: var(--ink); }
+
+    .gear-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+    .gear-card.is-partner {
+      background: var(--partner-bg);
+      border: 2.5px solid var(--partner-border);
+      box-shadow: 0 0 0 1.5px var(--partner-ring), 0 4px 14px rgba(226, 98, 32, 0.14);
+    }
+    .gear-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gear-kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .gear-card.is-partner .gear-kicker { color: var(--partner-kicker); }
+    .gear-title { margin: 2px 0 0; font-size: 15px; font-weight: 800; line-height: 1.25; color: var(--ink); }
+    .gear-badge {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gear-badge-tested { background: var(--surface-pill); color: var(--text-secondary); border: 1px solid var(--border); }
+    .gear-badge-partner { background: var(--partner-border); color: #FFFFFF; }
+    .gear-review { margin: 0; font-size: 13px; line-height: 1.42; color: var(--text-secondary); }
+    .gear-card.is-partner .gear-review { color: var(--partner-note); }
+    .gear-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 3px;
+    }
+    .gear-context { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .place-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--route);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .place-link-pill.is-partner-link {
+      background: #111827;
+      border-color: var(--partner-border);
+      color: #FAF5ED;
+    }
+    .place-link-pill:active { transform: scale(0.96); }
+
+    .gear-photo-wrap {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-pill);
+      border: 1px solid var(--border);
+    }
+    .gear-photo-wrap.is-contain { background: #FFFFFF; padding: 6px; }
+    .gear-photo { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .gear-photo-wrap.is-contain .gear-photo { object-fit: contain; height: 142px; }
+    .gear-promo-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .promo-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(245, 184, 0, 0.95);
+      background: var(--sign-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .promo-copy-btn:active { transform: scale(0.96); }
+    .promo-copy-tag { font-size: 10.5px; font-weight: 700; color: var(--sign-text); text-decoration: underline; }
+    .gear-links-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .coming-soon-card {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .coming-soon-badge {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--sign-soft);
+      border: 1px solid rgba(245, 184, 0, 0.75);
+      color: var(--sign-text);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .transparency-box {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .transparency-box strong { color: var(--ok); }
+
+    /* =========================================================
+       ÉCRANS MES GUIDES (ÉPURÉ), CATALOGUE (28) & LOGIN
+       ========================================================= */
+    .library-grid {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-card {
+      background: var(--card);
+      border: 1.5px solid var(--sign);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+    .guide-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .badge-ok {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+    .badge-prog {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sign-soft);
+      color: var(--sign-text);
+      border: 1px solid rgba(245, 184, 0, 0.7);
+    }
+    .guide-title { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .guide-meta { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .btn-open-guide {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Le twist épuré en bas de Mes Guides pour retrouver les 28 guides */
+    .catalog-teaser-card {
+      grid-column: 1 / -1;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+    .catalog-teaser-card:hover {
+      border-color: var(--sign);
+      background: var(--card);
+    }
+    .catalog-teaser-card:active { transform: scale(0.985); }
+    .catalog-teaser-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--sign-soft);
+      border: 1px solid rgba(245, 184, 0, 0.6);
+      color: var(--sign-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .catalog-teaser-icon svg { width: 20px; height: 20px; }
+
+    /* Bandeau "Déjà client ? Se connecter" en haut du catalogue (si non connecté) */
+    .catalog-login-strip {
+      background: #182026;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    html.dark-ui .catalog-login-strip {
+      background: #232A25;
+      border-bottom: 1px solid var(--border);
+    }
+    .catalog-login-strip.hidden { display: none !important; }
+    .btn-login-pill {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: none;
+      background: #F5B800;
+      color: #182026;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-login-pill:active { transform: scale(0.96); }
+
+    .catalog-controls {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .search-input {
+      width: 100%;
+      max-width: 460px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--sign); }
+
+    .catalog-grid {
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .catalog-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .catalog-price { margin: 3px 0 0; font-size: 13px; font-weight: 800; color: var(--sign-text); }
+    .btn-shop-sm {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--sign);
+      color: #182026;
+      font-size: 12px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .btn-open-sm {
+      padding: 8px 13px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    /* Écran Login démo (fidèle à index.html avec bloc Install PWA) */
+    .login-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 16px 15px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .login-field input:focus { border-color: var(--sign); background: var(--card); }
+    .btn-login-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .privacy-strip {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .install-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .install-choice-btn {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-pill);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .install-help-box {
+      background: var(--sign-soft);
+      border: 1px solid rgba(245, 184, 0, 0.75);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 11.8px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .install-help-box.hidden { display: none !important; }
+
+    /* Toast discret */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 8px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: #182026;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      max-width: 90%;
+      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    html.dark-ui #toast { background: #F7F3EA; color: #141715; }
+    #toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- =========================================================
+         ÉCRAN 1 : ACCUEIL PUBLIC (AVANT LOGIN) — S'ADAPTE SI CONNECTÉ
+         ========================================================= -->
+    <section id="screen-home" class="screen">
+      <header class="screen-header">
+        <div class="header-left">
+          <div style="min-width:0">
+            <h1 class="font-display header-title" style="font-size:15px;">Les Apprentis Voyageurs</h1>
+            <p id="home-status-sub" class="header-sub" style="font-size:11.5px;">Outils gratuits · Hors-ligne</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill" title="Basculer vue PC / Smartphone">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" title="Basculer le mode nuit" aria-label="Basculer le mode nuit">☾</button>
+          <button type="button" onclick="openToolsModal()" class="touch-pill" title="Outils & Compte">Outils</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div class="home-container">
+
+          <!-- Logo officiel + signature + pilule d'installation PWA -->
+          <div class="home-hero">
+            <div class="logo-ring" aria-hidden="true">
+              <img src="./icons/logo-app.webp" alt="Logo Les Apprentis Voyageurs — Testé et approuvé par Greg" style="width:100%;height:100%;object-fit:contain;border-radius:9999px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none;width:100%;height:100%;border-radius:9999px;background:#182026;color:#F5B800;flex-direction:column;align-items:center;justify-content:center;padding:3px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="5.5" cy="17.5" r="3" />
+                  <circle cx="18.5" cy="17.5" r="3" />
+                  <path d="M8.5 17.5h5l2.5-6h-5l-1.5 3" />
+                  <path d="M14 7.5h3l1.5 4" />
+                  <path d="M7 11.5h4" />
+                </svg>
+                <span class="font-display" style="font-size:8px;font-weight:800;letter-spacing:0.06em;margin-top:1px;color:#FFFFFF;">GREG</span>
+              </div>
+            </div>
+            <p class="home-tagline">lesapprentisvoyageurs.fr · 100 % route, testé sur place par Greg</p>
+            <button type="button" id="home-install-pill" onclick="openInstallModal()" class="home-install-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              <span>Installer l’appli</span>
+            </button>
+          </div>
+
+          <!-- 1. VOS ROADTRIPS + Bouton jaune animé ACCÈS AUX GUIDES -->
+          <div class="home-section">
+            <div class="guides-divider">
+              <span class="guides-divider-line"></span>
+              <h2 class="font-display guides-divider-pill" style="margin:0;">Vos roadtrips</h2>
+              <span class="guides-divider-line is-right"></span>
+            </div>
+
+            <button type="button" onclick="openGuidesEntry()" class="cta-guides-btn">
+              <div class="cta-guides-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5z" />
+                  <path d="M9 4v13.5" />
+                  <path d="M15 6.5V20" />
+                </svg>
+              </div>
+              <div class="menu-card-body">
+                <h3 class="font-display cta-guides-title">ACCÈS AUX GUIDES</h3>
+                <p id="home-guides-sub" class="cta-guides-sub">28 guides à découvrir · Ou connectez-vous</p>
+              </div>
+              <span class="cta-guides-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <!-- 2. AVANT DE PARTIR + les 2 Check-lists -->
+          <div class="home-section">
+            <div class="guides-divider">
+              <span class="guides-divider-line"></span>
+              <h2 class="font-display guides-divider-pill" style="margin:0;">Avant de partir</h2>
+              <span class="guides-divider-line is-right"></span>
+            </div>
+            <p class="home-section-sub">Préparez votre moto, vos sacoches et… vous 😊</p>
+
+            <div class="menu-stack">
+              <button type="button" onclick="showScreen('checklist-moto')" class="menu-card-btn">
+                <div class="menu-icon-box menu-icon-moto" aria-hidden="true">
+                  <!-- Icône Planchette de contrôle / Check-list prépa moto -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                    <path d="m9 14 2 2 4-4" />
+                  </svg>
+                </div>
+                <div class="menu-card-body">
+                  <h3 class="font-display menu-card-title">Check-list prépa moto</h3>
+                  <p class="menu-card-sub">2 semaines avant &amp; la veille</p>
+                </div>
+                <div class="menu-right">
+                  <span id="home-badge-moto" class="progress-chip">0/20</span>
+                  <span class="chevron-circle" aria-hidden="true">›</span>
+                </div>
+              </button>
+
+              <button type="button" onclick="showScreen('checklist-trip')" class="menu-card-btn">
+                <div class="menu-icon-box menu-icon-trip" aria-hidden="true">
+                  <!-- Icône Sac à dos / Check-list matériel roadtrip -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 20V10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+                    <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+                    <path d="M8 10h8" />
+                    <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" />
+                    <path d="M8 18h8" />
+                  </svg>
+                </div>
+                <div class="menu-card-body">
+                  <h3 class="font-display menu-card-title">Check-list matériel roadtrip</h3>
+                  <p class="menu-card-sub">Tout préparer pour la route</p>
+                </div>
+                <div class="menu-right">
+                  <span id="home-badge-trip" class="progress-chip">0/141</span>
+                  <span class="chevron-circle" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. L'ÉQUIPEMENT APPROUVÉ PAR GREG + 3 boutons empilés -->
+          <div class="home-section">
+            <div class="guides-divider">
+              <span class="guides-divider-line"></span>
+              <h2 class="font-display guides-divider-pill" style="margin:0;">L'équipement approuvé par Greg</h2>
+              <span class="guides-divider-line is-right"></span>
+            </div>
+
+            <div class="menu-stack">
+              <button type="button" onclick="openEquipmentCategory('pilote')" class="menu-card-btn">
+                <div class="menu-icon-box menu-icon-gear" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 13a8 8 0 0 1 16 0v3.5a2.5 2.5 0 0 1-2.5 2.5H13l-2-2H6.5A2.5 2.5 0 0 1 4 14.5V13z" />
+                    <path d="M12 10h7.5" />
+                    <path d="M13 14h6.8" />
+                  </svg>
+                </div>
+                <div class="menu-card-body">
+                  <h3 class="font-display menu-card-title">Équipement pilote</h3>
+                  <p class="menu-card-sub">Casque, veste, gants &amp; bottes</p>
+                </div>
+                <div class="menu-right">
+                  <span class="chevron-circle" aria-hidden="true">›</span>
+                </div>
+              </button>
+
+              <button type="button" onclick="openEquipmentCategory('moto')" class="menu-card-btn">
+                <div class="menu-icon-box menu-icon-moto" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </div>
+                <div class="menu-card-body">
+                  <h3 class="font-display menu-card-title">Équipement moto</h3>
+                  <p class="menu-card-sub">GPS, protections &amp; dépannage</p>
+                </div>
+                <div class="menu-right">
+                  <span class="chevron-circle" aria-hidden="true">›</span>
+                </div>
+              </button>
+
+              <button type="button" onclick="openEquipmentCategory('bagagerie')" class="menu-card-btn">
+                <div class="menu-icon-box menu-icon-bag" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="7" width="16" height="13" rx="3" />
+                    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+                    <path d="M4 12h16" />
+                    <path d="M10 12v3M14 12v3" />
+                  </svg>
+                </div>
+                <div class="menu-card-body">
+                  <h3 class="font-display menu-card-title">Bagagerie</h3>
+                  <p class="menu-card-sub">Valises, sacoches &amp; sacs étanches</p>
+                </div>
+                <div class="menu-right">
+                  <span class="chevron-circle" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 2 : CHECK-LIST PRÉPA MOTO
+         ========================================================= -->
+    <section id="screen-checklist-moto" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" onclick="showScreen('home')" class="btn-back-round" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 class="font-display header-title">Check-list prépa moto</h2>
+            <p id="moto-header-sub" class="header-sub">0 / 20 points vérifiés</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div class="inner-container">
+          <details id="my-bike-accordion" class="my-bike-card">
+            <summary>
+              <div style="min-width:0;flex:1;">
+                <div id="my-bike-summary-title" class="font-display my-bike-summary-title">🏍️ Ma moto — Mes valeurs</div>
+                <div id="my-bike-summary-sub" class="my-bike-summary-sub">Renseignez vos pressions, huile et filtres une fois pour toutes</div>
+              </div>
+              <span id="my-bike-toggle-pill" class="my-bike-toggle-pill">Configurer ▾</span>
+            </summary>
+            <div class="my-bike-body">
+              <div class="my-bike-grid">
+                <div class="my-bike-field is-full">
+                  <label for="bike-model">Modèle de ma moto (optionnel)</label>
+                  <input id="bike-model" type="text" placeholder="Ex : Yamaha Ténéré 700, BMW R1250GS…" oninput="updateBikeField('model', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-tire-front">Pression pneu AV (bar)</label>
+                  <input id="bike-tire-front" type="text" inputmode="decimal" placeholder="Ex : 2.5" oninput="updateBikeField('tireFront', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-tire-rear">Pression pneu AR (bar)</label>
+                  <input id="bike-tire-rear" type="text" inputmode="decimal" placeholder="Ex : 2.9" oninput="updateBikeField('tireRear', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-oil-visc">Viscosité huile moteur</label>
+                  <input id="bike-oil-visc" type="text" placeholder="Ex : 10W40" oninput="updateBikeField('oilViscosity', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-oil-cap">Capacité huile (L)</label>
+                  <input id="bike-oil-cap" type="text" inputmode="decimal" placeholder="Ex : 2.6" oninput="updateBikeField('oilCapacity', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-oil-filter">Réf. filtre à huile</label>
+                  <input id="bike-oil-filter" type="text" placeholder="Ex : HF204" oninput="updateBikeField('oilFilter', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-air-filter">Réf. filtre à air</label>
+                  <input id="bike-air-filter" type="text" placeholder="Ex : HFA4707" oninput="updateBikeField('airFilter', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-chain-slack">Flèche / tension chaîne</label>
+                  <input id="bike-chain-slack" type="text" placeholder="Ex : 30–40 mm" oninput="updateBikeField('chainSlack', this.value)" />
+                </div>
+                <div class="my-bike-field">
+                  <label for="bike-service-km">Intervalle révision</label>
+                  <input id="bike-service-km" type="text" placeholder="Ex : 10 000 km" oninput="updateBikeField('serviceInterval', this.value)" />
+                </div>
+              </div>
+
+              <div class="my-bike-footer">
+                <span style="font-size:11.5px;color:var(--muted);font-weight:600;">✓ Sauvegardé localement et repris dans les infos (i)</span>
+                <button type="button" id="btn-bike-reset-start" onclick="startBikeResetStep1()" class="btn-ghost-danger">Réinitialiser ma moto</button>
+              </div>
+              <div id="bike-reset-confirm-box" class="bike-reset-confirm" style="display:none;"></div>
+            </div>
+          </details>
+
+          <div class="progress-card">
+            <div class="progress-top">
+              <div>
+                <div class="font-display" style="font-size:15px;font-weight:800;">État de préparation moto</div>
+                <div id="moto-progress-text" style="font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;">0 sur 20 points contrôlés</div>
+              </div>
+              <button type="button" onclick="resetChecklist('moto')" class="btn-ghost-danger">Tout décocher</button>
+            </div>
+            <div class="progress-track">
+              <div id="moto-progress-fill" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="filter-row no-scrollbar">
+            <button type="button" id="moto-f-all" onclick="setMotoFilter('all')" class="filter-pill is-active">Tout (20)</button>
+            <button type="button" id="moto-f-2weeks" onclick="setMotoFilter('2weeks')" class="filter-pill">🗓 2 semaines avant (11)</button>
+            <button type="button" id="moto-f-eve" onclick="setMotoFilter('eve')" class="filter-pill">⏱ La veille (9)</button>
+          </div>
+
+          <p style="margin:-4px 2px 0;font-size:12px;color:var(--muted);">
+            Astuce : touchez le bouton <strong style="color:var(--route);font-family:Georgia,serif;font-style:italic;">i</strong> sur une ligne pour ouvrir le conseil détaillé.
+          </p>
+
+          <div id="moto-checklist-container" class="cards-grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 3 : CHECK-LIST MATÉRIEL ROADTRIP (6 FAMILLES + HAUT SERRÉ)
+         ========================================================= -->
+    <section id="screen-checklist-trip" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" onclick="showScreen('home')" class="btn-back-round" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 class="font-display header-title">Check-list matériel roadtrip</h2>
+            <p id="trip-header-sub" class="header-sub">0 / 141 éléments préparés</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div class="inner-container trip-inner">
+          <!-- Barre de progression compacte + sécurité Tout décocher -->
+          <div class="trip-progress-compact">
+            <div class="trip-progress-row">
+              <div id="trip-progress-label" class="trip-progress-label">Préparation · <span>0 / 141 (0 %)</span></div>
+              <button type="button" id="btn-trip-reset-start" onclick="startTripResetConfirm()" class="btn-reset-mini">Tout décocher</button>
+            </div>
+            <div class="progress-track">
+              <div id="trip-progress-fill" class="progress-fill" style="width:0%"></div>
+            </div>
+            <div id="trip-reset-confirm-box" class="bike-reset-confirm" style="display:none;"></div>
+          </div>
+
+          <!-- 6 familles en 3 lignes de 2 (Bivouac & camping optionnel en pointillés) -->
+          <div id="trip-families-grid" class="trip-families-grid"></div>
+
+          <!-- 1 seule ligne compacte : recherche + À cocher + Déplier -->
+          <div class="trip-toolbar">
+            <input id="trip-search" type="search" class="trip-search" oninput="renderTripChecklist()" placeholder="🔍 Chercher un objet…" />
+            <button type="button" id="trip-f-todo" onclick="toggleTripOnlyTodo()" class="trip-tool-btn">À cocher</button>
+            <button type="button" id="trip-toggle-all" onclick="toggleAllTripAccordions()" class="trip-tool-btn">Déplier</button>
+          </div>
+
+          <!-- Barre contextuelle discrète (visible uniquement si filtre famille ou bivouac actif) -->
+          <div id="trip-active-bar" class="trip-active-bar hidden"></div>
+
+          <div id="trip-checklist-container" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 4 : ÉQUIPEMENT PILOTE / MOTO / BAGAGERIE
+         ========================================================= -->
+    <section id="screen-equipement" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" onclick="showScreen('home')" class="btn-back-round" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 id="gear-header-title" class="font-display header-title">Équipement approuvé</h2>
+            <p id="gear-header-sub" class="header-sub">Retours terrain &amp; partenaires</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div class="inner-container">
+          <div class="editorial-intro">
+            <strong>Testé sur des milliers de kilomètres :</strong> uniquement les équipements réellement utilisés et validés par Greg sur la route.
+          </div>
+
+          <div id="gear-subfilters" class="filter-row no-scrollbar"></div>
+
+          <div id="gear-list" class="cards-grid-2"></div>
+
+          <div class="transparency-box">
+            <strong>Transparence :</strong> certains liens de cette page sont des liens partenaires ou affiliés. Votre prix reste strictement identique et cela aide à financer les reconnaissances terrain et les mises à jour des guides.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 5 : MES GUIDES ACHETÉS (ÉPURÉ, SANS BARRE D'ONGLETS + TWIST EN BAS)
+         ========================================================= -->
+    <section id="screen-library" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" onclick="showScreen('home')" class="btn-back-round" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 class="font-display header-title">Mes Guides Moto</h2>
+            <p class="header-sub" style="color:var(--ok);">● Synchronisé · Prêt hors-ligne</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+          <button type="button" onclick="openToolsModal()" class="touch-pill" title="Outils & Compte">Outils</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div id="library-body"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 6 : CATALOGUE DES 28 GUIDES (EN LECTURE LIBRE + BANDEAU SE CONNECTER)
+         ========================================================= -->
+    <section id="screen-catalog" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" id="btn-catalog-back" onclick="goBackFromCatalog()" class="btn-back-round" aria-label="Retour" title="Retour">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 class="font-display header-title">Les 28 guides moto</h2>
+            <p class="header-sub">19 en France · 9 en Europe &amp; Maroc</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+          <button type="button" onclick="openToolsModal()" class="touch-pill" title="Outils & Compte">Outils</button>
+        </div>
+      </header>
+
+      <!-- Bandeau "Déjà client ? Se connecter" (masqué dès que connecté) -->
+      <div id="catalog-login-strip" class="catalog-login-strip">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12.5px;font-weight:800;line-height:1.25;">Déjà acheté un guide ?</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.78);line-height:1.25;">Retrouvez vos guides achetés &amp; hors-ligne</div>
+        </div>
+        <button type="button" onclick="openLoginScreen('catalog')" class="btn-login-pill">Se connecter →</button>
+      </div>
+
+      <div class="catalog-controls">
+        <input id="catalog-search" type="search" class="search-input" oninput="renderCatalogScreen()" placeholder="Rechercher une région (Corse, Alpes, Maroc…)" />
+        <div class="filter-row no-scrollbar">
+          <button type="button" id="cat-f-all" onclick="setCatalogFilter('all')" class="filter-pill is-active">Tous (28)</button>
+          <button type="button" id="cat-f-france" onclick="setCatalogFilter('france')" class="filter-pill">🇫🇷 France</button>
+          <button type="button" id="cat-f-europe" onclick="setCatalogFilter('europe')" class="filter-pill">🌍 Europe &amp; Maroc</button>
+        </div>
+      </div>
+
+      <div class="scroll-body no-scrollbar">
+        <div id="catalog-body"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 7 : CONNEXION (AVEC BLOC INSTALLER L'APPLI PWA)
+         ========================================================= -->
+    <section id="screen-login" class="screen hidden">
+      <header class="screen-header">
+        <div class="header-left">
+          <button type="button" onclick="goBackFromLogin()" class="btn-back-round" aria-label="Retour" title="Retour">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div style="min-width:0">
+            <h2 class="font-display header-title">Connexion</h2>
+            <p class="header-sub">Compte boutique lesapprentisvoyageurs.fr</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleDesktopViewMode()" class="btn-desktop-view touch-pill">📱 Mobile</button>
+          <button type="button" onclick="toggleDarkUI()" class="btn-dark-toggle touch-pill" aria-label="Basculer le mode nuit">☾</button>
+        </div>
+      </header>
+
+      <div class="scroll-body no-scrollbar">
+        <div class="login-container">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;">
+            <div class="logo-ring" style="width:66px;height:66px;" aria-hidden="true">
+              <img src="./icons/logo-app.webp" alt="Logo Les Apprentis Voyageurs" style="width:100%;height:100%;object-fit:contain;border-radius:9999px;" onerror="this.style.display='none';" />
+            </div>
+            <h3 class="font-display" style="margin:0;font-size:18px;font-weight:800;">Accéder à mes guides</h3>
+          </div>
+
+          <form class="login-card" onsubmit="handleDemoLogin(event)">
+            <div class="login-field">
+              <label for="demo-login-email">E-mail ou identifiant</label>
+              <input id="demo-login-email" type="text" value="motard@demo.fr" placeholder="votre@email.fr" />
+            </div>
+            <div class="login-field">
+              <label for="demo-login-pass">Mot de passe</label>
+              <input id="demo-login-pass" type="password" value="••••••••" placeholder="Votre mot de passe" />
+            </div>
+            <button type="submit" class="btn-login-submit">Se connecter (démo)</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);">
+              <span>Mémorisé : plus de login ensuite</span>
+              <a href="https://lesapprentisvoyageurs.fr/mon-compte/lost-password/" target="_blank" rel="noopener noreferrer" style="color:var(--route);font-weight:700;">Mot de passe oublié ?</a>
+            </div>
+          </form>
+
+          <div class="privacy-strip">
+            <strong style="color:var(--ok);">Aucune donnée personnelle tracée</strong> · Vos trajets, votre fiche « Ma moto » et vos check-lists restent uniquement sur votre téléphone.
+          </div>
+
+          <div class="install-box">
+            <div style="font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;">Installer l’application avant de vous connecter</div>
+            <div class="install-grid">
+              <button type="button" onclick="showInstallHelp('login', 'android')" class="install-choice-btn">🤖 Android</button>
+              <button type="button" onclick="showInstallHelp('login', 'ios')" class="install-choice-btn">🍎 Apple / iOS</button>
+            </div>
+            <div id="login-install-help" class="install-help-box hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODALE INFO "i" POUR LES NOTES DE PRÉPA MOTO -->
+    <div id="modal-info-note" class="hidden" onclick="closeInfoNoteModal(event)">
+      <div class="info-note-card" role="dialog" aria-modal="true" aria-labelledby="info-note-title" onclick="event.stopPropagation()">
+        <div class="info-note-header">
+          <div style="min-width:0;flex:1;">
+            <span id="info-note-timing" class="moment-tag is-2weeks">2 semaines avant</span>
+            <h3 id="info-note-title" class="font-display" style="margin:6px 0 0;font-size:17px;font-weight:800;line-height:1.25;">—</h3>
+          </div>
+          <button type="button" onclick="closeInfoNoteModal()" class="info-note-close" aria-label="Fermer">✕</button>
+        </div>
+        <div id="info-note-custom" class="info-note-custom hidden"></div>
+        <p id="info-note-body" class="info-note-body">—</p>
+        <button type="button" onclick="closeInfoNoteModal()" class="info-note-ok-btn">Compris</button>
+      </div>
+    </div>
+
+    <!-- MODALE OUTILS & COMPTE (AVEC SWITCH DÉMO CONNECTÉ / VISITEUR) -->
+    <div id="modal-tools" class="hidden" onclick="closeToolsModal(event)">
+      <div class="info-note-card" role="dialog" aria-modal="true" aria-labelledby="tools-modal-title" onclick="event.stopPropagation()">
+        <div class="info-note-header">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <h3 id="tools-modal-title" class="font-display" style="margin:0;font-size:16.5px;font-weight:800;">Outils &amp; Compte</h3>
+            <span id="tools-status-chip" class="progress-chip" style="font-size:11px;padding:2px 8px;">Visiteur</span>
+          </div>
+          <button type="button" onclick="closeToolsModal()" class="info-note-close" aria-label="Fermer">✕</button>
+        </div>
+
+        <div id="tools-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <button type="button" onclick="closeToolsModal()" class="info-note-ok-btn">Fermer</button>
+      </div>
+    </div>
+
+    <!-- MODALE AIDE INSTALLATION PWA (DEPUIS L'ACCUEIL / OUTILS) -->
+    <div id="modal-install" class="hidden" onclick="closeInstallModal(event)">
+      <div class="info-note-card" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" onclick="event.stopPropagation()">
+        <div class="info-note-header">
+          <div style="min-width:0;flex:1;">
+            <h3 id="install-modal-title" class="font-display" style="margin:0;font-size:16.5px;font-weight:800;">📲 Installer l’application</h3>
+            <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Accès direct sur l’écran d’accueil · 100 % hors-ligne</p>
+          </div>
+          <button type="button" onclick="closeInstallModal()" class="info-note-close" aria-label="Fermer">✕</button>
+        </div>
+        <div class="install-grid">
+          <button type="button" onclick="showInstallHelp('modal', 'android')" class="install-choice-btn">🤖 Android</button>
+          <button type="button" onclick="showInstallHelp('modal', 'ios')" class="install-choice-btn">🍎 Apple / iOS</button>
+        </div>
+        <div id="modal-install-help" class="install-help-box">
+          Choisissez votre téléphone ci-dessus pour afficher la marche à suivre en 2 étapes.
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="info-note-ok-btn">Fermer</button>
+      </div>
+    </div>
+
+    <!-- Toast discret -->
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. CHECK-LIST PRÉPA MOTO (20 POINTS OFFICIELS GREG + MOMENT)
+       ========================================================= */
+    const STORAGE_KEY = 'lav_demo_home_v2';
+
+    const CHECKLIST_MOTO = [
+      {
+        group: 'Pneumatiques & Freinage',
+        items: [
+          {
+            id: 'm1',
+            moment: 'eve',
+            title: 'Pression des pneus à froid',
+            note: 'À ajuster si vous roulez chargé ou en duo (valeurs constructeur). À chaud, la pression monte d’environ 0,2 à 0,3 bar : ne dégonflez jamais un pneu chaud.'
+          },
+          {
+            id: 'm13',
+            moment: '2weeks',
+            title: 'Âge et état des pneus',
+            note: 'Aucune craquelure, coupure ou objet planté. La date de fabrication est sur le flanc : 4 chiffres, la semaine puis l’année (ex. 2321 = 23e semaine de 2021). Au-delà d’environ 5 ans, la gomme durcit, même s’il en reste.'
+          },
+          {
+            id: 'm2',
+            moment: '2weeks',
+            title: 'État d’usure & témoins',
+            note: 'Vérifier qu’il reste assez de gomme pour tout le kilométrage prévu.'
+          },
+          {
+            id: 'm3',
+            moment: '2weeks',
+            title: 'Plaquettes, disques & liquide de frein',
+            note: 'Contrôle visuel avant / arrière, fermeté du levier, disques non voilés. Liquide de frein changé depuis moins de 2 ans.'
+          }
+        ]
+      },
+      {
+        group: 'Suspensions',
+        items: [
+          {
+            id: 'm14',
+            moment: 'eve',
+            title: 'Précharge de l’amortisseur arrière',
+            note: 'À régler selon la charge et si vous roulez en duo (voir le manuel de la moto).'
+          },
+          {
+            id: 'm15',
+            moment: '2weeks',
+            title: 'Fourche sans fuite',
+            note: 'Aucune trace d’huile sur les tubes de fourche (joints spi).'
+          }
+        ]
+      },
+      {
+        group: 'Transmission, Fluides & Entretien',
+        items: [
+          {
+            id: 'm4',
+            moment: 'eve',
+            title: 'Tension et graissage de la chaîne',
+            note: 'Ou contrôle visuel cardan / courroie selon la machine. Vérifiez aussi la garde au levier d’embrayage (ou le niveau de liquide s’il est hydraulique).'
+          },
+          {
+            id: 'm16',
+            moment: '2weeks',
+            title: 'Usure du kit chaîne',
+            note: 'Dents de couronne en pointe, ou chaîne qui se décolle de la couronne quand on la tire vers l’arrière : kit à changer avant de partir.'
+          },
+          {
+            id: 'm5',
+            moment: 'eve',
+            title: 'Niveau d’huile moteur',
+            note: 'Moto droite, appoint si nécessaire avant le départ.'
+          },
+          {
+            id: 'm6',
+            moment: 'eve',
+            title: 'Liquide de refroidissement',
+            note: 'Vérification du bocal à froid.'
+          },
+          {
+            id: 'm17',
+            moment: '2weeks',
+            title: 'Échéance de révision',
+            note: 'La vidange ou la révision tombe-t-elle pendant le voyage ? Si oui, faites-la avant le départ.'
+          }
+        ]
+      },
+      {
+        group: 'Éclairage, Batterie & Commandes',
+        items: [
+          {
+            id: 'm7',
+            moment: 'eve',
+            title: 'Feux, clignotants et feu stop',
+            note: 'Tester frein avant + pédale arrière et réglage phare chargé.'
+          },
+          {
+            id: 'm8',
+            moment: '2weeks',
+            title: 'Tension batterie & démarrage',
+            note: 'Utile si la moto n’a pas roulé depuis plusieurs semaines.'
+          },
+          {
+            id: 'm9',
+            moment: 'eve',
+            title: 'Serrage supports GPS & bagagerie',
+            note: 'Contrôler platine, valises, rétroviseurs et leviers.'
+          }
+        ]
+      },
+      {
+        group: 'Derniers contrôles',
+        items: [
+          {
+            id: 'm18',
+            moment: '2weeks',
+            title: 'Rayons et jantes',
+            note: 'Pour les motos à rayons : aucun rayon détendu, jante non voilée.'
+          },
+          {
+            id: 'm19',
+            moment: 'eve',
+            title: 'Klaxon',
+            note: 'Un petit coup pour vérifier qu’il fonctionne.'
+          },
+          {
+            id: 'm20',
+            moment: 'eve',
+            title: 'Commandes libres en braquant',
+            note: 'Guidon tourné à fond des deux côtés : la poignée de gaz revient seule et aucun câble ne se coince.'
+          }
+        ]
+      },
+      {
+        group: 'Papiers',
+        items: [
+          {
+            id: 'm10',
+            moment: '2weeks',
+            title: 'Papiers moto & assistance',
+            note: 'Permis, carte grise, mémo assurance et numéro d’assistance. Vérifiez que l’assistance est valable à l’étranger, avec rapatriement de la moto.'
+          },
+          {
+            id: 'm21',
+            moment: '2weeks',
+            title: 'Constat amiable vierge',
+            note: 'Avec un stylo, rangé avec les papiers.'
+          },
+          {
+            id: 'm22',
+            moment: '2weeks',
+            title: 'Spécial étranger ou grandes villes',
+            note: 'Vignette Crit’Air pour traverser une ZFE, vignette moto en Suisse ou en Autriche, carte verte hors Union européenne (Maroc, par exemple) : à vérifier auprès de votre assureur.'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       2. CHECK-LIST MATÉRIEL ROADTRIP — 6 FAMILLES (141 + 47 BIVOUAC)
+       ========================================================= */
+    const TRIP_FAMILIES = [
+      { id: 'vetements', icon: '👕', label: 'Vêtements' },
+      { id: 'toilette', icon: '🧴', label: 'Toilette & linge' },
+      { id: 'quotidien', icon: '🎒', label: 'Au quotidien' },
+      { id: 'outils', icon: '🔧', label: 'Outils & dépannage' },
+      { id: 'secours', icon: '🩹', label: 'Trousse de secours' },
+      { id: 'bivouac', icon: '⛺', label: 'Bivouac & camping', optional: true }
+    ];
+
+    const CHECKLIST_TRIP_GROUPS = [
+      /* --- FAMILLE 1 : VÊTEMENTS (21) --- */
+      {
+        id: 'cat_hauts',
+        family: 'vetements',
+        group: 'Packing cube — Vêtements hauts légers',
+        items: [
+          { id: 'tm_1', label: 'Packing cubes de rangement', url: 'https://amzn.to/3iFuQwD' },
+          { id: 'tm_2', label: 'Kit de rangement complet', url: 'https://amzn.to/491Siw9' },
+          { id: 'tm_3', label: 'T-shirts' },
+          { id: 'tm_4', label: 'Chemises / Polo' },
+          { id: 'tm_5', label: 'Vêtements techniques (ex : mérinos !)' }
+        ]
+      },
+      {
+        id: 'cat_bas',
+        family: 'vetements',
+        group: 'Packing cube — Vêtements bas + vestes',
+        items: [
+          { id: 'tm_6', label: 'Jeans' },
+          { id: 'tm_7', label: 'Pantalons + ceinture' },
+          { id: 'tm_8', label: 'Short' },
+          { id: 'tm_9', label: 'Pull / Polaire' },
+          { id: 'tm_10', label: 'Blouson / Veste' },
+          { id: 'tm_11', label: 'Vêtements sous combinaison' },
+          { id: 'tm_12', label: 'Bonnet + sous-gants légers' },
+          { id: 'tm_13', label: 'K-Way / Poncho' }
+        ]
+      },
+      {
+        id: 'cat_sousvet',
+        family: 'vetements',
+        group: 'Sacs à sous-vêtements',
+        items: [
+          { id: 'tm_14', label: 'Boxer, sous-vêtements', url: 'https://amzn.to/3wrmJvD' },
+          { id: 'tm_15', label: 'Chaussettes de moto' },
+          { id: 'tm_16', label: 'Chaussettes classiques' },
+          { id: 'tm_17', label: 'Maillot de bain / Short de bain' }
+        ]
+      },
+      {
+        id: 'cat_vetmoto',
+        family: 'vetements',
+        group: 'Sac à vêtements moto',
+        items: [
+          { id: 'tm_18', label: 'Gants moto + seconde paire (chaude)' },
+          { id: 'tm_19', label: 'Affaires de pluie' }
+        ]
+      },
+      {
+        id: 'cat_chauss',
+        family: 'vetements',
+        group: 'Sac à chaussures',
+        items: [
+          { id: 'tm_20', label: 'Tongs Havaianas', url: 'https://amzn.to/3RGQzpj' },
+          { id: 'tm_21', label: 'Chaussures (Palladium Us Baggy !!!)', url: 'https://amzn.to/37QmT5I' }
+        ]
+      },
+
+      /* --- FAMILLE 2 : TOILETTE & LINGE (25) --- */
+      {
+        id: 'cat_toilette',
+        family: 'toilette',
+        group: 'Petite trousse de toilette',
+        items: [
+          { id: 'tm_22', label: 'Trousse petite et pratique', url: 'https://amzn.to/41to2GU' },
+          { id: 'tm_23', label: 'Savon de Marseille (ou gel douche…)', url: 'https://amzn.to/3FThiMV' },
+          { id: 'tm_24', label: 'Déodorant' },
+          { id: 'tm_25', label: 'Parfum (remplir petit spray)', url: 'https://amzn.to/3LmuJSZ' },
+          { id: 'tm_26', label: 'Rasoir jetable', url: 'https://amzn.to/3GKEytY' },
+          { id: 'tm_27', label: 'Rasoir Philips OneBlade', url: 'https://amzn.to/3tTDm4y' },
+          { id: 'tm_28', label: 'Brosse à dents & dentifrice' },
+          { id: 'tm_29', label: 'Cotons-tiges' },
+          { id: 'tm_32', label: 'Bouchons d’oreille', url: 'https://amzn.to/403p7Ec' }
+        ]
+      },
+      {
+        id: 'cat_divtoilette',
+        family: 'toilette',
+        group: 'Divers produits toilette',
+        items: [
+          { id: 'tm_34', label: 'Lingettes nettoyantes (type bébés)' },
+          { id: 'tm_35', label: 'Crème solaire + lait après-soleil', url: 'https://amzn.to/3uVjHfV' },
+          { id: 'tm_36', label: 'Roller et spray anti-moustiques', url: 'https://amzn.to/42cPMBy' },
+          { id: 'tm_37', label: 'Élastiques cheveux' },
+          { id: 'tm_38', label: 'Pansements URGO ampoules pieds', url: 'https://amzn.to/3KFUKxI' },
+          { id: 'tm_40', label: 'PQ + serviette hygiénique' },
+          { id: 'tm_41', label: 'Stick à lèvres' },
+          { id: 'tm_43', label: 'Produit lentilles & lentilles (+ journalières ?)' },
+          { id: 'tm_44', label: 'Pilule' },
+          { id: 'tm_45', label: 'Douche mini et poche eau camping', url: 'https://amzn.to/43L1JP1' },
+          { id: 'tm_46', label: 'Spirales anti-moustiques', url: 'https://amzn.to/409y52N' },
+          { id: 'tm_47', label: 'Serviette de toilette microfibre', url: 'https://amzn.to/3iHSf0t' }
+        ]
+      },
+      {
+        id: 'cat_linge',
+        family: 'toilette',
+        group: 'Kit linge',
+        items: [
+          { id: 'tm_78', label: 'Sac de linge sale en tissu', url: 'https://amzn.to/3GLoRTn' },
+          { id: 'tm_79', label: 'Sachets de poudre Génie sans frotter' },
+          { id: 'tm_80', label: 'Corde à linge + pinces à linge', url: 'https://amzn.to/4jeeg45' },
+          { id: 'tm_81', label: 'Pastilles machine à laver camping' }
+        ]
+      },
+
+      /* --- FAMILLE 3 : AU QUOTIDIEN (35) --- */
+      {
+        id: 'cat_sacdos',
+        family: 'quotidien',
+        group: 'Sac à dos moto',
+        items: [
+          { id: 'tm_59', label: 'Lunettes de soleil' },
+          { id: 'tm_60', label: 'Tour de cou moto', url: 'https://amzn.to/3irNnwb' },
+          { id: 'tm_61', label: 'Camel Bag', url: 'https://amzn.to/3MFxjr1' },
+          { id: 'tm_62', label: 'Documents et doubles (+ sur Gmail)' },
+          { id: 'tm_63', label: 'Gilet jaune' },
+          { id: 'tm_64', label: 'Petits avatars' },
+          { id: 'tm_65', label: 'Opinel & couverts légers', url: 'https://amzn.to/41xvtNn' },
+          { id: 'tm_66', label: 'Casquette' },
+          { id: 'tm_67', label: 'Sac de course en tissu' },
+          { id: 'tm_68', label: 'Lampe frontale', url: 'https://amzn.to/4lhHiSr' },
+          { id: 'tm_69', label: 'Chargeur de téléphone' },
+          { id: 'tm_70', label: 'Mouchoirs' },
+          { id: 'tm_71', label: 'Carnet + stylos + crayons + marqueurs' },
+          { id: 'tm_72', label: 'Double des clés de moto !! (perte, casse…)' }
+        ]
+      },
+      {
+        id: 'cat_papiers',
+        family: 'quotidien',
+        group: 'Papiers',
+        items: [
+          { id: 'tm_142', label: 'Passeport / CNI / Permis + international' },
+          { id: 'tm_143', label: 'Carte de crédit + Euros' },
+          { id: 'tm_144', label: 'Mémo des nœuds' },
+          { id: 'tm_145', label: 'Cartes Européennes de santé' }
+        ]
+      },
+      {
+        id: 'cat_food',
+        family: 'quotidien',
+        group: 'Nourriture / Boisson',
+        items: [
+          { id: 'tm_114', label: 'Eau' },
+          { id: 'tm_115', label: 'Fruits secs' },
+          { id: 'tm_116', label: 'Café + déca' },
+          { id: 'tm_117', label: 'Sachets de thé / infusion' }
+        ]
+      },
+      {
+        id: 'cat_loisirs',
+        family: 'quotidien',
+        group: 'Loisirs',
+        items: [
+          { id: 'tm_146', label: 'Jeu de cartes, UNO, Blanc Manger Coco…' },
+          { id: 'tm_147', label: 'Magazines + livres' }
+        ]
+      },
+      {
+        id: 'cat_elec1',
+        family: 'quotidien',
+        group: 'Pochette électronique',
+        items: [
+          { id: 'tm_48', label: 'Câbles de chargeurs' },
+          { id: 'tm_49', label: 'Clé USB' },
+          { id: 'tm_50', label: 'Carte micro SD + adaptateurs', url: 'https://amzn.to/3iw9vFM' },
+          { id: 'tm_51', label: 'Piles de rechange' },
+          { id: 'tm_52', label: 'Écouteurs téléphone / Casque audio', url: 'https://amzn.to/3ukMwTH' }
+        ]
+      },
+      {
+        id: 'cat_elec2',
+        family: 'quotidien',
+        group: 'Sac à bazar électronique',
+        items: [
+          { id: 'tm_53', label: 'Batterie externe chargée', url: 'https://amzn.to/4ilh133' },
+          { id: 'tm_54', label: 'GoPro + perche + accessoires', url: 'https://amzn.to/3qtpCbG' },
+          { id: 'tm_55', label: 'Enceinte Bluetooth', url: 'https://amzn.to/3qscN1p' },
+          { id: 'tm_56', label: 'Adaptateur universel prises électriques', url: 'https://amzn.to/3ejFqZ7' },
+          { id: 'tm_57', label: 'Montre connectée réveil + activités', url: 'https://amzn.to/40aQxYT' },
+          { id: 'tm_58', label: 'Multiprise' }
+        ]
+      },
+
+      /* --- FAMILLE 4 : OUTILS & DÉPANNAGE (32) --- */
+      {
+        id: 'cat_outilsmoto',
+        family: 'outils',
+        group: 'Outils moto (à emporter)',
+        items: [
+          { id: 'tm_148', label: 'Trousse à outils', url: 'https://amzn.to/3rhhZ5H' },
+          { id: 'tm_149', label: 'Gonfleur Airman ou Gonfleur Xiaomi', url: 'https://amzn.to/4lhq0EN' },
+          { id: 'tm_150', label: 'Chargeur de batterie Optima', url: 'https://amzn.to/3KX9N6H' },
+          { id: 'tm_151', label: 'Démontes-pneus', url: 'https://amzn.to/3fdAEwI' },
+          { id: 'tm_152', label: 'Chambres à air de rechange + rustines', url: 'https://amzn.to/3tQ67cw' },
+          { id: 'tm_153', label: '1 L d’huile & WD40' },
+          { id: 'tm_154', label: 'Mètre miniature', url: 'https://amzn.to/3882lmm' },
+          { id: 'tm_155', label: 'Gants de travail ou + solides', url: 'https://amzn.to/3f7xPNU' },
+          { id: 'tm_156', label: 'Tuyau pour siphon', url: 'https://amzn.to/40bXWah' },
+          { id: 'tm_157', label: 'Pièces de rechange (leviers, sélecteur…)' },
+          { id: 'tm_158', label: 'Stylo aimanté', url: 'https://amzn.to/43FxaMR' },
+          { id: 'tm_159', label: 'Fusibles' },
+          { id: 'tm_160', label: 'Sangle à cliquet' },
+          { id: 'tm_161', label: 'Câble d’embrayage ?' },
+          { id: 'tm_162', label: 'Pompe à main', url: 'https://amzn.to/4co7t5Z' },
+          { id: 'tm_163', label: 'Booster de batterie', url: 'https://amzn.to/3zVBkjI' },
+          { id: 'tm_164', label: 'Graisse pour la chaîne ou huile' },
+          { id: 'tm_165', label: 'Bâche moto', url: 'https://amzn.to/43vOlOr' },
+          { id: 'tm_166', label: 'Filet araignée pour moto', url: 'https://amzn.to/41qReyf' },
+          { id: 'tm_167', label: 'Vis et écrous de secours' },
+          { id: 'tm_168', label: 'Sangles Rok Straps', url: 'https://amzn.to/3ILfIbI' },
+          { id: 'tm_169', label: 'Multimètre de poche miniature', url: 'https://amzn.to/3GHCpiR' }
+        ]
+      },
+      {
+        id: 'cat_outilsdiv',
+        family: 'outils',
+        group: 'Sac à outils divers',
+        items: [
+          { id: 'tm_130', label: 'Corde', url: 'https://amzn.to/30dJ8eE' },
+          { id: 'tm_132', label: 'Scotch US noir autour d’une carte', url: 'https://amzn.to/3snl5pZ' },
+          { id: 'tm_133', label: 'Scotch noir électricien', url: 'https://amzn.to/2NPs4ZU' },
+          { id: 'tm_134', label: 'Kit couture', url: 'https://amzn.to/3so1OVv' },
+          { id: 'tm_135', label: 'Boussole' },
+          { id: 'tm_136', label: 'Mousquetons' },
+          { id: 'tm_137', label: 'Pince multi-fonctions Leatherman Wave+', url: 'https://amzn.to/3FvHc3v' },
+          { id: 'tm_138', label: 'Rilsans', url: 'https://amzn.to/3ftRoPf' },
+          { id: 'tm_139', label: 'Sangles / Tendeurs', url: 'https://amzn.to/3EcfFcF' },
+          { id: 'tm_140', label: 'Cadenas à code' }
+        ]
+      },
+
+      /* --- FAMILLE 5 : TROUSSE DE SECOURS (28) --- */
+      {
+        id: 'fa_kitbase',
+        family: 'secours',
+        group: 'Kit de base & piqûres',
+        items: [
+          { id: 'tm_170', label: 'Kit tout prêt et non périmé !', url: 'https://amzn.to/44aJ81e' },
+          { id: 'tm_171', label: 'Aspi-venin', url: 'https://amzn.to/42o6YEp' }
+        ]
+      },
+      {
+        id: 'fa_blessure',
+        family: 'secours',
+        group: 'Blessure',
+        items: [
+          { id: 'fa_1', label: 'Antiseptique' },
+          { id: 'fa_2', label: 'Bandages' },
+          { id: 'fa_3', label: 'Ciseaux' },
+          { id: 'fa_4', label: 'Compresses stériles' },
+          { id: 'fa_5', label: 'Pansements + seconde peau' },
+          { id: 'fa_6', label: 'Pince à épiler' },
+          { id: 'fa_7', label: 'Sérum physiologique' },
+          { id: 'fa_8', label: 'Straps' }
+        ]
+      },
+      {
+        id: 'fa_symptomes',
+        family: 'secours',
+        group: 'Symptômes',
+        items: [
+          { id: 'fa_11', label: 'Antadys ×3' },
+          { id: 'fa_12', label: 'Baume du Tigre', url: 'https://amzn.to/3o8n04B' },
+          { id: 'fa_13', label: 'Paracétamol (Doliprane) ×7' },
+          { id: 'fa_14', label: 'Pastille gorge ×3' },
+          { id: 'fa_15', label: 'Poche froid' },
+          { id: 'fa_16', label: 'Smecta (anti-diarrhéique) ×2' },
+          { id: 'fa_17', label: 'Spasfon ×4' },
+          { id: 'fa_18', label: 'Thermomètre' }
+        ]
+      },
+      {
+        id: 'fa_sanitaire',
+        family: 'secours',
+        group: 'Protections sanitaires',
+        items: [
+          { id: 'fa_19', label: 'Gants latex' },
+          { id: 'fa_20', label: 'Gel hydroalcoolique', url: 'https://amzn.to/3KX1qrN' },
+          { id: 'fa_21', label: 'Lingette désinfectante surface' },
+          { id: 'fa_22', label: 'Masque chirurgical ×3' }
+        ]
+      },
+      {
+        id: 'fa_trauma',
+        family: 'secours',
+        group: 'Trauma',
+        items: [
+          { id: 'fa_23', label: 'Attelle souple' },
+          { id: 'fa_24', label: 'Bandage compressif' },
+          { id: 'fa_25', label: 'Couverture de survie réutilisable' },
+          { id: 'fa_26', label: 'Garrot' },
+          { id: 'fa_27', label: 'Garrot : papier à noter (heure de pose)' },
+          { id: 'fa_28', label: 'Tulle brûlure trauma hydrogel' }
+        ]
+      },
+
+      /* --- FAMILLE 6 : BIVOUAC & CAMPING (47 — OPTIONNELLE) --- */
+      {
+        id: 'cat_dodo',
+        family: 'bivouac',
+        bivouac: true,
+        group: 'Kit « Dodo »',
+        items: [
+          { id: 'tm_73', label: 'Coussin' },
+          { id: 'tm_74', label: 'Sac couchage soie', url: 'https://amzn.to/4i66aK5' },
+          { id: 'tm_75', label: 'Lampe de tente', url: 'https://amzn.to/3GJNKPh' },
+          { id: 'tm_76', label: 'Pyjama (ex : Stratermic chaud et sec)' },
+          { id: 'tm_77', label: 'Chaufferettes / Chauffe-mains', url: 'https://amzn.to/3oc7V2b' }
+        ]
+      },
+      {
+        id: 'cat_camping',
+        family: 'bivouac',
+        bivouac: true,
+        group: 'Matériel de camping',
+        items: [
+          { id: 'tm_82', label: 'Tente camping moto', url: 'https://amzn.to/3twsbeO' },
+          { id: 'tm_83', label: 'Matelas', url: 'https://amzn.to/3KewT7j' },
+          { id: 'tm_84', label: 'Pelle / Balayette', url: 'https://amzn.to/386iiti' },
+          { id: 'tm_85', label: 'Gonfleur de matelas', url: 'https://amzn.to/3R3qYXv' },
+          { id: 'tm_87', label: 'Bâche de camping / Tarp', url: 'https://amzn.to/4b1PYar' },
+          { id: 'tm_88', label: 'Chaise de camping', url: 'https://amzn.to/4248tXD' },
+          { id: 'tm_89', label: 'Tapis / bâche de sol tente 3×4', url: 'https://amzn.to/3qtl45o' },
+          { id: 'tm_90', label: 'Lampe portable', url: 'https://amzn.to/3sXUaRE' },
+          { id: 'tm_91', label: 'Lit de camp léger', url: 'https://amzn.to/3EjyA5j' },
+          { id: 'tm_92', label: 'Scie chaîne', url: 'https://amzn.to/4cfG9GG' },
+          { id: 'tm_93', label: 'Sac de compression duvet', url: 'https://click.linksynergy.com/link?id=7PqGKLpqnrA&offerid=1738353.448066226462728955962917&type=2&murl=https%3a%2f%2fwww.decathlon.fr%2fp%2fhousse-de-compression-de-trekking-et-de-randonnee-etanche-25-litres%2f_%2fR-p-6189%3fmc%3d8206610' },
+          { id: 'tm_94', label: 'Zip-bag congélation' },
+          { id: 'tm_95', label: 'Sacs étanches', url: 'https://amzn.to/3wONsml' },
+          { id: 'tm_96', label: 'Pelle militaire', url: 'https://amzn.to/3e7KxeS' },
+          { id: 'tm_97', label: 'Duvet chaud militaire', url: 'https://amzn.to/3I70Qoe' },
+          { id: 'tm_98', label: 'Duvet mixte' },
+          { id: 'tm_99', label: 'Lampe porte-clé NightCore Tube', url: 'https://amzn.to/43zS2VP' }
+        ]
+      },
+      {
+        id: 'cat_popote',
+        family: 'bivouac',
+        bivouac: true,
+        group: 'Packing cube « Kit popote »',
+        items: [
+          { id: 'tm_100', label: 'Popote', url: 'https://amzn.to/3bYHlQd' },
+          { id: 'tm_101', label: 'Couverts', url: 'https://amzn.to/3kI2br5' },
+          { id: 'tm_102', label: 'Assiettes' },
+          { id: 'tm_103', label: 'Éponge + chiffon microfibre' },
+          { id: 'tm_104', label: 'Spatule bois de raclette' },
+          { id: 'tm_105', label: 'Réchaud et bouteilles de gaz', url: 'https://amzn.to/3vHDVPt' },
+          { id: 'tm_106', label: 'Cartouches de gaz', url: 'https://amzn.to/3HttfXc' },
+          { id: 'tm_107', label: 'Tasse / Mug bivouac', url: 'https://lesapprentisvoyageurs.fr/produit/mug-metal-emaille-bivouac/' },
+          { id: 'tm_108', label: 'Produit vaisselle + torchon' },
+          { id: 'tm_109', label: 'Huile, sel & poivre' },
+          { id: 'tm_111', label: 'Sacs poubelle' },
+          { id: 'tm_112', label: 'Paravent brûleur à gaz', url: 'https://amzn.to/3mwsc1V' },
+          { id: 'tm_113', label: 'Pochette militaire', url: 'https://amzn.to/43Ardkl' }
+        ]
+      },
+      {
+        id: 'cat_cuisine',
+        family: 'bivouac',
+        bivouac: true,
+        group: 'Matériel de cuisine / camping',
+        items: [
+          { id: 'tm_118', label: 'Cafetière (Nanopresso ou italienne)', url: 'https://amzn.to/3c4WRtV' },
+          { id: 'tm_119', label: 'Glacière et sac bouteille isotherme' },
+          { id: 'tm_120', label: 'Paille Sawyer (ou pastilles eau MicroPur)', url: 'https://amzn.to/3R1zXsj' },
+          { id: 'tm_121', label: 'Table trekking', url: 'https://amzn.to/4lAl2U7' },
+          { id: 'tm_122', label: 'Barbecue pliable', url: 'https://amzn.to/3zX6hUr' },
+          { id: 'tm_123', label: 'Poêle à bois portable Lixada', url: 'https://amzn.to/3mwsJkr' }
+        ]
+      },
+      {
+        id: 'cat_feu',
+        family: 'bivouac',
+        bivouac: true,
+        group: 'Pochette « Kit feu »',
+        items: [
+          { id: 'tm_124', label: 'Briquet' },
+          { id: 'tm_125', label: 'Bougie' },
+          { id: 'tm_126', label: 'Allumes-feu' },
+          { id: 'tm_127', label: 'Pierre à étincelles', url: 'https://amzn.to/3sNAFev' },
+          { id: 'tm_128', label: 'Allumettes étanches' },
+          { id: 'tm_129', label: 'Coton (plusieurs morceaux)' }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       3. ÉQUIPEMENT APPROUVÉ PAR GREG (28 FICHES)
+       ========================================================= */
+    const GEAR_META = {
+      pilote: {
+        title: 'Équipement pilote',
+        sub: 'Casque, tenue, gants, bottes & intercom',
+        subgroups: ['Casque & intercom', 'Vestes', 'Gants', 'Bottes']
+      },
+      moto: {
+        title: 'Équipement moto',
+        sub: 'GPS, cockpit, protections & dépannage',
+        subgroups: ['Cockpit & énergie', 'Protections', 'Éclairage', 'Dépannage']
+      },
+      bagagerie: {
+        title: 'Bagagerie',
+        sub: 'Sacoches, sacs étanches & sangles',
+        subgroups: ['Valises rigides', 'Semi-rigides', 'Souples', 'Petits sacs']
+      }
+    };
+
+    const GEAR_ITEMS = [
+      {
+        id: 'p1', cat: 'pilote', subgroup: 'Casque & intercom', partner: true,
+        title: 'Casque Scorpion EXO ADF-9000 Air Solid',
+        review: 'Mon casque adventure, sur la route comme sur les chemins.',
+        context: 'Le casque que je porte sur mes road trips',
+        photo: 'https://scorpionexo.com/eu/wp-content/uploads/sites/2/2025/07/A_scorpionADF9000A_SOLID_MatBla_getstung.png',
+        photoFit: 'contain',
+        links: [{ label: 'Voir le casque ↗', url: 'https://scorpionexo.com/eu/fr/produit/adf-9000-air-solid/' }]
+      },
+      {
+        id: 'p2', cat: 'pilote', subgroup: 'Casque & intercom', partner: true,
+        title: 'Intercom Fodsports FX7',
+        review: 'Celui que j’utilise au quotidien sur tous mes trips. Fin et de bonne qualité, il permet de suivre les instructions du GPS et d’échanger en duo sans quitter la route des yeux.',
+        context: 'Testé sur tous mes road trips',
+        links: [{ label: 'Voir l’intercom ↗', url: 'https://link.amazon/B09lLtfNu' }]
+      },
+      {
+        id: 'p3', cat: 'pilote', subgroup: 'Vestes', partner: true,
+        title: 'Veste T.UR Elba Evo',
+        review: 'La veste légère à prendre quand il fait chaud.',
+        context: 'Pour les grosses chaleurs',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir la veste ↗', url: 'https://www.tucanourbano.com/fr/products/elba-evo-black-anthra' }]
+      },
+      {
+        id: 'p4', cat: 'pilote', subgroup: 'Vestes', partner: true,
+        title: 'Veste T.UR Roadbook Hydroscud',
+        review: 'Ma préférée : un beau design, très résistante (plus de 2 ans d’utilisation) et adaptable en toute saison, avec de la ventilation quand il fait chaud.',
+        context: 'Ma veste toutes saisons',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir la veste ↗', url: 'https://www.tucanourbano.com/fr/products/roadbook-hydroscud-blue-anthra' }]
+      },
+      {
+        id: 'p5', cat: 'pilote', subgroup: 'Vestes', partner: true,
+        title: 'Veste T.UR Supercell Hydroscud® Laminated',
+        review: 'Étanche par elle-même : je la prends quand je sais qu’il va pleuvoir et que je n’ai pas envie d’enfiler une combinaison de pluie. Cela dit, je préfère souvent garder ma Roadbook et m’arrêter pour mettre la combinaison.',
+        context: 'Pour la pluie et l’hiver',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir la veste ↗', url: 'https://www.tucanourbano.com/fr/products/supercell-hydroscud-anthra-black' }]
+      },
+      {
+        id: 'p6', cat: 'pilote', subgroup: 'Gants', partner: true,
+        title: 'Gants T.UR G-Knit',
+        review: 'Mes gants de tous les jours, que j’adore en toutes saisons.',
+        context: 'Mes gants « daily »',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les gants ↗', url: 'https://www.tucanourbano.com/fr/products/g-knit-black-yellow-fluo' }]
+      },
+      {
+        id: 'p7', cat: 'pilote', subgroup: 'Gants', partner: true,
+        title: 'Gants T.UR G-Five Hydroscud',
+        review: 'Mes gants étanches, que je sors uniquement quand il pleut.',
+        context: 'Pour la pluie',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les gants ↗', url: 'https://www.tucanourbano.com/fr/products/g-five-hydroscud-black-red' }]
+      },
+      {
+        id: 'p8', cat: 'pilote', subgroup: 'Gants', partner: true,
+        title: 'Gants T.UR G-Six Pro',
+        review: 'Très légers et plutôt résistants : mes gants pour le tout-terrain.',
+        context: 'Pour les événements off-road',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les gants ↗', url: 'https://www.tucanourbano.com/fr/products/g-six-pro-black-yellow-fluo' }]
+      },
+      {
+        id: 'p9', cat: 'pilote', subgroup: 'Gants', partner: true,
+        title: 'Gants chauffants T.UR G-Warm 3 Hydroscud',
+        review: 'J’ai testé 4 marques de gants chauffants : je n’ai jamais trouvé mieux.',
+        context: 'Pour le froid',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les gants ↗', url: 'https://www.tucanourbano.com/fr/products/g-warm-3-hydroscud-black' }]
+      },
+      {
+        id: 'p10', cat: 'pilote', subgroup: 'Bottes', partner: true,
+        title: 'Bottes Eleveit X Land ADV E-Dry',
+        review: 'Des bottes touring adventure très confortables et jolies, avec une étanchéité correcte jusqu’à une certaine limite. Un bon compromis : des bottes complètement étanches, c’est aussi l’assurance d’avoir très chaud quand il ne pleut pas.',
+        context: 'Pour la route',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les bottes ↗', url: 'https://eleveit.it/fr-eu/products/x-land-adv-edry-brown' }]
+      },
+      {
+        id: 'p11', cat: 'pilote', subgroup: 'Bottes', partner: true,
+        title: 'Bottes Eleveit X Legend Evo',
+        review: 'Comme des chaussons : je les ai portées 12 jours au Maroc en les oubliant. Très résistantes, elles sont utilisées par des pilotes de motocross italiens de haut niveau.',
+        context: 'Pour l’off-road',
+        promoCode: 'GREG20', promoLabel: '-20 % toute l’année',
+        links: [{ label: 'Voir les bottes ↗', url: 'https://eleveit.it/fr-eu/products/x-legende-evo-1' }]
+      },
+      {
+        id: 'm3', cat: 'moto', subgroup: 'Protections', partner: true,
+        title: 'Sabot de protection moteur AXP Racing',
+        review: 'Il protège le bas moteur des cailloux et des chocs. Surtout utile si vous empruntez des chemins, même quelques kilomètres.',
+        context: 'Modèle spécifique à chaque moto',
+        links: [{ label: 'Découvrir chez AXP Racing ↗', url: 'https://www.axp-racing.com/fr/' }]
+      },
+      {
+        id: 'm4', cat: 'moto', subgroup: 'Protections', partner: false,
+        title: 'Crash bars (pare-carters)',
+        review: 'En cas de chute à l’arrêt ou de moto couchée, elles protègent le moteur, le radiateur et les carénages. Une petite chute peut sinon coûter très cher… et arrêter votre road trip.',
+        context: 'Conseil équipement · Modèle selon votre moto',
+        links: []
+      },
+      {
+        id: 'm5', cat: 'moto', subgroup: 'Protections', partner: false,
+        title: 'Protège-mains',
+        review: 'Ils protègent les leviers en cas de chute, ainsi que les mains du vent, du froid et des branches. Choisissez-les avec une armature si vous roulez sur des chemins.',
+        context: 'Conseil équipement · Route & chemins',
+        links: []
+      },
+      {
+        id: 'm7', cat: 'moto', subgroup: 'Éclairage', partner: true,
+        title: 'Phares additionnels Lone Rider MTL9',
+        review: 'Sur ma moto depuis septembre 2024, environ 30 000 km. Ils améliorent la visibilité de nuit, mais aussi celle des autres usagers qui vous repèrent de jour.',
+        context: 'Lien affilié · Testé depuis 2024',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Test-des-ADVBags-Lone-Rider-en-off-road.jpg',
+        links: [{ label: 'Voir les MTL9 ↗', url: 'https://lonerider.com/fr-eu/products/mtl-lights?rfsn=7131372.cb80d2b' }]
+      },
+      {
+        id: 'm8', cat: 'moto', subgroup: 'Dépannage', partner: false,
+        title: 'Kit crevaison adapté à vos pneus',
+        review: 'Pneus tubeless : mèches et compresseur. Pneus à chambre à air (souvent sur les roues à rayons) : les mèches ne servent à rien, il faut des démonte-pneus et des rustines ou une chambre de secours.',
+        context: 'À vérifier avant d’acheter : regardez vos jantes ou votre manuel',
+        links: []
+      },
+      {
+        id: 'm9', cat: 'moto', subgroup: 'Dépannage', partner: false,
+        title: 'Mini-compresseur USB ou 12 V',
+        review: 'Pour regonfler après une réparation, ou ajuster la pression quand vous chargez la moto ou passez en duo.',
+        context: 'Indispensable en road trip',
+        links: []
+      },
+      {
+        id: 'm10', cat: 'moto', subgroup: 'Dépannage', partner: false,
+        title: 'Trousse à outils de base',
+        review: 'Les clés essentielles de votre moto, des fusibles de rechange, des colliers rilsan et du scotch toilé. Pour la ranger, voir le Tool Roll dans la section Bagagerie.',
+        context: 'À garder sous la selle ou en sacoche',
+        links: []
+      },
+      {
+        id: 'b1', cat: 'bagagerie', subgroup: 'Valises rigides', partner: true,
+        title: 'Valises alu MotoPanniers',
+        review: 'Mes valises de road trip dès qu’il n’y a pas de tout-terrain. Près de 20 000 km depuis juillet 2025, toujours étanches, même passées au Karcher.',
+        context: 'Lien affilié · Testées depuis 2025',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Miniature-article-MotoPaniers-v1-min.jpg',
+        links: [{ label: 'Voir les MotoPanniers ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/motopanniers?rfsn=7131372.cb80d2b&variant=55975099597174' }]
+      },
+      {
+        id: 'b2', cat: 'bagagerie', subgroup: 'Valises rigides', partner: true,
+        title: 'Supports MotoRacks',
+        review: 'Les supports des MotoPanniers. Sur Ténéré 700, le même rack est passé de ma World Raid 2024 à la 2026.',
+        context: 'Lien affilié',
+        photo: 'https://lonerider.com/cdn/shop/files/MotoRacks-R1300GS-perspective.jpg?v=1765821760&width=1800',
+        photoFit: 'contain',
+        links: [{ label: 'Voir les MotoRacks ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/motoracks?rfsn=7131372.cb80d2b&variant=55483583136118' }]
+      },
+      {
+        id: 'b3', cat: 'bagagerie', subgroup: 'Semi-rigides', partner: true,
+        title: 'Valises semi-rigides MotoBags',
+        review: 'Mes premières valises Lone Rider : près de 4 ans d’utilisation, sur route et en off-road, chutes comprises, sans changer une seule pièce.',
+        context: 'Lien affilié · Testées pendant 4 ans',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/MotoBags-Lone-Rider-sur-T7.jpg',
+        links: [{ label: 'Voir les MotoBags ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/motobags?rfsn=7131372.cb80d2b&variant=12219269382259' }]
+      },
+      {
+        id: 'b4', cat: 'bagagerie', subgroup: 'Souples', partner: true,
+        title: 'Sacoches souples ADVBags 70 L',
+        review: 'Mes sacoches pour le Maroc et les sorties tout-terrain. Souples, étanches et montées sans support (rackless).',
+        context: 'Lien affilié · Testées depuis 2026',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Dunes-de-Merzouga-a-moto.jpg',
+        links: [{ label: 'Voir les ADVBags ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/advbags70?rfsn=7131372.cb80d2b&variant=56346141032822' }]
+      },
+      {
+        id: 'b6', cat: 'bagagerie', subgroup: 'Souples', partner: true,
+        title: 'TallBag',
+        review: 'Le complément idéal des ADVBags pour gagner du volume à l’arrière.',
+        context: 'Lien affilié',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Aller-au-Mont-Saint-Michel-a-moto.jpg',
+        links: [{ label: 'Voir le TallBag ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/motorcycle-bag-tallbag?rfsn=7131372.cb80d2b&variant=40711417364595' }]
+      },
+      {
+        id: 'b7', cat: 'bagagerie', subgroup: 'Petits sacs', partner: true,
+        title: 'Sacoche de réservoir Tank Bag',
+        review: 'Mon « sac de valeur » : papiers, portefeuille, téléphone… tout ce qui doit rester à portée de main et ne jamais quitter la moto sans moi.',
+        context: 'Lien affilié',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Aller-au-Mont-Saint-Michel-a-moto.jpg',
+        links: [{ label: 'Voir le Tank Bag ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/tankbag?rfsn=7131372.cb80d2b&variant=39886095319155' }]
+      },
+      {
+        id: 'b8', cat: 'bagagerie', subgroup: 'Petits sacs', partner: true,
+        title: 'MiniBags 6 L',
+        review: 'Les petits sacs étanches à tout faire, à fixer sur les valises ou les sacoches pour un supplément de rangement.',
+        context: 'Lien affilié',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Minibags-Lone-Rider-en-ajout-e1762358255162.jpg',
+        links: [{ label: 'Voir les MiniBags ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/minibag-6l-motorcycle-bag?rfsn=7131372.cb80d2b&variant=40798594891891' }]
+      },
+      {
+        id: 'b9', cat: 'bagagerie', subgroup: 'Petits sacs', partner: true,
+        title: 'Sac de selle Overlander 48 L ou 30 L',
+        review: 'Un grand sac étanche à sangler sur la selle passager ou le porte-bagages, pour le duvet, la tente ou les affaires du soir.',
+        context: 'Lien affilié',
+        photo: 'https://lesapprentisvoyageurs.fr/wp-content/uploads/Overlander-Lone-Rider.jpg',
+        links: [
+          { label: 'Voir l’Overlander 48 L ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/overlander-48l-and-30l-motorcycle-bag?rfsn=7131372.cb80d2b&variant=31400625799283' },
+          { label: 'Voir l’Overlander 30 L ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/overlander-48l-and-30l-motorcycle-bag?rfsn=7131372.cb80d2b&variant=31400625832051' }
+        ]
+      },
+      {
+        id: 'b10', cat: 'bagagerie', subgroup: 'Petits sacs', partner: true,
+        title: 'Tail Pack',
+        review: 'Un petit sac à poser sur la selle quand vous roulez léger, sans valises ni sacoches.',
+        context: 'Lien affilié',
+        photo: 'https://lonerider.com/cdn/shop/products/02_Tail_Pack_perspective_1500px.jpg?v=1621371142&width=1800',
+        photoFit: 'contain',
+        links: [{ label: 'Voir le Tail Pack ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/tail-pack?rfsn=7131372.cb80d2b' }]
+      },
+      {
+        id: 'b11', cat: 'bagagerie', subgroup: 'Petits sacs', partner: true,
+        title: 'Trousse à outils Tool Roll',
+        review: 'La trousse à outils indestructible : elle se range partout et garde vos outils en ordre.',
+        context: 'Lien affilié',
+        photo: 'https://lonerider.com/cdn/shop/products/Tool-Roll-Motorcycle-tool-Roll-Lone-Rider-Back-Exploded.jpg?v=1606116255&width=1800',
+        photoFit: 'contain',
+        links: [{ label: 'Voir le Tool Roll ↗', url: 'https://lonerider.com/fr-eu/collections/luggage/products/tool-roll?rfsn=7131372.cb80d2b' }]
+      }
+    ];
+
+    const GEAR_ITEMS_BY_ID = {};
+    GEAR_ITEMS.forEach(g => { GEAR_ITEMS_BY_ID[g.id] = g; });
+
+    const DEMO_OWNED_GUIDES = [
+      { id: 'vercors', title: 'Le Vercors sur un weekend', days: '2 jours', km: '420 km', progress: '✓ 1/2 jours parcourus' },
+      { id: 'rga', title: 'La RGA Aller-Retour', days: '6 jours', km: '1 480 km', progress: '✓ 2/6 jours parcourus' },
+      { id: 'cevennes', title: 'Le meilleur des Cévennes', days: '3 jours', km: '710 km', progress: '' }
+    ];
+
+    const DEMO_CATALOG_PREVIEW = [
+      { id: 'vercors', title: 'Le Vercors sur un weekend', region: 'france', days: '2 jours', km: '420 km', price: 'Offert', owned: true },
+      { id: 'rga', title: 'La RGA Aller-Retour', region: 'france', days: '6 jours', km: '1 480 km', price: '49,90 €', owned: true },
+      { id: 'cevennes', title: 'Le meilleur des Cévennes', region: 'france', days: '3 jours', km: '710 km', price: '29,90 €', owned: true },
+      { id: 'ardeche', title: 'Ardèche : 42 cols sur 3 jours', region: 'france', days: '3 jours', km: '750 km', price: '29,90 €', owned: false },
+      { id: 'corse-classique', title: 'Tour de Corse (Classique)', region: 'france', days: '7 jours', km: '~1 450 km', price: '49,90 €', owned: false },
+      { id: 'dolomites', title: 'Dolomites en Italie', region: 'europe', days: '5 jours', km: '~1 150 km', price: '49,90 €', owned: false },
+      { id: 'sardaigne-sauvage', title: 'Sardaigne sauvage sur 6 jours', region: 'europe', days: '6 jours', km: '~1 400 km', price: '49,90 €', owned: false },
+      { id: 'maroc', title: 'Maroc à moto par la route', region: 'europe', days: '12 jours', km: '~3 300 km', price: '59,90 €', owned: false }
+    ];
+
+    /* =========================================================
+       ÉTAT PERSISTANT DE LA DÉMO V2 (AVEC MODE VISITEUR / CONNECTÉ)
+       ========================================================= */
+    const DEFAULT_BIKE_INFO = {
+      model: '',
+      tireFront: '',
+      tireRear: '',
+      oilViscosity: '',
+      oilCapacity: '',
+      oilFilter: '',
+      airFilter: '',
+      chainSlack: '',
+      serviceInterval: ''
+    };
+
+    const DEFAULT_STATE = {
+      loggedIn: false,
+      darkUI: false,
+      desktopViewMode: 'wide',
+      bikeInfo: Object.assign({}, DEFAULT_BIKE_INFO),
+      checkedMoto: {},
+      checkedTrip: {},
+      motoFilter: 'all',
+      tripFamilyFilter: 'all',
+      tripIncludeBivouac: false,
+      tripOnlyTodo: false,
+      tripOpenCats: { cat_hauts: true },
+      gearFilter: 'pilote',
+      gearSubgroup: 'all',
+      catalogFilter: 'all'
+    };
+
+    let state = loadState();
+    let bikeResetStep = 0;
+    let tripResetConfirm = false;
+    let catalogReturnScreen = 'home';
+    let loginReturnScreen = 'catalog';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+        merged.bikeInfo = Object.assign({}, DEFAULT_BIKE_INFO, (parsed && parsed.bikeInfo) || {});
+        if (!merged.tripOpenCats || typeof merged.tripOpenCats !== 'object') {
+          merged.tripOpenCats = JSON.parse(JSON.stringify(DEFAULT_STATE.tripOpenCats));
+        }
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function escHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-visible');
+      clearTimeout(window.__lavToast);
+      window.__lavToast = setTimeout(() => el.classList.remove('is-visible'), 2800);
+    }
+
+    /* =========================================================
+       PREFS VISUELLES : MODE NUIT & MODE BUREAU / SMARTPHONE
+       ========================================================= */
+    function applyPreferences() {
+      document.documentElement.classList.toggle('dark-ui', !!state.darkUI);
+      const isWide = state.desktopViewMode !== 'phone';
+      document.documentElement.classList.toggle('desktop-wide', isWide);
+
+      document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
+        btn.textContent = state.darkUI ? '☀' : '☾';
+      });
+      document.querySelectorAll('.btn-desktop-view').forEach(btn => {
+        btn.textContent = isWide ? '📱 Mobile' : '🖥️ PC';
+        btn.title = isWide ? 'Passer en vue Smartphone (430 px)' : 'Passer en vue Bureau grand écran';
+      });
+
+      /* Masquer la pilule d'installation si déjà en PWA standalone */
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installPill = document.getElementById('home-install-pill');
+      if (installPill) installPill.classList.toggle('hidden', isStandalone);
+    }
+
+    function toggleDarkUI() {
+      state.darkUI = !state.darkUI;
+      saveState();
+      applyPreferences();
+      showToast(state.darkUI ? 'Mode Nuit activé' : 'Mode Jour activé');
+    }
+
+    function toggleDesktopViewMode() {
+      state.desktopViewMode = state.desktopViewMode === 'phone' ? 'wide' : 'phone';
+      saveState();
+      applyPreferences();
+      showToast(state.desktopViewMode === 'wide' ? 'Vue Bureau activée' : 'Vue Smartphone (430 px) activée');
+    }
+
+    /* =========================================================
+       NAVIGATION & PARCOURS VISITEUR vs CLIENT CONNECTÉ
+       ========================================================= */
+    function syncHomeAuthUI() {
+      const statusEl = document.getElementById('home-status-sub');
+      const ctaSubEl = document.getElementById('home-guides-sub');
+      if (state.loggedIn) {
+        if (statusEl) {
+          statusEl.textContent = '● Connecté · Prêt hors-ligne';
+          statusEl.style.color = 'var(--ok)';
+        }
+        if (ctaSubEl) {
+          ctaSubEl.textContent = `${DEMO_OWNED_GUIDES.length} guides synchronisés · Prêts hors-ligne`;
+        }
+      } else {
+        if (statusEl) {
+          statusEl.textContent = 'Outils gratuits · Hors-ligne';
+          statusEl.style.color = 'var(--muted)';
+        }
+        if (ctaSubEl) {
+          ctaSubEl.textContent = '28 guides à découvrir · Ou connectez-vous';
+        }
+      }
+    }
+
+    function showScreen(name) {
+      tripResetConfirm = false;
+      ['home', 'checklist-moto', 'checklist-trip', 'equipement', 'library', 'catalog', 'login'].forEach(s => {
+        const el = document.getElementById('screen-' + s);
+        if (el) el.classList.toggle('hidden', s !== name);
+      });
+      if (name === 'home') {
+        syncHomeAuthUI();
+        updateHomeBadges();
+      }
+      if (name === 'checklist-moto') renderMotoChecklist();
+      if (name === 'checklist-trip') renderTripChecklist();
+      if (name === 'equipement') renderGear();
+      if (name === 'library') renderLibraryScreen();
+      if (name === 'catalog') renderCatalogScreen();
+    }
+
+    /* Clic sur le bouton jaune ACCÈS AUX GUIDES depuis l'accueil */
+    function openGuidesEntry() {
+      if (state.loggedIn) {
+        showScreen('library');
+      } else {
+        catalogReturnScreen = 'home';
+        showScreen('catalog');
+      }
+    }
+
+    /* Ouverture du catalogue des 28 guides depuis Mes Guides (le twist) ou Outils */
+    function openCatalogFrom(origin) {
+      catalogReturnScreen = origin || (state.loggedIn ? 'library' : 'home');
+      showScreen('catalog');
+    }
+
+    function goBackFromCatalog() {
+      if (catalogReturnScreen === 'library' && state.loggedIn) {
+        showScreen('library');
+      } else {
+        showScreen('home');
+      }
+    }
+
+    function openLoginScreen(origin) {
+      loginReturnScreen = origin || 'home';
+      const help = document.getElementById('login-install-help');
+      if (help) help.classList.add('hidden');
+      showScreen('login');
+    }
+
+    function goBackFromLogin() {
+      showScreen(loginReturnScreen || 'home');
+    }
+
+    function handleDemoLogin(ev) {
+      ev.preventDefault();
+      state.loggedIn = true;
+      saveState();
+      syncHomeAuthUI();
+      showScreen('library');
+      showToast(`Connecté ! ${DEMO_OWNED_GUIDES.length} guides synchronisés · Prêts hors-ligne`);
+    }
+
+    function handleDemoLogout() {
+      state.loggedIn = false;
+      saveState();
+      closeToolsModal();
+      syncHomeAuthUI();
+      showScreen('home');
+      showToast('Déconnecté · Retour au mode visiteur');
+    }
+
+    function toggleDemoAuthQuick() {
+      state.loggedIn = !state.loggedIn;
+      saveState();
+      syncHomeAuthUI();
+      closeToolsModal();
+      showScreen('home');
+      showToast(state.loggedIn
+        ? 'Mode démo : Client connecté (clic bouton jaune → Mes Guides)'
+        : 'Mode démo : Visiteur (clic bouton jaune → 28 guides + Se connecter)');
+    }
+
+    function openEquipmentCategory(cat) {
+      state.gearFilter = cat;
+      state.gearSubgroup = 'all';
+      saveState();
+      showScreen('equipement');
+    }
+
+    /* =========================================================
+       MODALES OUTILS & INSTALLATION PWA
+       ========================================================= */
+    function openToolsModal() {
+      const chip = document.getElementById('tools-status-chip');
+      const body = document.getElementById('tools-modal-body');
+      if (chip) {
+        chip.textContent = state.loggedIn ? '● Connecté' : 'Visiteur';
+        chip.classList.toggle('is-done', !!state.loggedIn);
+      }
+      if (body) {
+        if (state.loggedIn) {
+          body.innerHTML = `
+            <div class="tools-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:12.5px;font-weight:800;">📱 Appareils du compte</span>
+                <span class="progress-chip" style="font-size:10.5px;padding:2px 7px;">1 / 3 max</span>
+              </div>
+              <span style="font-size:11.5px;color:var(--muted);line-height:1.35;">Connecté en tant que <strong>motard@demo.fr</strong> · Plus aucun login demandé tant que vous restez connecté.</span>
+            </div>
+            <button type="button" onclick="closeToolsModal(); openCatalogFrom('library');" class="tools-action-btn">
+              <span>🗺️ Catalogue des 28 guides</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="closeToolsModal(); showToast('Synchronisation des guides (active dans l’app complète)');" class="tools-action-btn">
+              <span>🔄 Synchroniser mes guides</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="closeToolsModal(); openInstallModal();" class="tools-action-btn">
+              <span>📲 Installer l’application</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="closeToolsModal(); showToast('Fenêtre « Signaler » (active dans l’app complète)');" class="tools-action-btn">
+              <span>✉️ Signaler un problème</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="handleDemoLogout()" class="tools-action-btn is-danger">
+              <span>🚪 Se déconnecter</span>
+              <span>›</span>
+            </button>
+            <button type="button" onclick="toggleDemoAuthQuick()" class="tools-action-btn is-demo">
+              <span>🧪 Démo : repasser en mode Visiteur</span>
+              <span>↺</span>
+            </button>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="tools-box">
+              <span style="font-size:12.5px;font-weight:800;">Mode visiteur · Outils gratuits</span>
+              <span style="font-size:11.5px;color:var(--muted);line-height:1.35;">Vos check-lists et votre fiche « Ma moto » sont déjà fonctionnelles et sauvegardées sur votre appareil. Connectez-vous pour retrouver vos guides achetés.</span>
+            </div>
+            <button type="button" onclick="closeToolsModal(); openLoginScreen('home');" class="tools-action-btn is-primary">
+              <span>🔑 Se connecter à mon compte</span>
+              <span>→</span>
+            </button>
+            <button type="button" onclick="closeToolsModal(); openCatalogFrom('home');" class="tools-action-btn">
+              <span>🗺️ Découvrir les 28 guides</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="closeToolsModal(); openInstallModal();" class="tools-action-btn">
+              <span>📲 Installer l’application</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" onclick="toggleDemoAuthQuick()" class="tools-action-btn is-demo">
+              <span>🧪 Démo : simuler un client déjà connecté</span>
+              <span>↺</span>
+            </button>
+          `;
+        }
+      }
+      const modal = document.getElementById('modal-tools');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeToolsModal(ev) {
+      if (ev && ev.target && ev.target.id !== 'modal-tools') return;
+      const modal = document.getElementById('modal-tools');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openInstallModal() {
+      const box = document.getElementById('modal-install-help');
+      if (box) {
+        box.innerHTML = 'Choisissez votre téléphone ci-dessus pour afficher la marche à suivre en 2 étapes.';
+      }
+      const modal = document.getElementById('modal-install');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeInstallModal(ev) {
+      if (ev && ev.target && ev.target.id !== 'modal-install') return;
+      const modal = document.getElementById('modal-install');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function showInstallHelp(target, os) {
+      const el = document.getElementById(target === 'login' ? 'login-install-help' : 'modal-install-help');
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (os === 'android') {
+        el.innerHTML = '<strong>Sur Android (Chrome) :</strong> touchez le menu <strong>⋮</strong> en haut à droite → <strong>« Installer l’application »</strong> (ou « Ajouter à l’écran d’accueil »). Ouvrez ensuite l’icône créée.';
+      } else {
+        el.innerHTML = '<strong>Sur iPhone / iPad (Safari) :</strong> touchez l’icône <strong>Partager</strong> (carré avec flèche vers le haut) → <strong>« Sur l’écran d’accueil »</strong> → <strong>Ajouter</strong>. Ouvrez ensuite l’appli depuis son icône avant de vous connecter.';
+      }
+    }
+
+    /* =========================================================
+       STATISTIQUES & BADGES D'ACCUEIL
+       ========================================================= */
+    function getMotoStats() {
+      let total = 0, done = 0;
+      CHECKLIST_MOTO.forEach(g => g.items.forEach(it => {
+        total++;
+        if (state.checkedMoto[it.id]) done++;
+      }));
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function getActiveTripGroups(familyOnly) {
+      return CHECKLIST_TRIP_GROUPS.filter(g => {
+        if (g.bivouac && !state.tripIncludeBivouac) return false;
+        if (familyOnly && familyOnly !== 'all' && g.family !== familyOnly) return false;
+        return true;
+      });
+    }
+
+    function getTripFamilyStats(famId) {
+      let total = 0, done = 0;
+      CHECKLIST_TRIP_GROUPS.forEach(g => {
+        if (g.family !== famId) return;
+        g.items.forEach(it => {
+          total++;
+          if (state.checkedTrip[it.id]) done++;
+        });
+      });
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function getTripStats(familyOnly) {
+      const groups = getActiveTripGroups(familyOnly);
+      let total = 0, done = 0;
+      groups.forEach(g => g.items.forEach(it => {
+        total++;
+        if (state.checkedTrip[it.id]) done++;
+      }));
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function updateHomeBadges() {
+      const ms = getMotoStats();
+      const elMoto = document.getElementById('home-badge-moto');
+      if (elMoto) {
+        const ok = ms.total > 0 && ms.done === ms.total;
+        elMoto.textContent = ok ? '✓ Prêt' : `${ms.done}/${ms.total}`;
+        elMoto.classList.toggle('is-done', ok);
+      }
+
+      const ts = getTripStats();
+      const elTrip = document.getElementById('home-badge-trip');
+      if (elTrip) {
+        const ok = ts.total > 0 && ts.done === ts.total;
+        elTrip.textContent = ok ? '✓ Prêt' : `${ts.done}/${ts.total}`;
+        elTrip.classList.toggle('is-done', ok);
+      }
+    }
+
+    function resetChecklist(kind) {
+      if (kind === 'moto') {
+        state.checkedMoto = {};
+        saveState();
+        renderMotoChecklist();
+        updateHomeBadges();
+        showToast('Check-list prépa moto remise à zéro');
+      }
+    }
+
+    /* =========================================================
+       CHECK-LIST PRÉPA MOTO + FICHE "MA MOTO"
+       ========================================================= */
+    const MOTO_ITEMS_BY_ID = {};
+    CHECKLIST_MOTO.forEach(g => g.items.forEach(it => { MOTO_ITEMS_BY_ID[it.id] = it; }));
+
+    function setMotoFilter(f) {
+      state.motoFilter = f;
+      saveState();
+      renderMotoChecklist();
+    }
+
+    function toggleMotoItem(itemId) {
+      if (state.checkedMoto[itemId]) delete state.checkedMoto[itemId];
+      else state.checkedMoto[itemId] = true;
+      saveState();
+      renderMotoChecklist();
+      updateHomeBadges();
+    }
+
+    const BIKE_INPUT_MAP = {
+      model: 'bike-model',
+      tireFront: 'bike-tire-front',
+      tireRear: 'bike-tire-rear',
+      oilViscosity: 'bike-oil-visc',
+      oilCapacity: 'bike-oil-cap',
+      oilFilter: 'bike-oil-filter',
+      airFilter: 'bike-air-filter',
+      chainSlack: 'bike-chain-slack',
+      serviceInterval: 'bike-service-km'
+    };
+
+    function formatUnitValue(val, unit) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      if (new RegExp(unit + '$', 'i').test(s)) return s;
+      return `${s} ${unit}`;
+    }
+
+    function hasAnyBikeInfo() {
+      const b = state.bikeInfo || {};
+      return Object.keys(DEFAULT_BIKE_INFO).some(k => String(b[k] || '').trim() !== '');
+    }
+
+    function syncBikeFormUI() {
+      const b = state.bikeInfo || {};
+      Object.keys(BIKE_INPUT_MAP).forEach(key => {
+        const el = document.getElementById(BIKE_INPUT_MAP[key]);
+        if (el && el.value !== (b[key] || '')) {
+          el.value = b[key] || '';
+        }
+      });
+
+      const titleEl = document.getElementById('my-bike-summary-title');
+      const subEl = document.getElementById('my-bike-summary-sub');
+      const pillEl = document.getElementById('my-bike-toggle-pill');
+      const resetBtn = document.getElementById('btn-bike-reset-start');
+
+      const filled = hasAnyBikeInfo();
+      if (titleEl) {
+        titleEl.textContent = b.model && b.model.trim()
+          ? `🏍️ Ma moto · ${b.model.trim()}`
+          : '🏍️ Ma moto — Mes valeurs';
+      }
+      if (subEl) {
+        const parts = [];
+        if (b.tireFront || b.tireRear) {
+          const av = b.tireFront ? `AV ${b.tireFront}` : '';
+          const ar = b.tireRear ? `AR ${b.tireRear}` : '';
+          parts.push(`Pneus ${[av, ar].filter(Boolean).join(' / ')} bar`);
+        }
+        if (b.oilViscosity || b.oilCapacity) {
+          parts.push(`Huile ${[b.oilViscosity, b.oilCapacity ? formatUnitValue(b.oilCapacity, 'L') : ''].filter(Boolean).join(' · ')}`);
+        }
+        if (b.oilFilter) parts.push(`Filtre huile ${b.oilFilter}`);
+        if (b.airFilter) parts.push(`Filtre air ${b.airFilter}`);
+        subEl.textContent = parts.length
+          ? parts.join(' · ')
+          : (filled ? 'Valeurs enregistrées pour votre moto' : 'Renseignez vos pressions, huile et filtres une fois pour toutes');
+        subEl.classList.toggle('has-data', filled);
+      }
+      if (pillEl) {
+        pillEl.textContent = filled ? 'Modifier ▾' : 'Configurer ▾';
+      }
+      if (resetBtn) {
+        resetBtn.style.display = (filled && bikeResetStep === 0) ? '' : 'none';
+      }
+      renderBikeResetConfirmBox();
+    }
+
+    function syncMotoCustomBadges() {
+      ['m1', 'm4', 'm5', 'm17'].forEach(itemId => {
+        const btn = document.querySelector(`[data-moto-info-id="${itemId}"]`);
+        if (!btn) return;
+        const hasCustom = getBikeCustomEntriesForItem(itemId).length > 0;
+        btn.classList.toggle('has-custom', hasCustom);
+        btn.title = hasCustom ? 'Voir vos valeurs moto et la note' : 'Voir la note';
+      });
+    }
+
+    function updateBikeField(field, val) {
+      if (!state.bikeInfo) state.bikeInfo = Object.assign({}, DEFAULT_BIKE_INFO);
+      state.bikeInfo[field] = String(val ?? '');
+      bikeResetStep = 0;
+      saveState();
+      syncBikeFormUI();
+      syncMotoCustomBadges();
+    }
+
+    function startBikeResetStep1() { bikeResetStep = 1; syncBikeFormUI(); }
+    function confirmBikeResetStep2() { bikeResetStep = 2; syncBikeFormUI(); }
+    function cancelBikeReset() { bikeResetStep = 0; syncBikeFormUI(); }
+    function executeBikeResetFinal() {
+      state.bikeInfo = Object.assign({}, DEFAULT_BIKE_INFO);
+      bikeResetStep = 0;
+      saveState();
+      syncBikeFormUI();
+      syncMotoCustomBadges();
+      showToast('Données de votre moto effacées');
+    }
+
+    function renderBikeResetConfirmBox() {
+      const box = document.getElementById('bike-reset-confirm-box');
+      if (!box) return;
+      if (bikeResetStep === 0) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      if (bikeResetStep === 1) {
+        box.innerHTML = `
+          <span>⚠️ Étape 1/2 : voulez-vous vraiment réinitialiser toutes les infos de votre moto (pressions, huile, filtres…) ?</span>
+          <div class="bike-reset-actions">
+            <button type="button" onclick="cancelBikeReset()" class="btn-cancel-sm">Annuler</button>
+            <button type="button" onclick="confirmBikeResetStep2()" class="btn-danger-sm">Continuer (1/2)</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <span>🚨 Étape 2/2 — Dernière confirmation : les valeurs enregistrées pour votre moto seront définitivement effacées.</span>
+          <div class="bike-reset-actions">
+            <button type="button" onclick="cancelBikeReset()" class="btn-cancel-sm">Annuler</button>
+            <button type="button" onclick="executeBikeResetFinal()" class="btn-danger-sm">Effacer définitivement (2/2)</button>
+          </div>
+        `;
+      }
+    }
+
+    function openBikeSettingsFromModal() {
+      closeInfoNoteModal();
+      const acc = document.getElementById('my-bike-accordion');
+      if (acc) {
+        acc.open = true;
+        acc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function getBikeCustomEntriesForItem(itemId) {
+      const b = state.bikeInfo || {};
+      const entries = [];
+      if (itemId === 'm1') {
+        if (String(b.tireFront || '').trim()) entries.push({ label: 'Pression avant', val: formatUnitValue(b.tireFront, 'bar') });
+        if (String(b.tireRear || '').trim()) entries.push({ label: 'Pression arrière', val: formatUnitValue(b.tireRear, 'bar') });
+      } else if (itemId === 'm4') {
+        if (String(b.chainSlack || '').trim()) entries.push({ label: 'Flèche / tension chaîne', val: b.chainSlack.trim() });
+      } else if (itemId === 'm5') {
+        if (String(b.oilViscosity || '').trim()) entries.push({ label: 'Viscosité huile', val: b.oilViscosity.trim() });
+        if (String(b.oilCapacity || '').trim()) entries.push({ label: 'Capacité huile', val: formatUnitValue(b.oilCapacity, 'L') });
+        if (String(b.oilFilter || '').trim()) entries.push({ label: 'Réf. filtre à huile', val: b.oilFilter.trim() });
+      } else if (itemId === 'm17') {
+        if (String(b.serviceInterval || '').trim()) entries.push({ label: 'Intervalle révision', val: b.serviceInterval.trim() });
+        if (String(b.oilViscosity || '').trim()) entries.push({ label: 'Viscosité huile', val: b.oilViscosity.trim() });
+        if (String(b.oilCapacity || '').trim()) entries.push({ label: 'Capacité huile', val: formatUnitValue(b.oilCapacity, 'L') });
+        if (String(b.oilFilter || '').trim()) entries.push({ label: 'Réf. filtre à huile', val: b.oilFilter.trim() });
+        if (String(b.airFilter || '').trim()) entries.push({ label: 'Réf. filtre à air', val: b.airFilter.trim() });
+      }
+      return entries;
+    }
+
+    function isCustomizableMotoItem(itemId) {
+      return itemId === 'm1' || itemId === 'm4' || itemId === 'm5' || itemId === 'm17';
+    }
+
+    function openInfoNoteModal(itemId) {
+      const it = MOTO_ITEMS_BY_ID[itemId];
+      if (!it) return;
+      const modal = document.getElementById('modal-info-note');
+      const timingEl = document.getElementById('info-note-timing');
+      const titleEl = document.getElementById('info-note-title');
+      const customEl = document.getElementById('info-note-custom');
+      const bodyEl = document.getElementById('info-note-body');
+
+      const is2Weeks = it.moment === '2weeks';
+      timingEl.textContent = is2Weeks ? '🗓 À faire 2 semaines avant' : '⏱ À faire la veille du départ';
+      timingEl.className = 'moment-tag ' + (is2Weeks ? 'is-2weeks' : 'is-eve');
+      titleEl.textContent = it.title;
+      bodyEl.textContent = it.note || '';
+
+      const entries = getBikeCustomEntriesForItem(itemId);
+      const bikeName = state.bikeInfo && state.bikeInfo.model && state.bikeInfo.model.trim()
+        ? ` — ${state.bikeInfo.model.trim()}`
+        : '';
+
+      if (entries.length) {
+        customEl.className = 'info-note-custom';
+        customEl.innerHTML = `
+          <span class="info-note-custom-kicker">🏍️ Vos valeurs enregistrées${escHtml(bikeName)}</span>
+          <div class="info-note-custom-grid">
+            ${entries.map(e => `
+              <div class="info-note-kv">
+                <span class="info-note-kv-label">${escHtml(e.label)}</span>
+                <span class="info-note-kv-val">${escHtml(e.val)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (isCustomizableMotoItem(itemId)) {
+        customEl.className = 'info-note-custom is-empty-hint';
+        customEl.innerHTML = `
+          <span class="info-note-custom-kicker">💡 Personnalisable avec votre moto</span>
+          <span style="font-size:12.5px;color:var(--text-secondary);line-height:1.35;">Enregistrez vos valeurs dans « Ma moto » en haut de la page pour les afficher ici automatiquement.</span>
+          <button type="button" onclick="openBikeSettingsFromModal()" class="info-note-shortcut-btn">Renseigner ma moto →</button>
+        `;
+      } else {
+        customEl.className = 'info-note-custom hidden';
+        customEl.innerHTML = '';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeInfoNoteModal(ev) {
+      if (ev && ev.target && ev.target.id !== 'modal-info-note') return;
+      const modal = document.getElementById('modal-info-note');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeInfoNoteModal();
+        closeToolsModal();
+        closeInstallModal();
+      }
+    });
+
+    function renderMotoChecklist() {
+      syncBikeFormUI();
+      const st = getMotoStats();
+      document.getElementById('moto-header-sub').textContent = `${st.done} / ${st.total} points vérifiés`;
+      document.getElementById('moto-progress-text').textContent = `${st.done} sur ${st.total} points contrôlés (${st.pct} %)`;
+      document.getElementById('moto-progress-fill').style.width = st.pct + '%';
+
+      ['all', '2weeks', 'eve'].forEach(k => {
+        const b = document.getElementById('moto-f-' + k);
+        if (b) b.classList.toggle('is-active', state.motoFilter === k);
+      });
+
+      const box = document.getElementById('moto-checklist-container');
+      const html = CHECKLIST_MOTO.map(group => {
+        const visible = group.items.filter(it => state.motoFilter === 'all' || it.moment === state.motoFilter);
+        if (!visible.length) return '';
+        const doneInGroup = visible.filter(it => state.checkedMoto[it.id]).length;
+
+        const rows = visible.map(it => {
+          const checked = !!state.checkedMoto[it.id];
+          const is2Weeks = it.moment === '2weeks';
+          const tagHtml = state.motoFilter === 'all'
+            ? `<span class="moment-tag ${is2Weeks ? 'is-2weeks' : 'is-eve'}">${is2Weeks ? 'J-15' : 'Veille'}</span>`
+            : '';
+          const hasCustom = getBikeCustomEntriesForItem(it.id).length > 0;
+          const infoBtn = it.note
+            ? `<button type="button" data-moto-info-id="${it.id}" onclick="openInfoNoteModal('${it.id}')" class="info-i-btn${hasCustom ? ' has-custom' : ''}" aria-label="Voir la note pour ${escHtml(it.title)}" title="${hasCustom ? 'Voir vos valeurs moto et la note' : 'Voir la note'}">i</button>`
+            : '';
+
+          return `
+            <div class="moto-row${checked ? ' is-checked' : ''}">
+              <button type="button" onclick="toggleMotoItem('${it.id}')" class="moto-check-trigger" aria-pressed="${checked ? 'true' : 'false'}">
+                <span class="check-box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <span class="check-text-title">${escHtml(it.title)}</span>
+              </button>
+              ${tagHtml}
+              ${infoBtn}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="checklist-group">
+            <h3 class="font-display checklist-group-title">
+              <span>${escHtml(group.group)}</span>
+              <span class="checklist-group-count">${doneInGroup}/${visible.length}</span>
+            </h3>
+            ${rows}
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      box.innerHTML = html;
+    }
+
+    /* =========================================================
+       CHECK-LIST MATÉRIEL ROADTRIP (6 FAMILLES + BIVOUAC OPTIONNEL + SÉCURITÉ RESET)
+       ========================================================= */
+    function isTripFilterActive() {
+      const q = (document.getElementById('trip-search')?.value || '').trim();
+      return Boolean(q || state.tripOnlyTodo);
+    }
+
+    function selectTripFamily(famId) {
+      tripResetConfirm = false;
+      if (famId === 'bivouac') {
+        if (!state.tripIncludeBivouac) {
+          state.tripIncludeBivouac = true;
+          state.tripFamilyFilter = 'bivouac';
+          if (!state.tripOpenCats) state.tripOpenCats = {};
+          state.tripOpenCats.cat_dodo = true;
+          saveState();
+          renderTripChecklist();
+          updateHomeBadges();
+          showToast('Bivouac & camping activé (+47 éléments)');
+          return;
+        }
+        state.tripFamilyFilter = (state.tripFamilyFilter === 'bivouac') ? 'all' : 'bivouac';
+      } else {
+        state.tripFamilyFilter = (state.tripFamilyFilter === famId) ? 'all' : famId;
+      }
+
+      /* Si on filtre sur une famille dont tous les accordéons sont fermés, ouvrir le 1er */
+      if (state.tripFamilyFilter !== 'all') {
+        const fGroups = getActiveTripGroups(state.tripFamilyFilter);
+        const anyOpen = fGroups.some(g => state.tripOpenCats && state.tripOpenCats[g.id]);
+        if (!anyOpen && fGroups.length) {
+          if (!state.tripOpenCats) state.tripOpenCats = {};
+          state.tripOpenCats[fGroups[0].id] = true;
+        }
+      }
+      saveState();
+      renderTripChecklist();
+    }
+
+    function clearTripFamilyFilter() {
+      state.tripFamilyFilter = 'all';
+      tripResetConfirm = false;
+      saveState();
+      renderTripChecklist();
+    }
+
+    function disableTripBivouac() {
+      state.tripIncludeBivouac = false;
+      if (state.tripFamilyFilter === 'bivouac') state.tripFamilyFilter = 'all';
+      tripResetConfirm = false;
+      saveState();
+      renderTripChecklist();
+      updateHomeBadges();
+      showToast('Bivouac & camping retiré du total');
+    }
+
+    function activateTripBivouacFromSearch() {
+      state.tripIncludeBivouac = true;
+      saveState();
+      renderTripChecklist();
+      updateHomeBadges();
+      showToast('Bivouac & camping activé');
+    }
+
+    function toggleTripOnlyTodo() {
+      state.tripOnlyTodo = !state.tripOnlyTodo;
+      saveState();
+      renderTripChecklist();
+    }
+
+    function toggleTripItem(itemId) {
+      if (state.checkedTrip[itemId]) delete state.checkedTrip[itemId];
+      else state.checkedTrip[itemId] = true;
+      tripResetConfirm = false;
+      saveState();
+      renderTripChecklist();
+      updateHomeBadges();
+    }
+
+    function getTripResetScope() {
+      const fam = state.tripFamilyFilter && state.tripFamilyFilter !== 'all'
+        ? TRIP_FAMILIES.find(f => f.id === state.tripFamilyFilter)
+        : null;
+      return {
+        fam,
+        groups: getActiveTripGroups(fam ? fam.id : 'all'),
+        stats: getTripStats(fam ? fam.id : 'all')
+      };
+    }
+
+    function startTripResetConfirm() {
+      const scope = getTripResetScope();
+      if (scope.stats.done === 0) {
+        showToast('Aucun élément coché à réinitialiser');
+        return;
+      }
+      tripResetConfirm = true;
+      renderTripResetConfirmBox();
+    }
+
+    function cancelTripReset() {
+      tripResetConfirm = false;
+      renderTripResetConfirmBox();
+    }
+
+    function executeTripResetCurrentScope() {
+      const scope = getTripResetScope();
+      scope.groups.forEach(g => g.items.forEach(it => { delete state.checkedTrip[it.id]; }));
+      tripResetConfirm = false;
+      saveState();
+      renderTripChecklist();
+      updateHomeBadges();
+      showToast(scope.fam ? `Famille « ${scope.fam.label} » décochée` : 'Check-list matériel décochée');
+    }
+
+    function renderTripResetConfirmBox() {
+      const box = document.getElementById('trip-reset-confirm-box');
+      const startBtn = document.getElementById('btn-trip-reset-start');
+      const scope = getTripResetScope();
+      if (startBtn) {
+        startBtn.style.display = (scope.stats.done > 0 && !tripResetConfirm) ? '' : 'none';
+      }
+      if (!box) return;
+      if (!tripResetConfirm) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const scopeTxt = scope.fam
+        ? `dans « ${scope.fam.label} » (les autres familles ne seront pas touchées)`
+        : 'dans toute la check-list matériel';
+      box.style.display = 'flex';
+      box.innerHTML = `
+        <span>⚠️ Décocher les ${scope.stats.done} élément${scope.stats.done > 1 ? 's' : ''} cochés ${scopeTxt} ?</span>
+        <div class="bike-reset-actions">
+          <button type="button" onclick="cancelTripReset()" class="btn-cancel-sm">Annuler</button>
+          <button type="button" onclick="executeTripResetCurrentScope()" class="btn-danger-sm">Tout décocher</button>
+        </div>
+      `;
+    }
+
+    function onTripAccordionToggle(catId, isOpen) {
+      if (isTripFilterActive()) return;
+      if (!state.tripOpenCats) state.tripOpenCats = {};
+      if (!!state.tripOpenCats[catId] === !!isOpen) return;
+      state.tripOpenCats[catId] = !!isOpen;
+      saveState();
+      updateTripToggleAllButton();
+    }
+
+    function getCurrentDisplayedTripGroups() {
+      const q = (document.getElementById('trip-search')?.value || '').trim().toLowerCase();
+      /* La recherche cherche dans TOUTE la liste active, même si une famille est sélectionnée */
+      const fam = q ? 'all' : (state.tripFamilyFilter || 'all');
+      return getActiveTripGroups(fam);
+    }
+
+    function updateTripToggleAllButton() {
+      const groups = getCurrentDisplayedTripGroups();
+      const allOpen = groups.length > 0 && groups.every(g => state.tripOpenCats && state.tripOpenCats[g.id]);
+      const btn = document.getElementById('trip-toggle-all');
+      if (btn) btn.textContent = allOpen ? 'Replier' : 'Déplier';
+    }
+
+    function toggleAllTripAccordions() {
+      const groups = getCurrentDisplayedTripGroups();
+      const allOpen = groups.every(g => state.tripOpenCats && state.tripOpenCats[g.id]);
+      if (!state.tripOpenCats) state.tripOpenCats = {};
+      groups.forEach(g => { state.tripOpenCats[g.id] = !allOpen; });
+      saveState();
+      renderTripChecklist();
+    }
+
+    function renderTripChecklist() {
+      if (state.tripFamilyFilter === 'bivouac' && !state.tripIncludeBivouac) {
+        state.tripFamilyFilter = 'all';
+      }
+
+      const globalStats = getTripStats('all');
+      const activeFam = state.tripFamilyFilter && state.tripFamilyFilter !== 'all'
+        ? TRIP_FAMILIES.find(f => f.id === state.tripFamilyFilter)
+        : null;
+
+      document.getElementById('trip-header-sub').textContent = `${globalStats.done} / ${globalStats.total} éléments préparés`;
+      const progLabel = document.getElementById('trip-progress-label');
+      if (progLabel) {
+        progLabel.innerHTML = `Préparation · <span>${globalStats.done} / ${globalStats.total} (${globalStats.pct} %)</span>`;
+      }
+      document.getElementById('trip-progress-fill').style.width = globalStats.pct + '%';
+      document.getElementById('trip-f-todo').classList.toggle('is-active', !!state.tripOnlyTodo);
+      renderTripResetConfirmBox();
+
+      /* Grille des 6 familles (3 lignes de 2 sur mobile, 2 lignes de 3 sur PC) */
+      const famGrid = document.getElementById('trip-families-grid');
+      if (famGrid) {
+        famGrid.innerHTML = TRIP_FAMILIES.map(f => {
+          const st = getTripFamilyStats(f.id);
+          const isOpt = !!f.optional;
+          const isOptOff = isOpt && !state.tripIncludeBivouac;
+          const isActive = state.tripFamilyFilter === f.id;
+          const isDone = !isOptOff && st.total > 0 && st.done === st.total;
+          const cls = [
+            'trip-fam-btn',
+            isActive ? 'is-active' : '',
+            isDone ? 'is-done' : '',
+            isOptOff ? 'is-optional-off' : (isOpt ? 'is-optional-on' : '')
+          ].filter(Boolean).join(' ');
+          const countTxt = isOptOff ? `+${st.total}` : (isDone ? '✓' : `${st.done}/${st.total}`);
+          return `
+            <button type="button" onclick="selectTripFamily('${f.id}')" class="${cls}" aria-pressed="${isActive ? 'true' : 'false'}">
+              <span class="trip-fam-left">
+                <span class="trip-fam-ico" aria-hidden="true">${f.icon}</span>
+                <span class="trip-fam-name">${escHtml(f.label)}</span>
+              </span>
+              <span class="trip-fam-count">${countTxt}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const q = (document.getElementById('trip-search')?.value || '').trim().toLowerCase();
+
+      /* Barre contextuelle compacte (Tout voir / Retirer bivouac) */
+      const activeBar = document.getElementById('trip-active-bar');
+      if (activeBar) {
+        if (!q && (activeFam || state.tripIncludeBivouac)) {
+          activeBar.classList.remove('hidden');
+          const leftTxt = activeFam
+            ? `${activeFam.icon} ${escHtml(activeFam.label)}`
+            : '⛺ Mode bivouac inclus';
+          const btnAll = activeFam
+            ? '<button type="button" onclick="clearTripFamilyFilter()" class="trip-link-btn">Tout voir</button>'
+            : '';
+          const btnOffBiv = state.tripIncludeBivouac
+            ? '<button type="button" onclick="disableTripBivouac()" class="trip-link-btn is-muted">Retirer bivouac</button>'
+            : '';
+          activeBar.innerHTML = `
+            <span>${leftTxt}</span>
+            <span class="trip-active-actions">${btnOffBiv}${btnAll}</span>
+          `;
+        } else {
+          activeBar.classList.add('hidden');
+          activeBar.innerHTML = '';
+        }
+      }
+
+      const groups = getCurrentDisplayedTripGroups();
+      const box = document.getElementById('trip-checklist-container');
+
+      const html = groups.map(group => {
+        const doneInGroup = group.items.filter(it => state.checkedTrip[it.id]).length;
+        const visible = group.items.filter(it => {
+          if (state.tripOnlyTodo && state.checkedTrip[it.id]) return false;
+          if (q && !it.label.toLowerCase().includes(q) && !group.group.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!visible.length) return '';
+
+        const isOpen = Boolean(q || state.tripOnlyTodo || (state.tripOpenCats && state.tripOpenCats[group.id]));
+        const itemsHtml = visible.map(it => {
+          const checked = !!state.checkedTrip[it.id];
+          const linkHtml = it.url
+            ? `<a href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="trip-ext-link" title="Voir la référence">Voir ↗</a>`
+            : '';
+          return `
+            <div class="trip-row${checked ? ' is-checked' : ''}">
+              <button type="button" onclick="toggleTripItem('${it.id}')" class="trip-check-trigger" aria-pressed="${checked ? 'true' : 'false'}">
+                <span class="check-box" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <span class="trip-item-label">${escHtml(it.label)}</span>
+              </button>
+              ${linkHtml}
+            </div>
+          `;
+        }).join('');
+
+        const bivBadge = group.bivouac ? '<span class="trip-bivouac-tag">⛺ Bivouac</span>' : '';
+
+        return `
+          <details class="trip-accordion" ${isOpen ? 'open' : ''} ontoggle="onTripAccordionToggle('${group.id}', this.open)">
+            <summary>
+              <span class="trip-acc-left">
+                <span class="font-display trip-acc-title">${escHtml(group.group)}</span>
+                ${bivBadge}
+              </span>
+              <span style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="progress-chip${doneInGroup === group.items.length ? ' is-done' : ''}" style="font-size:11px;padding:2px 7px;">${doneInGroup}/${group.items.length}</span>
+                <span class="trip-acc-chevron" aria-hidden="true">▾</span>
+              </span>
+            </summary>
+            <div class="trip-items-grid">${itemsHtml}</div>
+          </details>
+        `;
+      }).filter(Boolean).join('');
+
+      /* Si une recherche matche dans Bivouac alors que Bivouac est désactivé, proposer de l'activer */
+      let bivSearchHint = '';
+      if (q && !state.tripIncludeBivouac) {
+        let bivMatches = 0;
+        CHECKLIST_TRIP_GROUPS.forEach(g => {
+          if (!g.bivouac) return;
+          g.items.forEach(it => {
+            if (it.label.toLowerCase().includes(q) || g.group.toLowerCase().includes(q)) bivMatches++;
+          });
+        });
+        if (bivMatches > 0) {
+          bivSearchHint = `
+            <div class="trip-bivouac-hint">
+              <span>⛺ <strong>${bivMatches}</strong> résultat${bivMatches > 1 ? 's' : ''} dans <strong>Bivouac &amp; camping</strong> (actuellement masqué)</span>
+              <button type="button" onclick="activateTripBivouacFromSearch()" class="trip-link-btn">Activer</button>
+            </div>
+          `;
+        }
+      }
+
+      if (html) {
+        box.innerHTML = html + bivSearchHint;
+      } else {
+        box.innerHTML = `
+          <div class="checklist-group" style="text-align:center;padding:20px 14px;">
+            <p class="font-display" style="margin:0;font-size:15px;font-weight:800;color:var(--ok);">
+              ${q ? 'Aucun objet trouvé' : '✓ Tout est préparé !'}
+            </p>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">
+              ${q ? `Aucun élément ne correspond à « ${escHtml(q)} ».` : 'Aucun élément restant à cocher dans cette vue.'}
+            </p>
+          </div>
+          ${bivSearchHint}
+        `;
+      }
+
+      updateTripToggleAllButton();
+    }
+
+    /* =========================================================
+       ÉCRAN ÉQUIPEMENT PILOTE / MOTO / BAGAGERIE
+       ========================================================= */
+    function setGearSubgroupByIndex(idx) {
+      const activeCat = GEAR_META[state.gearFilter] ? state.gearFilter : 'pilote';
+      const subs = (GEAR_META[activeCat] && GEAR_META[activeCat].subgroups) || [];
+      state.gearSubgroup = (idx < 0 || !subs[idx]) ? 'all' : subs[idx];
+      saveState();
+      renderGear();
+    }
+
+    function copyGearPromoById(gearId) {
+      const g = GEAR_ITEMS_BY_ID[gearId];
+      if (!g || !g.promoCode) return;
+      copyPromoCode(g.promoCode, g.promoLabel || '');
+    }
+
+    function copyPromoCode(code, label) {
+      const doneMsg = `Code promo ${code} copié !${label ? ' (' + label + ')' : ''}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code)
+          .then(() => showToast(doneMsg))
+          .catch(() => fallbackCopyText(code, doneMsg));
+      } else {
+        fallbackCopyText(code, doneMsg);
+      }
+    }
+
+    function fallbackCopyText(text, msg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      } catch (e) {
+        showToast(`Code promo : ${text}`);
+      }
+    }
+
+    function renderGear() {
+      const activeCat = GEAR_META[state.gearFilter] ? state.gearFilter : 'pilote';
+      const meta = GEAR_META[activeCat];
+      document.getElementById('gear-header-title').textContent = meta.title;
+      document.getElementById('gear-header-sub').textContent = meta.sub;
+
+      const catItems = GEAR_ITEMS.filter(g => g.cat === activeCat);
+      const validSubs = meta.subgroups || [];
+      const activeSub = (state.gearSubgroup === 'all' || validSubs.includes(state.gearSubgroup))
+        ? state.gearSubgroup
+        : 'all';
+
+      const subBox = document.getElementById('gear-subfilters');
+      if (subBox) {
+        const pills = [
+          `<button type="button" onclick="setGearSubgroupByIndex(-1)" class="filter-pill${activeSub === 'all' ? ' is-active' : ''}">Tout (${catItems.length})</button>`,
+          ...validSubs.map((sg, idx) => {
+            const cnt = catItems.filter(g => g.subgroup === sg).length;
+            const label = cnt > 0 ? `${sg} (${cnt})` : sg;
+            return `<button type="button" onclick="setGearSubgroupByIndex(${idx})" class="filter-pill${activeSub === sg ? ' is-active' : ''}">${escHtml(label)}</button>`;
+          })
+        ];
+        subBox.innerHTML = pills.join('');
+      }
+
+      const list = activeSub === 'all'
+        ? catItems
+        : catItems.filter(g => g.subgroup === activeSub);
+
+      const box = document.getElementById('gear-list');
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="coming-soon-card">
+            <span class="coming-soon-badge">Bientôt disponible</span>
+            <h3 class="font-display" style="margin:2px 0 0;font-size:16px;font-weight:800;color:var(--ink);">${escHtml(activeSub)}</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted);max-width:340px;line-height:1.45;">
+              Greg prépare actuellement sa sélection pour cette rubrique (recharge, prises USB et cockpit). Elle sera ajoutée prochainement ici.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = list.map(g => {
+        const photoHtml = g.photo ? `
+          <div class="gear-photo-wrap${g.photoFit === 'contain' ? ' is-contain' : ''}">
+            <img src="${escHtml(g.photo)}" alt="${escHtml(g.title)}" loading="lazy" class="gear-photo" onerror="this.parentElement.remove()" />
+          </div>
+        ` : '';
+
+        const promoHtml = g.promoCode ? `
+          <div class="gear-promo-row">
+            <button type="button" onclick="copyGearPromoById('${g.id}')" class="promo-copy-btn" title="Copier le code promo">
+              <span>🏷️ Code ${escHtml(g.promoCode)}${g.promoLabel ? ' (' + escHtml(g.promoLabel) + ')' : ''}</span>
+              <span class="promo-copy-tag">Copier</span>
+            </button>
+          </div>
+        ` : '';
+
+        const linksHtml = (g.links && g.links.length) ? `
+          <div class="gear-links-row">
+            ${g.links.map(lk => `
+              <a href="${escHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="place-link-pill${g.partner ? ' is-partner-link' : ''}">
+                <span>${escHtml(lk.label)}</span>
+              </a>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="gear-card${g.partner ? ' is-partner' : ''}">
+            ${photoHtml}
+            <div class="gear-top-row">
+              <div style="min-width:0;flex:1;">
+                <p class="gear-kicker">${escHtml(g.subgroup)}</p>
+                <h3 class="font-display gear-title">${escHtml(g.title)}</h3>
+              </div>
+              <span class="gear-badge ${g.partner ? 'gear-badge-partner' : 'gear-badge-tested'}">
+                ${g.partner ? '★ Partenaire' : 'Testé route'}
+              </span>
+            </div>
+            <p class="gear-review">${escHtml(g.review)}</p>
+            ${promoHtml}
+            ${(g.context || linksHtml) ? `
+              <div class="gear-footer">
+                <span class="gear-context">${escHtml(g.context || '')}</span>
+                ${linksHtml}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       ÉCRANS MES GUIDES (ÉPURÉ) & CATALOGUE (28 GUIDES)
+       ========================================================= */
+    function openDemoGuide(guideId) {
+      const g = DEMO_OWNED_GUIDES.find(item => item.id === guideId);
+      if (!g) return;
+      showToast(`Dans l’appli complète, ouvre directement le choix des journées de « ${g.title} ».`);
+    }
+
+    function openDemoCatalogShop(guideId) {
+      const g = DEMO_CATALOG_PREVIEW.find(item => item.id === guideId);
+      if (!g) return;
+      showToast(`Redirection boutique démo : ${g.title}`);
+    }
+
+    function renderLibraryScreen() {
+      const bodyEl = document.getElementById('library-body');
+      bodyEl.innerHTML = `
+        <div class="library-grid">
+          ${DEMO_OWNED_GUIDES.map(g => `
+            <article class="guide-card">
+              <div>
+                <div class="guide-badges">
+                  <span class="badge-ok">● Guide complet en mémoire</span>
+                  ${g.progress ? `<span class="badge-prog">${escHtml(g.progress)}</span>` : ''}
+                </div>
+                <h3 class="font-display guide-title">${escHtml(g.title)}</h3>
+                <p class="guide-meta">${escHtml(g.days)} · ${escHtml(g.km)} · 100 % route</p>
+              </div>
+              <button type="button" onclick="openDemoGuide('${g.id}')" class="btn-open-guide">
+                Ouvrir mon guide →
+              </button>
+            </article>
+          `).join('')}
+
+          <!-- Twist épuré en fin de liste pour accéder aux 28 guides -->
+          <button type="button" onclick="openCatalogFrom('library')" class="catalog-teaser-card">
+            <div class="catalog-teaser-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5z" />
+                <path d="M9 4v13.5" />
+                <path d="M15 6.5V20" />
+              </svg>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div class="font-display" style="font-size:14.5px;font-weight:800;line-height:1.2;">Envie d’un nouveau roadtrip ?</div>
+              <div style="margin-top:2px;font-size:12px;font-weight:500;color:var(--muted);line-height:1.3;">Découvrir les 28 guides moto de Greg (France, Europe &amp; Maroc)</div>
+            </div>
+            <span class="chevron-circle" aria-hidden="true">›</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function setCatalogFilter(f) {
+      state.catalogFilter = f;
+      saveState();
+      ['all', 'france', 'europe'].forEach(k => {
+        const b = document.getElementById('cat-f-' + k);
+        if (b) b.classList.toggle('is-active', k === f);
+      });
+      renderCatalogScreen();
+    }
+
+    function renderCatalogScreen() {
+      const strip = document.getElementById('catalog-login-strip');
+      if (strip) strip.classList.toggle('hidden', !!state.loggedIn);
+
+      const backBtn = document.getElementById('btn-catalog-back');
+      if (backBtn) {
+        const toLib = catalogReturnScreen === 'library' && state.loggedIn;
+        backBtn.title = toLib ? 'Retour à Mes Guides' : 'Retour à l’accueil';
+        backBtn.setAttribute('aria-label', backBtn.title);
+      }
+
+      ['all', 'france', 'europe'].forEach(k => {
+        const b = document.getElementById('cat-f-' + k);
+        if (b) b.classList.toggle('is-active', k === state.catalogFilter);
+      });
+
+      const q = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
+      const filtered = DEMO_CATALOG_PREVIEW.filter(g => {
+        if (state.catalogFilter !== 'all' && g.region !== state.catalogFilter) return false;
+        if (q && !g.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const bodyEl = document.getElementById('catalog-body');
+      bodyEl.innerHTML = `
+        <div class="catalog-grid">
+          ${filtered.length ? filtered.map(g => {
+            const isOwnedAndLogged = state.loggedIn && g.owned;
+            return `
+              <article class="catalog-item">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                    <span style="font-size:12px;">${g.region === 'france' ? '🇫🇷' : '🌍'}</span>
+                    <span style="font-size:12px;font-weight:600;color:var(--muted);">${escHtml(g.days)} · ${escHtml(g.km)}</span>
+                    ${isOwnedAndLogged ? '<span class="badge-ok" style="font-size:10.5px;padding:1px 6px;">✓ Dans vos guides</span>' : ''}
+                  </div>
+                  <h3 style="margin:0;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.3;">${escHtml(g.title)}</h3>
+                  <p class="catalog-price">${escHtml(g.price)}</p>
+                </div>
+                ${isOwnedAndLogged
+                  ? `<button type="button" onclick="openDemoGuide('${g.id}')" class="btn-open-sm">Ouvrir</button>`
+                  : `<button type="button" onclick="openDemoCatalogShop('${g.id}')" class="btn-shop-sm">Voir sur ma boutique ↗</button>`
+                }
+              </article>
+            `;
+          }).join('') : '<p style="text-align:center;color:var(--muted);font-size:13px;padding:24px;">Aucun guide trouvé dans cet aperçu démo.</p>'}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       INITIALISATION
+       ========================================================= */
+    applyPreferences();
+    syncHomeAuthUI();
+    updateHomeBadges();
+    showScreen('home');
+  </script>
+</body>
+</html>
